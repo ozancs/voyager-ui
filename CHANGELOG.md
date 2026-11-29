@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.38.73
+
 ## 0.38.72
 
 - PID tuning, heat soaks and other long G-code: the UI waits for them as long as they take. A PID tune of a big bed with a weak heater took over 30 minutes and was shown as failed while Klipper was still tuning (thanks More HP)
