@@ -2741,4 +2741,5 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z-Offset erhöhen (Düse weiter vom Bett)",
   "Reset the Z offset to 0": "Z-Offset auf 0 zurücksetzen",
   "Chosen icon": "Gewähltes Symbol",
+  "Flow rate measured by the encoder; the needle shows the clog detection headroom": "Vom Encoder gemessene Durchflussrate; die Nadel zeigt den Spielraum der Verstopfungserkennung",
 }

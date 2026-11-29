@@ -2741,4 +2741,5 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z 오프셋 높이기 (노즐이 베드에서 멀어짐)",
   "Reset the Z offset to 0": "Z 오프셋을 0으로 재설정",
   "Chosen icon": "선택한 아이콘",
+  "Flow rate measured by the encoder; the needle shows the clog detection headroom": "엔코더로 측정한 유량. 바늘은 막힘 감지 여유를 나타냅니다",
 }

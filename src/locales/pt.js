@@ -2741,4 +2741,5 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Aumentar o offset Z (bico mais longe da mesa)",
   "Reset the Z offset to 0": "Repor o offset Z a 0",
   "Chosen icon": "Ícone escolhido",
+  "Flow rate measured by the encoder; the needle shows the clog detection headroom": "Caudal medido pelo encoder; a agulha mostra a margem da deteção de entupimento",
 }

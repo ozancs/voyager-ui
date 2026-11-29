@@ -2741,4 +2741,5 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "提高 Z 偏移（喷嘴远离热床）",
   "Reset the Z offset to 0": "将 Z 偏移重置为 0",
   "Chosen icon": "已选图标",
+  "Flow rate measured by the encoder; the needle shows the clog detection headroom": "编码器测得的流量；指针显示堵塞检测的余量",
 }
