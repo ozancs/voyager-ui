@@ -298,6 +298,16 @@ export class Moonraker {
     });
   }
 
+  // How long to wait for an answer. G-code is answered when it has finished: a PID tune of a big bed with a weak
+  // heater, a long heat soak or a slow mesh can take well over half an hour while Klipper is fine, so G-code gets
+  // hours (a dead connection is caught by the watchdog, which closes the socket and fails the call). Updates get
+  // half an hour, everything else 30 s.
+  static timeoutFor(method) {
+    if (method === 'printer.gcode.script') return 6 * 3600_000;
+    if (method.startsWith('machine.update.')) return 30 * 60_000;
+    return 30_000;
+  }
+
   async _call(method, params) {
     const lock = this.lockedMsg?.();
     if (lock && Moonraker.WRITES.test(method)) throw new Error(lock);
@@ -313,8 +323,7 @@ export class Moonraker {
       if (!this.ws || this.ws.readyState !== 1) return reject(new Error('not connected'));
       const id = this.id++;
       const write = Moonraker.WRITES.test(method);
-      // G-code and update requests may legitimately take several minutes.
-      const timeout = method === 'printer.gcode.script' || method.startsWith('machine.update.') ? 30 * 60_000 : 30_000;
+      const timeout = Moonraker.timeoutFor(method);
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error(write ? 'Request timed out. Check the printer before retrying.' : 'Request timed out.'));
