@@ -2741,4 +2741,6 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z-offset verhogen (spuitmond verder van het bed)",
   "Reset the Z offset to 0": "Z-offset terugzetten naar 0",
   "Chosen icon": "Gekozen pictogram",
+  "Wobblescope": "Wobblescope",
+  "Wobblescope is not installed on this printer.": "Wobblescope is niet geïnstalleerd op deze printer.",
 }

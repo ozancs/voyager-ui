@@ -2741,4 +2741,6 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Alza l'offset Z (ugello più lontano dal piatto)",
   "Reset the Z offset to 0": "Riporta l'offset Z a 0",
   "Chosen icon": "Icona scelta",
+  "Wobblescope": "Wobblescope",
+  "Wobblescope is not installed on this printer.": "Wobblescope non è installato su questa stampante.",
 }

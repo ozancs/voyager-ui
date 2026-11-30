@@ -2741,4 +2741,6 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Увеличить Z-смещение (сопло дальше от стола)",
   "Reset the Z offset to 0": "Сбросить Z-смещение до 0",
   "Chosen icon": "Выбранный значок",
+  "Wobblescope": "Wobblescope",
+  "Wobblescope is not installed on this printer.": "Wobblescope не установлен на этом принтере.",
 }

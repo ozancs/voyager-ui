@@ -2759,4 +2759,6 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z ofsetini artır (nozul tabladan daha uzak)",
   "Reset the Z offset to 0": "Z ofsetini 0'a sıfırla",
   "Chosen icon": "Seçili ikon",
+  "Wobblescope": "Wobblescope",
+  "Wobblescope is not installed on this printer.": "Wobblescope bu yazıcıda kurulu değil.",
 }

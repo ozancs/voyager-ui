@@ -2741,4 +2741,6 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "提高 Z 偏移（喷嘴远离热床）",
   "Reset the Z offset to 0": "将 Z 偏移重置为 0",
   "Chosen icon": "已选图标",
+  "Wobblescope": "Wobblescope",
+  "Wobblescope is not installed on this printer.": "此打印机未安装 Wobblescope。",
 }
