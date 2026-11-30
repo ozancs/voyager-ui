@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.38.74
+
 ## 0.38.73
 
 - Faster page load: the page no longer waits on Connecting for several seconds when the config folder holds many files (the start-print dialog read the whole config listing at load; it now reads it when it opens)
