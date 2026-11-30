@@ -2741,4 +2741,12 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "提高 Z 偏移（喷嘴远离热床）",
   "Reset the Z offset to 0": "将 Z 偏移重置为 0",
   "Chosen icon": "已选图标",
+  "Pre-gate": "预进料口",
+  "Gear": "齿轮",
+  "Hub (Gate)": "集线器（进料口）",
+  "Encoder": "编码器",
+  "Printing ({n} swaps)": "打印中（已换料 {n} 次）",
+  "Printing ({n}/{total} swaps)": "打印中（换料 {n}/{total} 次）",
+  "Filament: {mm} mm": "耗材：{mm} mm",
+  "Filament: unloaded": "耗材：已退料",
 }

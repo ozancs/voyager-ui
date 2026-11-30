@@ -2741,4 +2741,12 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Aumentar el offset Z (boquilla más lejos de la cama)",
   "Reset the Z offset to 0": "Restablecer el offset Z a 0",
   "Chosen icon": "Icono elegido",
+  "Pre-gate": "Pre-gate",
+  "Gear": "Engranaje",
+  "Hub (Gate)": "Hub (Gate)",
+  "Encoder": "Encoder",
+  "Printing ({n} swaps)": "Imprimiendo ({n} cambios)",
+  "Printing ({n}/{total} swaps)": "Imprimiendo ({n}/{total} cambios)",
+  "Filament: {mm} mm": "Filamento: {mm} mm",
+  "Filament: unloaded": "Filamento: descargado",
 }

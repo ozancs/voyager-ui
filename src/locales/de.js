@@ -2741,4 +2741,12 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z-Offset erhöhen (Düse weiter vom Bett)",
   "Reset the Z offset to 0": "Z-Offset auf 0 zurücksetzen",
   "Chosen icon": "Gewähltes Symbol",
+  "Pre-gate": "Vor-Gate",
+  "Gear": "Zahnrad",
+  "Hub (Gate)": "Hub (Gate)",
+  "Encoder": "Encoder",
+  "Printing ({n} swaps)": "Druckt ({n} Wechsel)",
+  "Printing ({n}/{total} swaps)": "Druckt ({n}/{total} Wechsel)",
+  "Filament: {mm} mm": "Filament: {mm} mm",
+  "Filament: unloaded": "Filament: entladen",
 }

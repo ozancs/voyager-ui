@@ -1,38 +1,21 @@
 <script setup>
 // Happy Hare sync feedback (a filament buffer between the MMU and the extruder) and FlowGuard, from printer.mmu:
-//   sync_feedback_bias_modelled  -1 tension .. +1 compression: where the buffer sits (the slider)
 //   sync_feedback_state          'compressed' | 'tension' | 'neutral' (or 'unavailable', 'inactive', 'disabled')
 //   sync_feedback_flow_rate      estimated flow rate in % (proportional buffer sensors)
 //   flowguard                    { level -1 tangle .. +1 clog, max_clog, max_tangle, active, enabled, trigger, reason }
-// Shown only when the MMU reports a buffer or FlowGuard.
+// Shown only when there is a flow rate or FlowGuard. The buffer itself is drawn on the filament path (MmuPath).
 import { computed } from 'vue';
 import { t } from '../i18n';
-// part: 'buffer' = the slider (under the filament path, same width as its tube), 'gauges' = the two dials
-const props = defineProps({ mmu: Object, part: { type: String, default: 'buffer' } });
+const props = defineProps({ mmu: Object });
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
 
 const sfState = computed(() => props.mmu.sync_feedback_state);
 const hasBuffer = computed(() => !!sfState.value && sfState.value !== 'unavailable');
-const bias = computed(() => num(props.mmu.sync_feedback_bias_modelled) ?? num(props.mmu.sync_feedback_bias_raw));
 const flow = computed(() => num(props.mmu.sync_feedback_flow_rate));
 const fg = computed(() => props.mmu.flowguard || null);
-const show = computed(() =>
-  props.part === 'buffer' ? hasBuffer.value : (hasBuffer.value && flow.value != null) || !!fg.value,
-);
-
-// the slider: -1 (tension) on the left, +1 (compression) on the right
-const biasPos = computed(() => ((clamp(bias.value ?? 0, -1, 1) + 1) / 2) * 100);
-const biasCol = computed(() => {
-  const a = Math.abs(bias.value ?? 0);
-  return a >= 0.8 ? 'var(--dg)' : a >= 0.5 ? 'var(--wn)' : 'var(--ac)';
-});
-const stateLbl = computed(
-  () =>
-    ({ compressed: t('Compression'), tension: t('Tension'), neutral: t('Neutral') })[sfState.value] ||
-    (sfState.value === 'disabled' || sfState.value === 'inactive' ? t('Off') : ''),
-);
+const show = computed(() => (hasBuffer.value && flow.value != null) || !!fg.value);
 
 // semicircle gauges: angle 180° (left) .. 0° (right), centre (30, 30), radius 24
 const R = 24;
@@ -91,24 +74,7 @@ const fgLbl = computed(() =>
 </script>
 
 <template>
-  <div v-if="show && part === 'buffer'" class="buf" :data-tip="t('Filament buffer between the MMU and the extruder')">
-    <div class="bh">
-      <span class="lbl">{{ t('Buffer') }}</span>
-      <span class="mono val" :style="{ color: biasCol }"
-        >{{ bias == null ? '—' : (bias > 0 ? '+' : '') + bias.toFixed(2) }}
-        <small v-if="stateLbl" class="mu">{{ stateLbl }}</small></span
-      >
-    </div>
-    <div class="rail">
-      <i class="mid"></i>
-      <i class="knob" :style="{ left: biasPos + '%', borderColor: biasCol }"></i>
-    </div>
-    <div class="ends mu">
-      <span>{{ t('Tension') }}</span
-      ><span>{{ t('Compression') }}</span>
-    </div>
-  </div>
-  <div v-else-if="show" class="gs">
+  <div v-if="show" class="gs">
     <div v-if="hasBuffer && flow != null" class="g" :data-tip="t('Estimated flow rate from the buffer')">
       <svg viewBox="0 0 60 38">
         <path :d="TRACK" class="trk" />
@@ -134,69 +100,6 @@ const fgLbl = computed(() =>
 </template>
 
 <style scoped>
-/* same left and right inset as the filament path's tube (MmuPath .tube), so the two lines are equally long */
-.buf {
-  padding: 0 5% 0 8%;
-}
-.bh {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-}
-.lbl {
-  font-size: 11px;
-  color: var(--mu);
-}
-.val {
-  font-size: 13px;
-  font-weight: 600;
-}
-.val small {
-  font-weight: 400;
-  font-size: 11px;
-  margin-left: 4px;
-}
-.rail {
-  position: relative;
-  height: 8px;
-  margin: 7px 0 4px;
-  border-radius: 4px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--dg) 45%, var(--s3)),
-    var(--s3) 30%,
-    var(--s3) 70%,
-    color-mix(in srgb, var(--dg) 45%, var(--s3))
-  );
-}
-.rail i {
-  position: absolute;
-  display: block;
-}
-.mid {
-  left: 50%;
-  top: -3px;
-  bottom: -3px;
-  width: 1px;
-  background: var(--mu2, var(--mu));
-  opacity: 0.6;
-}
-.knob {
-  top: 50%;
-  width: 12px;
-  height: 16px;
-  border-radius: 4px;
-  border: 2px solid var(--ac);
-  background: var(--s2);
-  transform: translate(-50%, -50%);
-  transition: left 0.4s ease;
-}
-.ends {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10.5px;
-}
 .gs {
   display: flex;
   gap: 10px;
@@ -260,5 +163,42 @@ const fgLbl = computed(() =>
   font-size: 10.5px;
   color: var(--mu);
   white-space: nowrap;
+}
+/* a narrow MMU card: smaller dials, so they still fit beside the spool */
+@container mmu (max-width: 560px) {
+  .gs {
+    gap: 6px;
+  }
+  .g,
+  .g svg {
+    width: 62px;
+  }
+  .g svg {
+    height: 39px;
+  }
+  .gl {
+    font-size: 9.5px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+  }
+}
+/* a very narrow card: the dials on top of each other, each name on one line, as tall as the spool block */
+@container mmu (max-width: 440px) {
+  .gs {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .g {
+    width: auto;
+  }
+  .g svg {
+    width: 48px;
+    height: 30px;
+  }
+  .gl {
+    font-size: 9.5px;
+    white-space: nowrap;
+  }
 }
 </style>

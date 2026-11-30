@@ -2741,4 +2741,12 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Zオフセットを上げる（ノズルがベッドから離れる）",
   "Reset the Z offset to 0": "Zオフセットを0に戻す",
   "Chosen icon": "選択中のアイコン",
+  "Pre-gate": "プリゲート",
+  "Gear": "ギア",
+  "Hub (Gate)": "ハブ（ゲート）",
+  "Encoder": "エンコーダー",
+  "Printing ({n} swaps)": "印刷中（{n} 回交換）",
+  "Printing ({n}/{total} swaps)": "印刷中（{n}/{total} 回交換）",
+  "Filament: {mm} mm": "フィラメント: {mm} mm",
+  "Filament: unloaded": "フィラメント: アンロード済み",
 }

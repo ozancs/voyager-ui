@@ -2741,4 +2741,12 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Augmenter le décalage Z (buse plus loin du plateau)",
   "Reset the Z offset to 0": "Remettre le décalage Z à 0",
   "Chosen icon": "Icône choisie",
+  "Pre-gate": "Pré-gate",
+  "Gear": "Engrenage",
+  "Hub (Gate)": "Hub (Gate)",
+  "Encoder": "Encodeur",
+  "Printing ({n} swaps)": "Impression ({n} changements)",
+  "Printing ({n}/{total} swaps)": "Impression ({n}/{total} changements)",
+  "Filament: {mm} mm": "Filament : {mm} mm",
+  "Filament: unloaded": "Filament : déchargé",
 }

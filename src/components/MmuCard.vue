@@ -253,7 +253,7 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
     <div v-if="!kind" class="empty">{{ t('No MMU found (Happy Hare or AFC).') }}</div>
     <template v-else>
       <!-- the unit's state and the spool of the gate in use (or of the gate whose menu is open) -->
-      <div v-if="detail" class="now">
+      <div v-if="detail || kind === 'hh'" class="now">
         <div v-if="detail" class="det" :class="{ solo: detail.weight == null }">
           <div class="dtx">
             <div class="dl1">
@@ -278,6 +278,8 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
             <span v-if="detail.length" class="dlen">{{ Math.round(detail.length / 1000) }} m</span>
           </div>
         </div>
+        <!-- Flowrate and FlowGuard, in the top right corner -->
+        <MmuFeedback v-if="kind === 'hh'" :mmu="m" />
       </div>
       <MmuPath v-if="hasPath" :mmu="m" :color="current?.color" />
       <div
@@ -287,7 +289,6 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
       >
         <div :style="{ width: m.bowden_progress + '%' }"></div>
       </div>
-      <MmuFeedback v-if="kind === 'hh'" :mmu="m" part="buffer" />
       <div v-if="kind === 'hh' && m.reason_for_pause && ['paused', 'pause_locked'].includes(m.print_state)" class="why">
         <Icon name="warn" :size="15" />{{ m.reason_for_pause }}
       </div>
@@ -328,8 +329,6 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
             </button>
           </div>
         </div>
-
-        <MmuFeedback v-if="kind === 'hh'" :mmu="m" part="gauges" />
       </div>
       <!-- a gate's actions: a popup next to its tile -->
       <Popover v-if="openGate" :anchor="openEl" :width="260" @close="open = null">
@@ -426,19 +425,23 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
 }
 .now {
   display: flex;
-  align-items: center;
-  gap: 18px;
+  flex-wrap: wrap; /* a narrow card puts the dials under the spool */
+  align-items: flex-start;
+  gap: 8px 18px;
+}
+.now > :last-child:not(.det) {
+  margin-left: auto;
 }
 .det {
-  /* two halves: the divider of the weight block is the middle of the card */
-  flex: 1;
+  /* the spool in the top left corner: its name, then the weight block */
+  flex: 1 1 320px;
   min-width: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
+  grid-template-columns: auto 1fr;
+  align-items: start;
 }
 .dtx {
-  justify-self: end;
+  justify-self: start;
   padding-right: 16px;
   min-width: 0;
   max-width: 100%;
@@ -482,7 +485,7 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
   grid-template-columns: 1fr;
 }
 .det.solo .dtx {
-  justify-self: center;
+  justify-self: start;
   padding-right: 0;
 }
 .dw {
@@ -529,7 +532,7 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
 }
 .grow-gates {
   display: flex;
-  align-items: center;
+  align-items: stretch; /* the gate tiles as tall as the Flowrate and FlowGuard dials */
   gap: 12px;
   flex-wrap: wrap;
 }
@@ -549,6 +552,7 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
   flex: none;
   min-width: 96px;
   position: relative;
+  display: flex;
 }
 .gb {
   width: 100%;
@@ -679,5 +683,105 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
 }
 .mu {
   color: var(--mu);
+}
+/* a narrow card: everything still shows, on two lines where it doesn't fit on one */
+.card.mmu {
+  container: mmu / inline-size;
+}
+@container mmu (max-width: 440px) {
+  .hst {
+    flex-wrap: wrap;
+    gap: 0 6px;
+    font-size: 12px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+  .hst b {
+    font-size: 14px;
+  }
+  .dl1 {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .dn {
+    white-space: normal;
+  }
+}
+@container mmu (max-width: 560px) {
+  /* a narrow card: a smaller spool block (and dials), so the dials still fit beside it */
+  .det {
+    flex-basis: 190px;
+  }
+  .dtx {
+    padding-right: 10px;
+  }
+  .dn {
+    font-size: 14px;
+  }
+  .dl2 {
+    font-size: 11.5px;
+  }
+  .dw {
+    padding-left: 10px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .dwt b {
+    font-size: 12.5px;
+  }
+  .dbar {
+    width: 72px;
+    height: 4px;
+  }
+}
+/* a very narrow card (a phone): the weight under the spool name, the dials on top of each other beside it,
+   and smaller gate tiles */
+@container mmu (max-width: 440px) {
+  .now {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .det,
+  .det.solo {
+    flex: 1 1 0;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .dtx,
+  .det.solo .dtx {
+    justify-self: start;
+    padding-right: 0;
+  }
+  .dw {
+    justify-self: start;
+    padding-left: 0;
+    border-left: none;
+  }
+  .dbar {
+    width: 110px;
+  }
+  .gate {
+    min-width: 72px;
+  }
+  .gb {
+    gap: 6px;
+    padding: 4px 6px 4px 8px;
+  }
+  .gn {
+    font-size: 13px;
+  }
+  .mat {
+    font-size: 10.5px;
+  }
+  .spool {
+    width: 22px;
+    height: 22px;
+  }
+  .st {
+    top: 3px;
+    right: 4px;
+    width: 7px;
+    height: 7px;
+  }
 }
 </style>

@@ -2759,4 +2759,12 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z ofsetini artır (nozul tabladan daha uzak)",
   "Reset the Z offset to 0": "Z ofsetini 0'a sıfırla",
   "Chosen icon": "Seçili ikon",
+  "Pre-gate": "Ön kapı",
+  "Gear": "Dişli",
+  "Hub (Gate)": "Hub (Kapı)",
+  "Encoder": "Enkoder",
+  "Printing ({n} swaps)": "Yazdırılıyor ({n} değişim)",
+  "Printing ({n}/{total} swaps)": "Yazdırılıyor ({n}/{total} değişim)",
+  "Filament: {mm} mm": "Filament: {mm} mm",
+  "Filament: unloaded": "Filament: boşaltıldı",
 }

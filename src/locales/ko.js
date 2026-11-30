@@ -2741,4 +2741,12 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z 오프셋 높이기 (노즐이 베드에서 멀어짐)",
   "Reset the Z offset to 0": "Z 오프셋을 0으로 재설정",
   "Chosen icon": "선택한 아이콘",
+  "Pre-gate": "프리게이트",
+  "Gear": "기어",
+  "Hub (Gate)": "허브 (게이트)",
+  "Encoder": "엔코더",
+  "Printing ({n} swaps)": "출력 중 ({n}회 교체)",
+  "Printing ({n}/{total} swaps)": "출력 중 ({n}/{total}회 교체)",
+  "Filament: {mm} mm": "필라멘트: {mm} mm",
+  "Filament: unloaded": "필라멘트: 언로드됨",
 }
