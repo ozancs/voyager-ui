@@ -2759,4 +2759,8 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z ofsetini artır (nozul tabladan daha uzak)",
   "Reset the Z offset to 0": "Z ofsetini 0'a sıfırla",
   "Chosen icon": "Seçili ikon",
+  "Shell": "Kabuk",
+  "Log in with the printer user's Linux password.": "Yazıcı kullanıcısının Linux parolasıyla giriş yap.",
+  "New session": "Yeni oturum",
+  "This printer has no Voyager Terminal installed.": "Bu yazıcıda Voyager Terminal kurulu değil.",
 }

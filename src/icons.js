@@ -102,6 +102,8 @@ export const ICONS = {
   dash: 'M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z',
   cam: 'M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',
   term: 'M3 4h18v16H3zM7 9l3 3-3 3M13 15h4',
+  // a terminal window: title bar, prompt and cursor (the printer's shell, Voyager Terminal)
+  shell: 'M3 4h18v16H3zM3 8h18M7 12l3 2.5L7 17M13 17h4',
   hmap: 'M3 17l5-6 4 4 3-5 6 7M3 21h18',
   file: 'M6 2h9l5 5v15H6zM15 2v5h5',
   cube: 'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',

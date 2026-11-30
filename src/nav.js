@@ -5,6 +5,7 @@ import { state } from './store';
 import { route } from './router';
 import { healthIssues } from './features';
 import { orderKeys } from './calc';
+import { hasTerminal } from './terminal';
 
 export const NAV = [
   ['dashboard', 'dash', 'Dashboard'],
@@ -18,6 +19,7 @@ export const NAV = [
   ['viewer', 'cube', 'G-code Viewer', 'Viewer'],
   ['machine', 'cpu', 'Machine'],
   ['health', 'heart', 'Health'],
+  ['terminal', 'shell', 'Terminal'],
 ];
 // the setup group, apart from the pages
 export const NAV2 = [
@@ -31,6 +33,8 @@ const hasOznlab = computed(() => state.objects.some((o) => /^(pa_sensei|oznlab_s
 const PLUGIN_PAGE = {
   oznlab: () => hasOznlab.value,
   lightspeed: () => state.objects.includes('lightspeed'),
+  // the Terminal page only when the printer has Voyager Terminal (terminal.js finds it)
+  terminal: () => hasTerminal.value,
 };
 const pageThere = (k) => !PLUGIN_PAGE[k] || PLUGIN_PAGE[k]();
 export const navItems = computed(() => NAV.filter(([k]) => route.name === k || pageThere(k)));

@@ -2741,4 +2741,8 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Збільшити Z-зміщення (сопло далі від столу)",
   "Reset the Z offset to 0": "Скинути Z-зміщення до 0",
   "Chosen icon": "Вибраний значок",
+  "Shell": "Оболонка",
+  "Log in with the printer user's Linux password.": "Увійдіть із паролем Linux користувача принтера.",
+  "New session": "Новий сеанс",
+  "This printer has no Voyager Terminal installed.": "На цьому принтері не встановлено Voyager Terminal.",
 }

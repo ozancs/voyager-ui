@@ -2741,4 +2741,8 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Alza l'offset Z (ugello più lontano dal piatto)",
   "Reset the Z offset to 0": "Riporta l'offset Z a 0",
   "Chosen icon": "Icona scelta",
+  "Shell": "Shell",
+  "Log in with the printer user's Linux password.": "Accedi con la password Linux dell'utente della stampante.",
+  "New session": "Nuova sessione",
+  "This printer has no Voyager Terminal installed.": "Su questa stampante Voyager Terminal non è installato.",
 }

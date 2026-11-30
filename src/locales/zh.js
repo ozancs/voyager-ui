@@ -2741,4 +2741,8 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "提高 Z 偏移（喷嘴远离热床）",
   "Reset the Z offset to 0": "将 Z 偏移重置为 0",
   "Chosen icon": "已选图标",
+  "Shell": "Shell",
+  "Log in with the printer user's Linux password.": "使用打印机用户的 Linux 密码登录。",
+  "New session": "新会话",
+  "This printer has no Voyager Terminal installed.": "此打印机未安装 Voyager Terminal。",
 }
