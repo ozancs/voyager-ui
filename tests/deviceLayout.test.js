@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pickLayout, withOwnLayout, toStored, fitToDevice } from '../src/deviceLayout';
+import { pickLayout, withOwnLayout, toStored, fitToDevice, sameBrowserId, browserSig } from '../src/deviceLayout';
 
 const KEYS = ['layout', 'layoutWidths', 'hiddenCards'];
 const DEF = { layout: null, layoutWidths: null, hiddenCards: [] };
@@ -77,5 +77,34 @@ describe('settings backup with a device layout', () => {
     const back = restoreParts({ layout: ['x'], deviceLayouts: {} }, file, ['dash'], {});
     expect(back.layout).toEqual(['pc']);
     expect(back.deviceLayouts.tab1.data).toEqual(tablet);
+  });
+});
+
+describe('sameBrowserId', () => {
+  const rec = (sig, t) => ({ sig, t, data: { layout: [] } });
+  it('takes the newest record of the same browser when this address has none or an older one', () => {
+    expect(sameBrowserId({ a: rec('s1', 5) }, 'b', 's1')).toBe('a');
+    expect(sameBrowserId({ a: rec('s1', 5), b: rec('s1', 3) }, 'b', 's1')).toBe('a');
+    expect(sameBrowserId({ a: rec('s1', 5), c: rec('s1', 9), b: rec('s1', 3) }, 'b', 's1')).toBe('c');
+  });
+  it('keeps its own id when its own record is the newest, or nothing matches', () => {
+    expect(sameBrowserId({ a: rec('s1', 5), b: rec('s1', 7) }, 'b', 's1')).toBe(null);
+    expect(sameBrowserId({ a: rec('other', 9) }, 'b', 's1')).toBe(null);
+    expect(sameBrowserId({ a: { t: 9, data: {} } }, 'b', 's1')).toBe(null); // an old record without a signature
+    expect(sameBrowserId({}, 'b', 's1')).toBe(null);
+  });
+  it("never takes or gives up the Voyager Panel app's own ids", () => {
+    expect(sameBrowserId({ 'panel-x': rec('s1', 9) }, 'b', 's1')).toBe(null);
+    expect(sameBrowserId({ a: rec('s1', 9) }, 'panel-x', 's1')).toBe(null);
+  });
+});
+
+describe('browserSig', () => {
+  const nav = { userAgent: 'UA', platform: 'Win32', language: 'en', hardwareConcurrency: 8 };
+  it('is the same for the same browser and differs for another', () => {
+    const scr = { width: 1920, height: 1080 };
+    expect(browserSig(nav, scr)).toBe(browserSig({ ...nav }, { ...scr }));
+    expect(browserSig(nav, scr)).not.toBe(browserSig({ ...nav, userAgent: 'Other' }, scr));
+    expect(browserSig(nav, scr)).not.toBe(browserSig(nav, { width: 1280, height: 800 }));
   });
 });

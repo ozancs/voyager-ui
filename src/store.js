@@ -22,6 +22,8 @@ import {
   toStored,
   compactLayoutHistory,
   compactStoredHistories,
+  sameBrowserId,
+  browserSig,
 } from './deviceLayout';
 import { readDeviceLayouts, readStoredSettings, writeDeviceLayout, applyDeviceLayouts } from './deviceLayoutStorage';
 
@@ -347,6 +349,7 @@ const deviceInfo = {
     oldDevice?.id || globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2) + Date.now().toString(36),
   name: oldDevice?.name || (/android|iphone|ipad|mobile/i.test(navigator.userAgent) ? 'Tablet / phone' : 'Browser'),
 };
+deviceInfo.sig = browserSig();
 try {
   localStorage.setItem(DEVICE_KEY, JSON.stringify(deviceInfo));
 } catch {}
@@ -357,7 +360,18 @@ export const sharedLayoutSnapshot = () => pickLayout(sharedLayout);
 export function restoreSharedLayout(layout) {
   sharedLayout = pickLayout(compactLayoutHistory(layout));
 }
+// this browser's layout saved under its id from another address (sameBrowserId): use that id from now on
+function adoptSameBrowser(stored) {
+  const id = sameBrowserId(stored?.deviceLayouts, deviceInfo.id, deviceInfo.sig);
+  if (!id) return;
+  deviceInfo.id = id;
+  try {
+    localStorage.setItem(DEVICE_KEY, JSON.stringify({ id, name: deviceInfo.name }));
+  } catch {}
+  deviceLayout.value = { ...deviceInfo };
+}
 function forDevice(stored) {
+  adoptSameBrowser(stored);
   const shown = mergeSettings(stored);
   sharedLayout = pickLayout(shown);
   const own = stored?.deviceLayouts?.[deviceInfo.id]?.data;
@@ -1407,6 +1421,10 @@ async function loadSettings() {
   state.settings = forDevice(cur);
   lsSet(APP + '-settings', cur);
   state.settingsLoaded = true;
+  // a layout saved before browsers were signed gets this browser's signature, so other addresses can find it
+  const own = cur?.deviceLayouts?.[deviceInfo.id];
+  if (own?.data && own.sig !== deviceInfo.sig)
+    writeDeviceLayout(api, deviceInfo.id, { ...own, sig: deviceInfo.sig }).catch(() => {});
 }
 watch(
   () => state.settings,
