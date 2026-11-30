@@ -2,6 +2,8 @@
 
 ## 0.38.73
 
+- Faster page load: the page no longer waits on Connecting for several seconds when the config folder holds many files (the start-print dialog read the whole config listing at load; it now reads it when it opens)
+
 ## 0.38.72
 
 - PID tuning, heat soaks and other long G-code: the UI waits for them as long as they take. A PID tune of a big bed with a weak heater took over 30 minutes and was shown as failed while Klipper was still tuning (thanks More HP)

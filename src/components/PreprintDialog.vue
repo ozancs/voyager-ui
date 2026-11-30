@@ -6,15 +6,19 @@
 import Modal from './Modal.vue';
 import Icon from './Icon.vue';
 import Toggle from './Toggle.vue';
-import { computed, onMounted } from 'vue';
+import { computed, watch } from 'vue';
 import { state, saveSettings, fmtTime } from '../store';
 import { cfgIndex, loadConfigIndex } from '../features';
 import { tl, saveSettings as saveTl } from '../timelapse';
 import { api } from '../api/moonraker';
 import { go } from '../router';
 import { t } from '../i18n';
-// where a config value the check compared against lives: file and line, from the config index
-onMounted(() => loadConfigIndex());
+// where a config value the check compared against lives: file and line, from the config index. Read when the dialog
+// opens, not at page load: listing a big config folder holds Moonraker for seconds and kept the page on Connecting.
+watch(
+  () => !!state.preprint,
+  (o) => o && loadConfigIndex(),
+);
 const where = (c) =>
   c &&
   cfgIndex.items.find(
