@@ -2741,4 +2741,10 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z-offset verhogen (spuitmond verder van het bed)",
   "Reset the Z offset to 0": "Z-offset terugzetten naar 0",
   "Chosen icon": "Gekozen pictogram",
+  "Use Spoolman spool": "Spoolman-spoel gebruiken",
+  "Spoolman ID": "Spoolman-ID",
+  "Vendor": "Fabrikant",
+  "Load speed override": "Laadsnelheid",
+  "Unsaved changes": "Niet-opgeslagen wijzigingen",
+  "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "Hier beheert Spoolman de filamentgegevens (pull-modus): alleen beschikbaarheid en snelheid worden ingesteld.",
 }

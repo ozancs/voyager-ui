@@ -79,9 +79,13 @@ const gates = computed(() => {
     status: x.gate_status?.[g] ?? -1,
     color: rgb(x.gate_color_rgb?.[g]) || rgb(x.gate_color?.[g]),
     material: x.gate_material?.[g] || '',
-    name: x.gate_name?.[g] || '',
+    // Happy Hare reports the name as gate_filament_name (gate_name on older versions)
+    name: x.gate_filament_name?.[g] || x.gate_name?.[g] || '',
+    vendor: x.gate_vendor?.[g] || '',
+    hex: x.gate_color?.[g] || '', // as set: rrggbb, rrggbbaa or a w3c name
     temp: x.gate_temperature?.[g],
     spoolId: x.gate_spool_id?.[g],
+    speed: x.gate_speed_override?.[g] ?? 100,
     tools: ttg.map((gg, tool) => (gg === g ? tool : null)).filter((v) => v != null),
     current: x.gate === g,
   }));
@@ -398,7 +402,14 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
         </button>
       </div>
     </template>
-    <GateFilament v-if="editGate" :gate="editGate" :kind="kind" @close="editGate = null" />
+    <GateFilament
+      v-if="editGate"
+      :gate="editGate"
+      :gates="kind === 'hh' ? gates : null"
+      :spoolman="m.spoolman_support || 'off'"
+      :kind="kind"
+      @close="editGate = null"
+    />
     <MmuToolMap v-if="toolMap" @close="toolMap = false" />
   </section>
 </template>

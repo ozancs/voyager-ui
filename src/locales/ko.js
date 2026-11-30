@@ -2741,4 +2741,10 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z 오프셋 높이기 (노즐이 베드에서 멀어짐)",
   "Reset the Z offset to 0": "Z 오프셋을 0으로 재설정",
   "Chosen icon": "선택한 아이콘",
+  "Use Spoolman spool": "Spoolman 스풀 사용",
+  "Spoolman ID": "Spoolman ID",
+  "Vendor": "제조사",
+  "Load speed override": "로드 속도 조정",
+  "Unsaved changes": "저장되지 않은 변경",
+  "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "여기서는 Spoolman이 필라멘트 정보를 관리합니다(pull 모드). 사용 가능 여부와 속도만 설정됩니다.",
 }

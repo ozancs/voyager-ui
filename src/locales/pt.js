@@ -2741,4 +2741,10 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Aumentar o offset Z (bico mais longe da mesa)",
   "Reset the Z offset to 0": "Repor o offset Z a 0",
   "Chosen icon": "Ícone escolhido",
+  "Use Spoolman spool": "Usar bobina do Spoolman",
+  "Spoolman ID": "ID do Spoolman",
+  "Vendor": "Fabricante",
+  "Load speed override": "Velocidade de carga",
+  "Unsaved changes": "Alterações não guardadas",
+  "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "Aqui o Spoolman gere os dados do filamento (modo pull): só a disponibilidade e a velocidade são definidas.",
 }

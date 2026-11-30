@@ -2741,4 +2741,10 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "提高 Z 偏移（喷嘴远离热床）",
   "Reset the Z offset to 0": "将 Z 偏移重置为 0",
   "Chosen icon": "已选图标",
+  "Use Spoolman spool": "使用 Spoolman 料卷",
+  "Spoolman ID": "Spoolman ID",
+  "Vendor": "厂商",
+  "Load speed override": "装载速度覆盖",
+  "Unsaved changes": "未保存的更改",
+  "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "此处由 Spoolman 管理耗材信息（pull 模式）：只设置可用状态和速度。",
 }

@@ -2741,4 +2741,10 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Увеличить Z-смещение (сопло дальше от стола)",
   "Reset the Z offset to 0": "Сбросить Z-смещение до 0",
   "Chosen icon": "Выбранный значок",
+  "Use Spoolman spool": "Использовать катушку из Spoolman",
+  "Spoolman ID": "ID в Spoolman",
+  "Vendor": "Производитель",
+  "Load speed override": "Скорость загрузки",
+  "Unsaved changes": "Несохранённые изменения",
+  "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "Здесь данными филамента управляет Spoolman (режим pull): задаются только наличие и скорость.",
 }

@@ -2759,4 +2759,10 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z ofsetini artır (nozul tabladan daha uzak)",
   "Reset the Z offset to 0": "Z ofsetini 0'a sıfırla",
   "Chosen icon": "Seçili ikon",
+  "Use Spoolman spool": "Spoolman makarasını kullan",
+  "Spoolman ID": "Spoolman kimliği",
+  "Vendor": "Üretici",
+  "Load speed override": "Yükleme hızı",
+  "Unsaved changes": "Kaydedilmemiş değişiklikler",
+  "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "Burada filament bilgilerini Spoolman yönetir (pull modu): yalnızca kullanılabilirlik ve hız ayarlanır.",
 }
