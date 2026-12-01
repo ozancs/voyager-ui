@@ -2742,4 +2742,10 @@ export default {
   "Reset the Z offset to 0": "Z 오프셋을 0으로 재설정",
   "Chosen icon": "선택한 아이콘",
   "Flow rate measured by the encoder; the needle shows the clog detection headroom": "엔코더로 측정한 유량. 바늘은 막힘 감지 여유를 나타냅니다",
+  "Use Spoolman spool": "Spoolman 스풀 사용",
+  "Spoolman ID": "Spoolman ID",
+  "Vendor": "제조사",
+  "Load speed override": "로드 속도 조정",
+  "Unsaved changes": "저장되지 않은 변경",
+  "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "여기서는 Spoolman이 필라멘트 정보를 관리합니다(pull 모드). 사용 가능 여부와 속도만 설정됩니다.",
 }

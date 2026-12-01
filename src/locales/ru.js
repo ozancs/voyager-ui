@@ -2742,4 +2742,10 @@ export default {
   "Reset the Z offset to 0": "Сбросить Z-смещение до 0",
   "Chosen icon": "Выбранный значок",
   "Flow rate measured by the encoder; the needle shows the clog detection headroom": "Расход, измеренный энкодером; стрелка показывает запас обнаружения засора",
+  "Use Spoolman spool": "Использовать катушку из Spoolman",
+  "Spoolman ID": "ID в Spoolman",
+  "Vendor": "Производитель",
+  "Load speed override": "Скорость загрузки",
+  "Unsaved changes": "Несохранённые изменения",
+  "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "Здесь данными филамента управляет Spoolman (режим pull): задаются только наличие и скорость.",
 }

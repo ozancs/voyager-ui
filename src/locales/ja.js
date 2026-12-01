@@ -2742,4 +2742,10 @@ export default {
   "Reset the Z offset to 0": "Zオフセットを0に戻す",
   "Chosen icon": "選択中のアイコン",
   "Flow rate measured by the encoder; the needle shows the clog detection headroom": "エンコーダーで測定した流量。針は詰まり検出の余裕を示します",
+  "Use Spoolman spool": "Spoolmanのスプールを使う",
+  "Spoolman ID": "Spoolman ID",
+  "Vendor": "メーカー",
+  "Load speed override": "ロード速度の上書き",
+  "Unsaved changes": "未保存の変更",
+  "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "ここではSpoolmanがフィラメント情報を管理します（pullモード）。設定できるのは有無と速度だけです。",
 }

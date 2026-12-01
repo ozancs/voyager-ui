@@ -2760,4 +2760,10 @@ export default {
   "Reset the Z offset to 0": "Z ofsetini 0'a sıfırla",
   "Chosen icon": "Seçili ikon",
   "Flow rate measured by the encoder; the needle shows the clog detection headroom": "Enkoderin ölçtüğü akış oranı; ibre tıkanma algılama payını gösterir",
+  "Use Spoolman spool": "Spoolman makarasını kullan",
+  "Spoolman ID": "Spoolman kimliği",
+  "Vendor": "Üretici",
+  "Load speed override": "Yükleme hızı",
+  "Unsaved changes": "Kaydedilmemiş değişiklikler",
+  "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "Burada filament bilgilerini Spoolman yönetir (pull modu): yalnızca kullanılabilirlik ve hız ayarlanır.",
 }
