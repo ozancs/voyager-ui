@@ -2741,4 +2741,5 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Augmenter le décalage Z (buse plus loin du plateau)",
   "Reset the Z offset to 0": "Remettre le décalage Z à 0",
   "Chosen icon": "Icône choisie",
+  "Flow rate measured by the encoder; the needle shows the clog detection headroom": "Débit mesuré par l'encodeur ; l'aiguille indique la marge de détection de bouchon",
 }

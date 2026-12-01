@@ -2741,4 +2741,5 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z-offset verhogen (spuitmond verder van het bed)",
   "Reset the Z offset to 0": "Z-offset terugzetten naar 0",
   "Chosen icon": "Gekozen pictogram",
+  "Flow rate measured by the encoder; the needle shows the clog detection headroom": "Door de encoder gemeten doorstroming; de naald toont de marge van de verstoppingsdetectie",
 }

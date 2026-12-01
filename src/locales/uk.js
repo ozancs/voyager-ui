@@ -2741,4 +2741,5 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Збільшити Z-зміщення (сопло далі від столу)",
   "Reset the Z offset to 0": "Скинути Z-зміщення до 0",
   "Chosen icon": "Вибраний значок",
+  "Flow rate measured by the encoder; the needle shows the clog detection headroom": "Витрата, виміряна енкодером; стрілка показує запас виявлення засмічення",
 }

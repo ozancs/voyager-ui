@@ -4,6 +4,9 @@
 //   sync_feedback_state          'compressed' | 'tension' | 'neutral' (or 'unavailable', 'inactive', 'disabled')
 //   sync_feedback_flow_rate      estimated flow rate in % (proportional buffer sensors)
 //   flowguard                    { level -1 tangle .. +1 clog, max_clog, max_tangle, active, enabled, trigger, reason }
+//   encoder                      { enabled, flow_rate %, detection_length, headroom, detection_mode (2 = auto) }
+// Like Happy Hare's own Mainsail panel: the Flowrate dial shows the encoder's measured flow rate (with the clog
+// detection headroom as its needle) when there is an encoder, and the FlowGuard dial carries the buffer's estimate.
 // Shown only when the MMU reports a buffer or FlowGuard.
 import { computed } from 'vue';
 import { t } from '../i18n';
@@ -16,11 +19,27 @@ const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
 const sfState = computed(() => props.mmu.sync_feedback_state);
 const hasBuffer = computed(() => !!sfState.value && sfState.value !== 'unavailable');
 const bias = computed(() => num(props.mmu.sync_feedback_bias_modelled) ?? num(props.mmu.sync_feedback_bias_raw));
-const flow = computed(() => num(props.mmu.sync_feedback_flow_rate));
-const fg = computed(() => props.mmu.flowguard || null);
-const show = computed(() =>
-  props.part === 'buffer' ? hasBuffer.value : (hasBuffer.value && flow.value != null) || !!fg.value,
+const bufFlow = computed(() => num(props.mmu.sync_feedback_flow_rate));
+const enc = computed(() => (props.mmu.encoder?.enabled !== false && props.mmu.encoder) || null);
+const encFlow = computed(() => num(enc.value?.flow_rate));
+// the Flowrate dial: the encoder's measurement when there is one, else the buffer's estimate
+const flow = computed(() => encFlow.value ?? (hasBuffer.value ? bufFlow.value : null));
+const detLen = computed(() => num(enc.value?.detection_length) || 0);
+// headroom needle: left = all of detection_length left before a clog trips, right = none
+const headF = computed(() =>
+  encFlow.value != null && detLen.value > 0
+    ? clamp(1 - (num(enc.value.headroom) ?? detLen.value) / detLen.value, 0, 1)
+    : null,
 );
+// the headroom is a marker across the arc, clear of the number in the middle
+const headMark = computed(() => {
+  const a = Math.PI * (1 - (headF.value ?? 0));
+  const c = Math.cos(a),
+    s = Math.sin(a);
+  return `M${(30 + (R - 6) * c).toFixed(2)} ${(30 - (R - 6) * s).toFixed(2)} L${(30 + (R + 4) * c).toFixed(2)} ${(30 - (R + 4) * s).toFixed(2)}`;
+});
+const fg = computed(() => props.mmu.flowguard || null);
+const show = computed(() => (props.part === 'buffer' ? hasBuffer.value : flow.value != null || !!fg.value));
 
 // the slider: -1 (tension) on the left, +1 (compression) on the right
 const biasPos = computed(() => ((clamp(bias.value ?? 0, -1, 1) + 1) / 2) * 100);
@@ -63,7 +82,8 @@ const fgCol = computed(() => {
 });
 const needle = computed(() => {
   const a = Math.PI * (1 - fgF.value);
-  return [30 + (R - 7) * Math.cos(a), 30 - (R - 7) * Math.sin(a)];
+  const len = encFlow.value != null && hasBuffer.value && bufFlow.value != null ? 9 : R - 7; // short under the number
+  return [30 + len * Math.cos(a), 30 - len * Math.sin(a)];
 });
 const tick = (f) => {
   const a = Math.PI * (1 - f);
@@ -109,11 +129,25 @@ const fgLbl = computed(() =>
     </div>
   </div>
   <div v-else-if="show" class="gs">
-    <div v-if="hasBuffer && flow != null" class="g" :data-tip="t('Estimated flow rate from the buffer')">
+    <div
+      v-if="flow != null"
+      class="g"
+      :data-tip="
+        encFlow != null
+          ? t('Flow rate measured by the encoder; the needle shows the clog detection headroom')
+          : t('Estimated flow rate from the buffer')
+      "
+    >
       <svg viewBox="0 0 60 38">
         <path :d="TRACK" class="trk" />
         <path :d="arc(0, flowF)" class="val" :style="{ stroke: flowCol }" />
-        <text x="30" y="31" class="num">{{ Math.round(flow) }}%</text>
+        <path v-if="headF != null" :d="headMark" class="ndl" />
+        <text x="30" y="27" class="num">{{ Math.round(flow) }}%</text>
+        <template v-if="headF != null">
+          <text x="5" y="37" class="end">{{ Math.round(detLen) }}</text>
+          <text x="55" y="37" class="end r">0</text>
+          <text v-if="enc.detection_mode === 2" x="30" y="37" class="end c">{{ t('Auto') }}</text>
+        </template>
       </svg>
       <span class="gl">{{ t('Flowrate') }}</span>
     </div>
@@ -125,6 +159,9 @@ const fgLbl = computed(() =>
         <path v-if="fgOn && maxClog > 0" :d="tick((maxClog + 1) / 2)" class="tk" />
         <line v-if="fgOn" x1="30" y1="30" :x2="needle[0]" :y2="needle[1]" class="ndl" />
         <circle cx="30" cy="30" r="2.2" class="hub" />
+        <text v-if="encFlow != null && hasBuffer && bufFlow != null" x="30" y="17" class="num sm">
+          {{ Math.floor(bufFlow) }}%
+        </text>
         <text x="5" y="37" class="end">{{ t('Tangle') }}</text>
         <text x="55" y="37" class="end r">{{ t('Clog') }}</text>
       </svg>
@@ -255,6 +292,12 @@ const fgLbl = computed(() =>
 }
 .end.r {
   text-anchor: end;
+}
+.end.c {
+  text-anchor: middle;
+}
+.num.sm {
+  font-size: 7.5px;
 }
 .gl {
   font-size: 10.5px;

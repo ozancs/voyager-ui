@@ -2759,4 +2759,5 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Z ofsetini artır (nozul tabladan daha uzak)",
   "Reset the Z offset to 0": "Z ofsetini 0'a sıfırla",
   "Chosen icon": "Seçili ikon",
+  "Flow rate measured by the encoder; the needle shows the clog detection headroom": "Enkoderin ölçtüğü akış oranı; ibre tıkanma algılama payını gösterir",
 }

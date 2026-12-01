@@ -2741,4 +2741,5 @@ export default {
   "Raise the Z offset (nozzle farther from the bed)": "Zオフセットを上げる（ノズルがベッドから離れる）",
   "Reset the Z offset to 0": "Zオフセットを0に戻す",
   "Chosen icon": "選択中のアイコン",
+  "Flow rate measured by the encoder; the needle shows the clog detection headroom": "エンコーダーで測定した流量。針は詰まり検出の余裕を示します",
 }
