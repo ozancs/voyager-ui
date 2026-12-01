@@ -158,7 +158,8 @@ const MODULES = {
   mmu: {
     c: MmuCard,
     n: 'MMU (Happy Hare, Box Turtle)',
-    min: [4, 5],
+    min: [2, 5],
+    minPx: 340, // narrower than that the card has no room left; how many columns that is depends on the screen
     def: [12, 7],
     plugin: true,
     need: () => hasMmu.value,
@@ -314,7 +315,16 @@ const minOf = (i) =>
     ? [2, collapsedH()]
     : isCustom(i)
       ? { btn: [1, 2], cam: [3, 4], tabs: [3, 4], ctl: [3, 3] }[state.settings.customCards?.[i]?.type] || [2, 3]
-      : MODULES[i]?.min || [2, 2];
+      : MODULES[i]?.minPx && gridPx.value
+        ? [Math.max(MODULES[i].min[0], colsFor(MODULES[i].minPx)), MODULES[i].min[1]]
+        : MODULES[i]?.min || [2, 2];
+// the grid's width in CSS pixels, and how many of its 12 columns a card needs to be at least px wide
+const gridPx = ref(0);
+const colsFor = (px) => {
+  const g = gap.value[0];
+  const col = (gridPx.value - g * 13) / 12;
+  return Math.min(12, Math.ceil((px + g) / (col + g)));
+};
 // ---- collapsed cards: only the header shows, the card takes one or two rows and the cards below move up.
 // The full height is kept so expanding puts it back; the saved layout always holds the full height.
 // one grid row with compact cards (their title bar fits in 40 px), two with the taller title bar
@@ -423,6 +433,7 @@ function measureScale() {
   const g = document.querySelector('.grid');
   if (g && g.offsetWidth) {
     gridScale.value = g.getBoundingClientRect().width / g.offsetWidth || 1;
+    gridPx.value = g.offsetWidth;
     // The grid library's polyfilled observer can lag behind CSS zoom changes.
     // Its public width state must use the same logical pixels as our canvas.
     if (gridView.value) gridView.value.state.width = g.offsetWidth;

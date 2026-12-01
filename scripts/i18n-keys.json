@@ -2740,5 +2740,13 @@
   "Unsaved changes",
   "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.",
   "Wobblescope",
-  "Wobblescope is not installed on this printer."
+  "Wobblescope is not installed on this printer.",
+  "Pre-gate",
+  "Gear",
+  "Hub (Gate)",
+  "Encoder",
+  "Printing ({n} swaps)",
+  "Printing ({n}/{total} swaps)",
+  "Filament: {mm} mm",
+  "Filament: unloaded"
 ]

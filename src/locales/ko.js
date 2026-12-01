@@ -2750,4 +2750,12 @@ export default {
   "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "여기서는 Spoolman이 필라멘트 정보를 관리합니다(pull 모드). 사용 가능 여부와 속도만 설정됩니다.",
   "Wobblescope": "Wobblescope",
   "Wobblescope is not installed on this printer.": "이 프린터에는 Wobblescope가 설치되어 있지 않습니다.",
+  "Pre-gate": "프리게이트",
+  "Gear": "기어",
+  "Hub (Gate)": "허브 (게이트)",
+  "Encoder": "엔코더",
+  "Printing ({n} swaps)": "출력 중 ({n}회 교체)",
+  "Printing ({n}/{total} swaps)": "출력 중 ({n}/{total}회 교체)",
+  "Filament: {mm} mm": "필라멘트: {mm} mm",
+  "Filament: unloaded": "필라멘트: 언로드됨",
 }

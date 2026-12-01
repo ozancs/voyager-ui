@@ -2768,4 +2768,12 @@ export default {
   "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "Burada filament bilgilerini Spoolman yönetir (pull modu): yalnızca kullanılabilirlik ve hız ayarlanır.",
   "Wobblescope": "Wobblescope",
   "Wobblescope is not installed on this printer.": "Wobblescope bu yazıcıda kurulu değil.",
+  "Pre-gate": "Ön kapı",
+  "Gear": "Dişli",
+  "Hub (Gate)": "Hub (Kapı)",
+  "Encoder": "Enkoder",
+  "Printing ({n} swaps)": "Yazdırılıyor ({n} değişim)",
+  "Printing ({n}/{total} swaps)": "Yazdırılıyor ({n}/{total} değişim)",
+  "Filament: {mm} mm": "Filament: {mm} mm",
+  "Filament: unloaded": "Filament: boşaltıldı",
 }

@@ -2750,4 +2750,12 @@ export default {
   "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "Aqui o Spoolman gere os dados do filamento (modo pull): só a disponibilidade e a velocidade são definidas.",
   "Wobblescope": "Wobblescope",
   "Wobblescope is not installed on this printer.": "O Wobblescope não está instalado nesta impressora.",
+  "Pre-gate": "Pré-gate",
+  "Gear": "Engrenagem",
+  "Hub (Gate)": "Hub (Gate)",
+  "Encoder": "Encoder",
+  "Printing ({n} swaps)": "Imprimindo ({n} trocas)",
+  "Printing ({n}/{total} swaps)": "Imprimindo ({n}/{total} trocas)",
+  "Filament: {mm} mm": "Filamento: {mm} mm",
+  "Filament: unloaded": "Filamento: descarregado",
 }

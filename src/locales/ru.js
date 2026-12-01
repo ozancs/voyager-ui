@@ -2750,4 +2750,12 @@ export default {
   "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "Здесь данными филамента управляет Spoolman (режим pull): задаются только наличие и скорость.",
   "Wobblescope": "Wobblescope",
   "Wobblescope is not installed on this printer.": "Wobblescope не установлен на этом принтере.",
+  "Pre-gate": "Пре-гейт",
+  "Gear": "Шестерня",
+  "Hub (Gate)": "Хаб (гейт)",
+  "Encoder": "Энкодер",
+  "Printing ({n} swaps)": "Печать ({n} смен)",
+  "Printing ({n}/{total} swaps)": "Печать ({n}/{total} смен)",
+  "Filament: {mm} mm": "Филамент: {mm} мм",
+  "Filament: unloaded": "Филамент: выгружен",
 }
