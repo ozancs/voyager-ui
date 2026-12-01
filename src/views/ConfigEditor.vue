@@ -93,6 +93,8 @@ const tabs = ref(TABS.list);
 const active = computed(() => tabs.value.find((x) => x.key === keyOf(loc.value)));
 const host = ref(null);
 const view = shallowRef(null);
+// bumped when the view shows another document (setState is not reactive): the outline reads it
+const docVer = ref(0);
 const lang = new Compartment(),
   ro = new Compartment();
 const cursor = ref({ line: 1, col: 1, section: '' });
@@ -584,6 +586,7 @@ async function openTab(l) {
   if (!view.value) view.value = markRaw(new EditorView({ state: TABS.states[key], parent: host.value }));
   else if (view.value.state !== TABS.states[key]) view.value.setState(TABS.states[key]);
   viewKey = key;
+  docVer.value++;
   if (fresh) restorePos(key);
   applyJump();
 }
@@ -749,6 +752,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload));
 const outlineQ = ref('');
 const outline = computed(() => {
   tabs.value; // refresh on edits
+  docVer.value; // and when another tab's document is shown
   const v = view.value;
   if (!v || !active.value) return [];
   const out = [];
