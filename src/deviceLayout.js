@@ -59,8 +59,47 @@ export function toStored(shown, shared, device, keys, now = Date.now()) {
   if (!device || !shared) return v;
   v.deviceLayouts = {
     ...(v.deviceLayouts || {}),
-    [device.id]: { name: device.name, t: now, data: pickLayout(shown, keys) },
+    [device.id]: {
+      name: device.name,
+      t: now,
+      ...(device.sig ? { sig: device.sig } : {}),
+      data: pickLayout(shown, keys),
+    },
   };
   for (const k of keys) v[k] = clone(shared[k]);
   return v;
+}
+
+// The same browser on another address. A browser keeps its device id per address (localStorage belongs to an
+// origin), so a printer opened through another printer's page (Voyager's printer switch) and at its own address
+// counts as two devices, each with its own layout. Each record therefore carries a signature of the browser (sig:
+// user agent, screen, language...). When a record with this browser's signature is newer than this address's own
+// record (or this address has none yet), its id is the one to use from now on: the newest layout wins, and after
+// one visit from each address both use the same id. Ids the Voyager Panel app sets (panel-...) are never taken
+// or given up: the app already uses one id on every address. Returns the id to adopt, or null.
+export function sameBrowserId(layouts, ownId, sig) {
+  if (!sig || /^panel-/.test(ownId || '')) return null;
+  const mine = layouts?.[ownId];
+  let best = null;
+  for (const [id, v] of Object.entries(layouts || {})) {
+    if (id === ownId || /^panel-/.test(id) || v?.sig !== sig || !v?.data) continue;
+    if (!best || (v.t || 0) > (best.t || 0)) best = { id, t: v.t || 0 };
+  }
+  return best && (!mine?.data || best.t > (mine.t || 0)) ? best.id : null;
+}
+
+// a short signature of this browser: the same browser on any address gives the same one
+export function browserSig(nav = globalThis.navigator, scr = globalThis.screen) {
+  const parts = [
+    nav?.userAgent,
+    nav?.platform,
+    nav?.language,
+    nav?.hardwareConcurrency,
+    nav?.deviceMemory,
+    scr ? `${scr.width}x${scr.height}@${globalThis.devicePixelRatio || 1}` : '',
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+  ].join('|');
+  let h = 0x811c9dc5; // FNV-1a
+  for (let i = 0; i < parts.length; i++) h = Math.imul(h ^ parts.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(36);
 }
