@@ -2738,5 +2738,7 @@
   "Vendor",
   "Load speed override",
   "Unsaved changes",
-  "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set."
+  "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.",
+  "Wobblescope",
+  "Wobblescope is not installed on this printer."
 ]

@@ -2766,4 +2766,6 @@ export default {
   "Load speed override": "Yükleme hızı",
   "Unsaved changes": "Kaydedilmemiş değişiklikler",
   "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "Burada filament bilgilerini Spoolman yönetir (pull modu): yalnızca kullanılabilirlik ve hız ayarlanır.",
+  "Wobblescope": "Wobblescope",
+  "Wobblescope is not installed on this printer.": "Wobblescope bu yazıcıda kurulu değil.",
 }

@@ -2748,4 +2748,6 @@ export default {
   "Load speed override": "로드 속도 조정",
   "Unsaved changes": "저장되지 않은 변경",
   "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "여기서는 Spoolman이 필라멘트 정보를 관리합니다(pull 모드). 사용 가능 여부와 속도만 설정됩니다.",
+  "Wobblescope": "Wobblescope",
+  "Wobblescope is not installed on this printer.": "이 프린터에는 Wobblescope가 설치되어 있지 않습니다.",
 }

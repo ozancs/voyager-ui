@@ -2748,4 +2748,6 @@ export default {
   "Load speed override": "装载速度覆盖",
   "Unsaved changes": "未保存的更改",
   "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "此处由 Spoolman 管理耗材信息（pull 模式）：只设置可用状态和速度。",
+  "Wobblescope": "Wobblescope",
+  "Wobblescope is not installed on this printer.": "此打印机未安装 Wobblescope。",
 }

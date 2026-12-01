@@ -2748,4 +2748,6 @@ export default {
   "Load speed override": "Prędkość ładowania",
   "Unsaved changes": "Niezapisane zmiany",
   "Spoolman is in charge of the filament details here (pull mode): only availability and speed are set.": "Tu Spoolman zarządza danymi filamentu (tryb pull): ustawiane są tylko dostępność i prędkość.",
+  "Wobblescope": "Wobblescope",
+  "Wobblescope is not installed on this printer.": "Wobblescope nie jest zainstalowany na tej drukarce.",
 }
