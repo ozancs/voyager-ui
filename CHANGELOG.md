@@ -2,6 +2,12 @@
 
 ## 0.38.74
 
+- MMU (Happy Hare): one filament status strip like Happy Hare's own panel, from the gate sensors and encoder through the bowden and its buffer to the toolhead and nozzle, with the dials in the top corner (thanks DubMonstaa, #43)
+- MMU: with an encoder the Flowrate dial shows the encoder's measured flow and the clog detection headroom; the buffer's estimate moves to the FlowGuard dial (thanks DubMonstaa, #40)
+- MMU: the gate editor switches between all gates and saves every changed one, with Spoolman spool, name, vendor, material, temperature, colour, availability, load speed override and Reset; the gate name is read from the right field (thanks DubMonstaa, #42)
+- All printers: bigger cards with the part preview next to the camera, Pause/Resume and Cancel while printing, E-STOP with a second tap, layer and chamber temperature (thanks DubMonstaa, #44)
+- Wobblescope page in the side menu when the printer has Wobblescope (resonance testing and input shaper analysis) (thanks DubMonstaa, #45)
+- Dashboard layout: the same browser keeps one layout when the printer is opened at different addresses (thanks DubMonstaa, #46)
 - Config editor: the Outline follows the open tab again (switching back and forth between files kept the sections of the previous file)
 
 ## 0.38.73
