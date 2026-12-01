@@ -4,8 +4,29 @@
 import { printerList, currentHost, ownPrinter } from './printers';
 
 const Q =
-  '/printer/objects/query?webhooks&print_stats=state,filename,print_duration&virtual_sdcard=progress&display_status=progress' +
-  '&extruder=temperature,target&heater_bed=temperature,target';
+  '/printer/objects/query?webhooks&print_stats=state,filename,print_duration,info&virtual_sdcard=progress' +
+  '&display_status=progress&extruder=temperature,target&heater_bed=temperature,target';
+
+// the printer's chamber temperature, if it has one: a heater, sensor or temperature fan named chamber (exactly
+// "chamber" first, a heater before a sensor), or null. "MMU Chamber" and the like only when nothing else is there.
+export function findChamber(objects = []) {
+  const all = objects.filter(
+    (o) => /^(heater_generic|temperature_sensor|temperature_fan) /i.test(o) && /chamber/i.test(o.split(' ')[1] || ''),
+  );
+  const rank = (o) => (/ chamber$/i.test(o) ? 0 : 2) + (/^heater_generic /i.test(o) ? 0 : 1);
+  return all.sort((a, b) => rank(a) - rank(b))[0] || null;
+}
+// the biggest thumbnail of a file's metadata, as the path under gcodes/ (thumbnails sit next to the file)
+export function thumbPath(filename, meta) {
+  const th = [...(meta?.thumbnails || [])].sort((a, b) => b.width - a.width)[0];
+  if (!th) return null;
+  const dir = String(filename || '')
+    .split('/')
+    .slice(0, -1)
+    .join('/');
+  return (dir ? dir + '/' : '') + th.relative_path;
+}
+const encPath = (p) => p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
 
 export const base = (host) => (host ? `${location.protocol}//${host}` : '');
 // nginx serves webcams next to Moonraker; an address with Moonraker's own port (71xx) has them on port 80
@@ -50,14 +71,38 @@ export function fleetList() {
   }));
 }
 
-// one printer's state: { state: 'offline' | 'login' | klippy state, status, name, cam }
+// one printer's state: { state: 'offline' | 'login' | klippy state, status, name, cam, chamber, thumb }
 export async function pollPrinter(p, known = {}) {
   try {
-    const r = await get(p.host, Q);
+    const out = {};
+    // which object is the chamber: asked once (Klipper has to be up for the list)
+    let chamber = known.chamber;
+    if (chamber === undefined) {
+      const l = await get(p.host, '/printer/objects/list').catch(() => ({}));
+      if (l.result?.objects) chamber = out.chamber = findChamber(l.result.objects);
+    }
+    const r = await get(p.host, Q + (chamber ? '&' + encodeURIComponent(chamber) + '=temperature,target' : ''));
     if (r.login) return { state: 'login' };
     if (!r.result) return { state: 'offline' };
-    const out = { status: r.result.status || {} };
+    out.status = r.result.status || {};
     out.state = out.status.webhooks?.state || 'unknown';
+    // the slicer's picture of the file being printed: asked when the file changes
+    const fn = out.status.print_stats?.filename || '';
+    if (fn !== known.thumbFor) {
+      out.thumbFor = fn;
+      out.thumb = null;
+      if (fn) {
+        const m = await get(p.host, '/server/files/metadata?filename=' + encodeURIComponent(fn)).catch(() => ({}));
+        const tp = thumbPath(fn, m.result);
+        const tok = token(p.host);
+        if (tp)
+          out.thumb =
+            base(p.host) +
+            '/server/files/gcodes/' +
+            encPath(tp) +
+            (tok ? '?access_token=' + encodeURIComponent(tok) : '');
+      }
+    }
     // the name and the camera change rarely: asked once
     if (known.hostname === undefined) {
       const i = await get(p.host, '/printer/info').catch(() => ({}));
@@ -71,6 +116,26 @@ export async function pollPrinter(p, known = {}) {
     return out;
   } catch {
     return { state: 'offline' };
+  }
+}
+
+// Pause, Resume, Cancel and E-STOP on a card: sent to that printer over HTTP, with its own login token
+const ACTIONS = {
+  pause: '/printer/print/pause',
+  resume: '/printer/print/resume',
+  cancel: '/printer/print/cancel',
+  estop: '/printer/emergency_stop',
+};
+export async function printerAction(host, act) {
+  const tok = token(host);
+  try {
+    const r = await fetch(base(host) + ACTIONS[act], {
+      method: 'POST',
+      headers: tok ? { Authorization: 'Bearer ' + tok } : {},
+    });
+    return r.ok;
+  } catch {
+    return false;
   }
 }
 
