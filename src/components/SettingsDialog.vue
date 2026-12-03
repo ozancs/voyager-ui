@@ -3,6 +3,7 @@ import ColorField from './ColorField.vue';
 // Interface settings as a dialog (like Mainsail's), categories on the left. Opened from the gear in the top bar.
 import { ref, reactive, computed, watch, onMounted } from 'vue';
 import { hexToHsl } from '../baseColor';
+import { lightChoices, isMacroLight } from '../camLight';
 import WebcamView from './WebcamView.vue';
 import TempChartCard from './TempChartCard.vue';
 import CameraAudioPreview from './CameraAudioPreview.vue';
@@ -322,10 +323,11 @@ function newCam() {
     flip_vertical: false,
     rotation: 0,
     enabled: true,
+    _light: '',
   };
 }
 function editCam(c) {
-  cam.value = { ...c, _old: c.name };
+  cam.value = { ...c, _old: c.name, _light: state.settings.camLights?.[c.name] || '' };
 }
 // live preview in the camera dialog: the picture follows flips and rotation at once, a new address or service
 // after a short pause in typing (each change reconnects the stream)
@@ -357,7 +359,7 @@ async function saveCam() {
   // `source` is read-only on Moonraker's side. An edited camera keeps its `uid`, which is how Moonraker finds it,
   // so Moonraker renames it in place. Deleting the old name first (as before) removed the camera, and the post
   // then failed with "Webcam with UID … not found", so a renamed camera vanished.
-  const { _old: old, source, ...c } = cam.value;
+  const { _old: old, _light: light, source, ...c } = cam.value;
   if (!c.name.trim()) return;
   if (!old) delete c.uid;
   try {
@@ -369,6 +371,12 @@ async function saveCam() {
       const cams = state.settings.cardOpts?.cams;
       if (cams) for (const k in cams) if (cams[k] === old) cams[k] = c.name;
     }
+    // the light button is Voyager's own setting, per camera name (Moonraker's camera list has no field for it)
+    const lights = { ...(state.settings.camLights || {}) };
+    if (old && old !== c.name) delete lights[old];
+    if (light) lights[c.name] = light;
+    else delete lights[c.name];
+    state.settings.camLights = lights;
     setCams((await api.call('server.webcams.list')).webcams);
     cam.value = null;
   } catch (e) {
@@ -1920,6 +1928,16 @@ const consoleSample = (() => {
         </select></label
       >
     </div>
+    <label class="col" style="gap: 4px"
+      ><span class="lbl">{{ t('Light button') }}</span
+      ><select v-model="cam._light" class="input" :aria-label="t('Light button')">
+        <option value="">{{ t('Automatic') }}</option>
+        <option value="none">{{ t('None') }}</option>
+        <option v-for="o in lightChoices()" :key="o" :value="o">
+          {{ prettyName(o) }}{{ isMacroLight(o) ? ' (' + t('macro') + ')' : '' }}
+        </option>
+      </select></label
+    >
     <div class="pvw">
       <WebcamView v-if="pvKey" :key="pvKey" :cam="pv" :overlay="false" />
     </div>

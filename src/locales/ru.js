@@ -2759,4 +2759,7 @@ export default {
   "Filament: {mm} mm": "Филамент: {mm} мм",
   "Filament: unloaded": "Филамент: выгружен",
   'Common resolutions': 'Распространённые разрешения',
+  "Light button": "Кнопка света",
+  "Automatic": "Автоматически",
+  "macro": "макрос",
 }

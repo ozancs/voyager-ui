@@ -2759,4 +2759,7 @@ export default {
   "Filament: {mm} mm": "耗材：{mm} mm",
   "Filament: unloaded": "耗材：已退料",
   'Common resolutions': '常用分辨率',
+  "Light button": "灯光按钮",
+  "Automatic": "自动",
+  "macro": "宏",
 }

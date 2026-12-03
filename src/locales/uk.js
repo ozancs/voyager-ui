@@ -2759,4 +2759,7 @@ export default {
   "Filament: {mm} mm": "Філамент: {mm} мм",
   "Filament: unloaded": "Філамент: вивантажено",
   'Common resolutions': 'Поширені роздільності',
+  "Light button": "Кнопка світла",
+  "Automatic": "Автоматично",
+  "macro": "макрос",
 }
