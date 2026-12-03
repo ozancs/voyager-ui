@@ -2758,4 +2758,7 @@ export default {
   "Printing ({n}/{total} swaps)": "Друк ({n}/{total} змін)",
   "Filament: {mm} mm": "Філамент: {mm} мм",
   "Filament: unloaded": "Філамент: вивантажено",
+  "Light button": "Кнопка світла",
+  "Automatic": "Автоматично",
+  "macro": "макрос",
 }

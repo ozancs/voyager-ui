@@ -2758,4 +2758,7 @@ export default {
   "Printing ({n}/{total} swaps)": "Imprimindo ({n}/{total} trocas)",
   "Filament: {mm} mm": "Filamento: {mm} mm",
   "Filament: unloaded": "Filamento: descarregado",
+  "Light button": "Botão de luz",
+  "Automatic": "Automático",
+  "macro": "macro",
 }
