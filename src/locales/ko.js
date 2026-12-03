@@ -2758,4 +2758,7 @@ export default {
   "Printing ({n}/{total} swaps)": "출력 중 ({n}/{total}회 교체)",
   "Filament: {mm} mm": "필라멘트: {mm} mm",
   "Filament: unloaded": "필라멘트: 언로드됨",
+  "Light button": "조명 버튼",
+  "Automatic": "자동",
+  "macro": "매크로",
 }
