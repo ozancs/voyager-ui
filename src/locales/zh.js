@@ -2300,7 +2300,7 @@ export default {
   "Take the last print off the bed first.": "请先把上一次的打印件从热床上取下。",
   "Toolhead jog pad": "打印头移动盘",
   "Control style": "控制样式",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.": "圆形：每个步长一圈的圆形控制盘。按钮：每个轴一行步长按钮和方向键。",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.": "圆形：每个步长一圈的圆形控制盘。按钮：每个轴一行步长按钮和方向键。 紧凑：箭头和一列步长，放在小卡片中。",
   "Circle": "圆形",
   "Circle rings X & Y axes (in mm)": "圆形各圈 X 和 Y 轴（毫米）",
   "One ring per step, the smallest inside. Up to 4.": "每个步长一圈，最小的在内。最多 4 个。",

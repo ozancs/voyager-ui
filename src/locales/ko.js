@@ -2300,7 +2300,7 @@ export default {
   "Take the last print off the bed first.": "먼저 지난 출력물을 베드에서 떼어 내세요.",
   "Toolhead jog pad": "툴헤드 이동 패드",
   "Control style": "조작 스타일",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.": "원형: 단계마다 링이 있는 둥근 패드. 버튼: 축별 단계 줄과 방향 패드.",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.": "원형: 단계마다 링이 있는 둥근 패드. 버튼: 축별 단계 줄과 방향 패드. 컴팩트: 화살표와 단계 열을 작은 카드에 표시.",
   "Circle": "원형",
   "Circle rings X & Y axes (in mm)": "원형 링 X·Y축 (mm)",
   "One ring per step, the smallest inside. Up to 4.": "단계마다 링 하나, 가장 작은 것이 안쪽. 최대 4개.",

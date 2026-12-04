@@ -2300,7 +2300,7 @@ export default {
   "Take the last print off the bed first.": "Haal eerst de vorige print van het bed.",
   "Toolhead jog pad": "Jogpad printkop",
   "Control style": "Bedieningsstijl",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.": "Cirkel: een rond pad met één ring per stap. Knoppen: rijen stappen per as en een D-pad.",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.": "Cirkel: een rond pad met één ring per stap. Knoppen: rijen stappen per as en een D-pad. Compact: de pijlen en een kolom met stappen, in een kleine kaart.",
   "Circle": "Cirkel",
   "Circle rings X & Y axes (in mm)": "Cirkelringen X- en Y-as (in mm)",
   "One ring per step, the smallest inside. Up to 4.": "Eén ring per stap, de kleinste binnenin. Maximaal 4.",
