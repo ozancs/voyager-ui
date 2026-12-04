@@ -1424,6 +1424,8 @@ export default {
  "The file heats the bed to {temp}°, max_temp is {max}°.": "파일이 베드를 {temp}°로 가열하지만, max_temp는 {max}°입니다.",
  "The print is {h} mm tall, Z only goes to {max} mm.": "출력물 높이는 {h} mm인데, Z는 {max} mm까지만 갑니다.",
  "All printers": "모든 프린터",
+ "Pictures": "사진",
+ "A picture every few seconds instead of the live stream, on this screen": "이 화면에서는 라이브 스트림 대신 몇 초마다 사진 표시",
  "What does this mean?": "이게 무슨 뜻인가요?",
  "Usual cause": "일반적인 원인",
  "What to check": "확인할 사항",

@@ -1424,6 +1424,8 @@ export default {
  "The file heats the bed to {temp}°, max_temp is {max}°.": "Файл нагріває стіл до {temp}°, max_temp дорівнює {max}°.",
  "The print is {h} mm tall, Z only goes to {max} mm.": "Висота друку {h} mm, Z доходить лише до {max} mm.",
  "All printers": "Усі принтери",
+ "Pictures": "Знімки",
+ "A picture every few seconds instead of the live stream, on this screen": "Знімок кожні кілька секунд замість прямої трансляції, на цьому екрані",
  "What does this mean?": "Що це означає?",
  "Usual cause": "Звичайна причина",
  "What to check": "Що перевірити",
