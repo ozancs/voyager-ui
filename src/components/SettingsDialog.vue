@@ -11,6 +11,7 @@ import voyagerLogo from '../../public/logo.svg?url';
 import Icon from './Icon.vue';
 import Modal from './Modal.vue';
 import Toggle from './Toggle.vue';
+import { RET as EXT_RET } from './ExtruderCard.vue';
 import ChipList from './ChipList.vue';
 import NotifierSettings from './NotifierSettings.vue';
 import ConsoleView from './ConsoleView.vue';
@@ -146,6 +147,11 @@ if (!state.settings.sound) state.settings.sound = DEFAULT_SETTINGS().sound;
 if (!state.settings.control) state.settings.control = DEFAULT_SETTINGS().control;
 const snd = computed(() => state.settings.sound);
 const ctl = computed(() => state.settings.control);
+// Extruder card: the firmware retraction values it leaves out (control.retractHide, the same on every screen)
+function showRet(key, on) {
+  const hide = (ctl.value.retractHide || []).filter((k) => k !== key);
+  ctl.value.retractHide = on ? hide : [...hide, key];
+}
 // printer icon (tab icon + top bar logo)
 const pi = computed(() => state.settings.printerIcon);
 const piFile = ref(null);
@@ -1103,6 +1109,21 @@ const consoleSample = (() => {
                   <b>{{ t('Extrusion speed presets (in mm/s)') }}</b>
                 </div>
                 <ChipList v-model="ctl.extFeeds" class="v" :max="6" :label="t('Extrusion speed presets (in mm/s)')" />
+              </div>
+              <div v-for="([key, , label], i) in EXT_RET" :key="key" class="rw">
+                <div class="k">
+                  <b>{{ t(label) }}</b
+                  ><span v-if="!i">{{
+                    t(
+                      'Firmware retraction on the card: shown when it is in the config and the Firmware retraction card is not on the dashboard.',
+                    )
+                  }}</span>
+                </div>
+                <Toggle
+                  :model-value="!(ctl.retractHide || []).includes(key)"
+                  :label="t(label)"
+                  @update:model-value="(v) => showRet(key, v)"
+                />
               </div>
             </template>
 

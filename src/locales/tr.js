@@ -2182,6 +2182,7 @@ export default {
  "Description": "Açıklama",
  "Description of {name}": "{name} açıklaması",
  "Speed and flow one under the other": "Hız ve akış alt alta",
+ "Firmware retraction on the card: shown when it is in the config and the Firmware retraction card is not on the dashboard.": "Karttaki yazılımsal geri çekme: yapılandırmada varsa ve Yazılımsal geri çekme kartı panoda değilse gösterilir.",
  "Off: side by side when the card is wide enough. On: always stacked.": "Kapalı: kart yeterince genişse yan yana. Açık: her zaman alt alta.",
  "Stacked": "Alt alta",
  "Card title": "Kart başlığı",

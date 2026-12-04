@@ -1,3 +1,13 @@
+<script>
+// firmware retraction on the card: [status field, SET_RETRACTION parameter, label, unit, step]
+export const RET = [
+  ['retract_length', 'RETRACT_LENGTH', 'Retract length', 'mm', 0.01],
+  ['retract_speed', 'RETRACT_SPEED', 'Retract speed', 'mm/s', 1],
+  ['unretract_extra_length', 'UNRETRACT_EXTRA_LENGTH', 'Unretract extra', 'mm', 0.01],
+  ['unretract_speed', 'UNRETRACT_SPEED', 'Unretract speed', 'mm/s', 1],
+];
+</script>
+
 <script setup>
 // Extruder card, everything about the filament in one place like Mainsail's: flow (unless the Print controls
 // card is on the dashboard), pressure advance, firmware retraction (unless its own card is there), extrude and
@@ -40,12 +50,11 @@ const showFlow = computed(() => !has('printctl'));
 const ret = computed(() =>
   state.objects.includes('firmware_retraction') && !has('retraction') ? S('firmware_retraction') : null,
 );
-const RET = [
-  ['retract_length', 'RETRACT_LENGTH', 'Retract length', 'mm', 0.01],
-  ['retract_speed', 'RETRACT_SPEED', 'Retract speed', 'mm/s', 1],
-  ['unretract_extra_length', 'UNRETRACT_EXTRA_LENGTH', 'Unretract extra', 'mm', 0.01],
-  ['unretract_speed', 'UNRETRACT_SPEED', 'Unretract speed', 'mm/s', 1],
-];
+// the values left out in Settings > Control > Extruder
+const retShown = computed(() => {
+  const off = state.settings.control?.retractHide || [];
+  return RET.filter(([key]) => !off.includes(key));
+});
 // what the chosen length and speed make at the nozzle: filament area against the nozzle's
 const out = computed(() => {
   const c = S('configfile').settings?.[ext.value] || {};
@@ -109,7 +118,7 @@ function move(dir) {
       />
       <template v-if="ret">
         <NumField
-          v-for="[key, cmd, label, unit, step] in RET"
+          v-for="[key, cmd, label, unit, step] in retShown"
           :key="key"
           :label="t(label)"
           :model-value="ret[key]"
