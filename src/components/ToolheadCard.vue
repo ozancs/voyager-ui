@@ -91,7 +91,35 @@ function setFlow(v) {
 const dstep = ref(dpadSteps.value.includes(10) ? 10 : dpadSteps.value[Math.floor(dpadSteps.value.length / 2)] || 10);
 const zdir = computed(() => (state.settings.invertZ ? -1 : 1));
 // jog style: the round pad (default, as Mainsail's circle) or rows of buttons; Settings > Control has the same choice
-const circle = computed(() => state.settings.toolheadStyle !== 'buttons');
+const circle = computed(() => !['buttons', 'compact'].includes(state.settings.toolheadStyle));
+// compact style (like Mainsail's): small positions on top (green once their axis is homed, orange until then), the
+// arrows with Home XY in their middle and Z with Home Z in its, and the steps in a column on the right
+const compact = computed(() => state.settings.toolheadStyle === 'compact');
+const csteps = computed(() => dpadSteps.value); // largest on top, as the Buttons style's column
+// the compact controls keep their proportions and grow with the card to fill it (up to a third larger), or shrink
+// when it is small; the card itself is held to a size where that still looks right (Dashboard: maxPx)
+const ck = ref(null);
+const ckin = ref(null);
+function fitCompact() {
+  const el = ckin.value,
+    host = ck.value;
+  if (!el || !host) return;
+  el.style.zoom = 1;
+  const w = host.clientWidth,
+    h = host.clientHeight;
+  if (!w || !h) return;
+  const z = Math.max(0.6, Math.min(1.35, w / el.offsetWidth, h / el.offsetHeight));
+  el.style.zoom = Math.floor(z * 100) / 100;
+}
+let ckro = null;
+watch(ck, (el, old) => {
+  if (old) ckro?.unobserve(old);
+  if (!el) return;
+  ckro ||= new ResizeObserver(() => requestAnimationFrame(fitCompact));
+  ckro.observe(el);
+  nextTick(fitCompact);
+});
+onBeforeUnmount(() => ckro?.disconnect());
 // Measure both button arrangements in unscaled logical pixels. Pick the one that
 // keeps controls largest, then fit width AND height using a single stable scale.
 const root = ref(null);
@@ -105,6 +133,10 @@ function scheduleFit() {
 function fitMotion() {
   const el = body.value,
     host = viewport.value;
+  if (compact.value) {
+    if (el) el.style.cssText = '';
+    return;
+  }
   if (!el || !host) return;
   if (!root.value.closest('.vgl-item')) {
     el.style.cssText = '';
@@ -135,8 +167,14 @@ function fitMotion() {
 }
 onMounted(() => {
   ro = new ResizeObserver(scheduleFit);
-  ro.observe(viewport.value);
+  if (viewport.value) ro.observe(viewport.value);
   scheduleFit();
+});
+// the compact style has no viewport to fit: watch it come and go when the style changes
+watch(viewport, (el, old) => {
+  if (old) ro?.unobserve(old);
+  if (el) ro?.observe(el);
+  nextTick(scheduleFit);
 });
 watch(
   () => [circle.value, state.editDash, ctl.value],
@@ -200,12 +238,117 @@ onBeforeUnmount(() => {
         >
           <Icon name="power" :size="16" :stroke="2.4" />{{ t('Motors off') }}
         </button>
+      </div>
+      <!-- the control style, beside the fold button -->
+      <div class="thr">
         <ToolheadStyle class="ths-seg" />
         <ToolheadStyle flip class="ths-flip" />
+        <CardCollapse />
       </div>
-      <CardCollapse />
     </div>
-    <div ref="viewport" class="motion-viewport">
+    <div v-if="compact" ref="ck" class="ck">
+      <div ref="ckin" class="ckin">
+        <div class="ckpos">
+          <div
+            v-for="(a, i) in ['X', 'Y', 'Z']"
+            :key="a"
+            class="ckp"
+            :class="{ off: !can(a) }"
+            :data-tip="
+              !can(a)
+                ? t('{axis} must be homed first', { axis: a })
+                : moving
+                  ? t('Not while printing')
+                  : t('Type a position and press Enter')
+            "
+          >
+            <span class="ax">{{ a }}</span>
+            <input
+              class="mono"
+              :value="edit[a] ?? (pos[i] ?? 0).toFixed(a === 'Z' ? 3 : 2)"
+              :disabled="!can(a) || moving"
+              :aria-label="t('Move {axis} to position', { axis: a })"
+              @focus="onFocus(a, i, $event)"
+              @input="edit[a] = $event.target.value"
+              @keydown.enter="moveTo(a, $event)"
+              @keydown.esc="
+                edit[a] = undefined;
+                $event.target.blur();
+              "
+              @blur="edit[a] = undefined"
+            />
+          </div>
+        </div>
+        <div class="ckmid">
+          <div class="ckpad" :data-tip="!can('X') || !can('Y') ? t('Home X and Y first') : ''">
+            <span></span
+            ><button class="jb" aria-label="Y+" :disabled="!can('Y') || moving" @click="jog('Y', dstep)">
+              <Icon name="up" :stroke="2.6" /></button
+            ><span></span>
+            <button class="jb" aria-label="X-" :disabled="!can('X') || moving" @click="jog('X', -dstep)">
+              <Icon name="left" :stroke="2.6" />
+            </button>
+            <button
+              class="axb ckhb"
+              :class="{ homed: can('X') && can('Y') }"
+              :aria-label="t('Home X Y')"
+              :data-tip="t('Home X Y')"
+              :disabled="isPrinting"
+              @click="gcode('G28 X Y')"
+            >
+              XY
+            </button>
+            <button class="jb" aria-label="X+" :disabled="!can('X') || moving" @click="jog('X', dstep)">
+              <Icon name="right" :stroke="2.6" />
+            </button>
+            <span></span
+            ><button class="jb" aria-label="Y-" :disabled="!can('Y') || moving" @click="jog('Y', -dstep)">
+              <Icon name="down" :stroke="2.6" /></button
+            ><span></span>
+          </div>
+          <div class="ckz" :data-tip="!can('Z') ? t('{axis} must be homed first', { axis: 'Z' }) : ''">
+            <button
+              class="jb"
+              :aria-label="state.settings.invertZ ? t('Bed up (Z-{n})', { n: dstep }) : 'Z+' + dstep"
+              :disabled="!can('Z') || moving"
+              @click="jog('Z', zdir * Math.min(dstep, 25))"
+            >
+              <Icon name="up" :stroke="2.6" />
+            </button>
+            <button
+              class="axb ckhb"
+              :class="{ homed: can('Z') }"
+              :aria-label="t('Home {axis}', { axis: 'Z' })"
+              :data-tip="t('Home {axis}', { axis: 'Z' })"
+              :disabled="isPrinting"
+              @click="gcode('G28 Z')"
+            >
+              Z
+            </button>
+            <button
+              class="jb"
+              :aria-label="state.settings.invertZ ? t('Bed down (Z+{n})', { n: dstep }) : 'Z-' + dstep"
+              :disabled="!can('Z') || moving"
+              @click="jog('Z', -zdir * Math.min(dstep, 25))"
+            >
+              <Icon name="down" :stroke="2.6" />
+            </button>
+          </div>
+        </div>
+        <div class="ckst" role="group" :aria-label="t('D-pad step (mm)')">
+          <button
+            v-for="v in csteps"
+            :key="v"
+            :class="{ on: dstep === v }"
+            :aria-label="t('Step {n} mm', { n: v })"
+            @click="dstep = v"
+          >
+            {{ v }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <div v-else ref="viewport" class="motion-viewport">
       <div ref="body" class="body" :class="{ circ: circle }">
         <div class="grp pos3" :aria-label="t('Target position')" :data-tip="t('Target position')">
           <div
@@ -333,6 +476,131 @@ onBeforeUnmount(() => {
   </section>
 </template>
 <style scoped>
+/* compact style */
+.ck {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+/* its own size (narrow position fields); scaled to the card by fitCompact */
+.ckin {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    'pos st'
+    'mid st';
+  gap: 10px 16px;
+  align-items: center;
+}
+.ckpos {
+  grid-area: pos;
+  display: grid;
+  grid-template-columns: repeat(3, 104px);
+  gap: 6px;
+}
+.ckp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 4px 0 9px;
+  background: var(--s2);
+  border-radius: 8px;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--ac) 45%, transparent);
+}
+.ckp .ax {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ac);
+}
+.ckp.off {
+  border-color: color-mix(in srgb, var(--wn) 55%, transparent);
+}
+.ckp.off .ax {
+  color: var(--wn);
+}
+.ckp input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  text-align: right;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 1px 2px;
+  outline: none;
+}
+.ckp input:focus {
+  border-color: var(--ac);
+  background: var(--bg);
+}
+.ckp input:disabled {
+  color: var(--tx);
+  opacity: 1;
+}
+.ckmid {
+  grid-area: mid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.ckpad {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(3, 42px);
+  gap: 4px;
+}
+.ckz {
+  display: grid;
+  grid-template-rows: repeat(3, 42px);
+  grid-template-columns: 48px;
+  gap: 4px;
+}
+.ckhb {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wn);
+}
+.ckhb.homed {
+  color: var(--ac);
+}
+/* the steps: a column on the right, as tall as the controls */
+.ckst {
+  grid-area: st;
+  align-self: stretch;
+  justify-content: space-between;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px;
+  background: var(--s2);
+  border-radius: 10px;
+}
+.ckst button {
+  height: 22px;
+  min-width: 52px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--mu);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ckst button:hover {
+  color: var(--tx);
+}
+.ckst button.on {
+  background: color-mix(in srgb, var(--ac) 22%, transparent);
+  color: var(--tx);
+}
 .gm {
   font-size: 11px;
   font-weight: 600;
@@ -643,7 +911,17 @@ onBeforeUnmount(() => {
 .motion-viewport .steps {
   flex-shrink: 0;
 }
-.toolhead-h .acts > .ths-flip {
+.thr {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+/* a folded card shows its title and the fold button only */
+:global(.cell.collapsed) .thr > .toolhead-style {
+  display: none;
+}
+.thr > .ths-flip {
   display: none;
 }
 @container cell (max-width: 760px) {
@@ -658,8 +936,7 @@ onBeforeUnmount(() => {
     grid-row: 1;
     max-width: none; /* the column is the title's own */
   }
-  .toolhead-h > :deep(.clp),
-  .toolhead-h > :deep(.cce) {
+  .toolhead-h > .thr {
     grid-column: 3;
     grid-row: 1;
     justify-self: end;
@@ -680,10 +957,10 @@ onBeforeUnmount(() => {
     padding: 0 !important;
   }
   /* one button that flips Circle / Buttons instead of the two-button switch, so the header stays one row */
-  .toolhead-h .acts > .ths-seg {
+  .thr > .ths-seg {
     display: none;
   }
-  .toolhead-h .acts > .ths-flip {
+  .thr > .ths-flip {
     display: inline-flex;
   }
 }
@@ -693,8 +970,7 @@ onBeforeUnmount(() => {
   .toolhead > .toolhead-h {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .toolhead-h > :deep(.clp),
-  .toolhead-h > :deep(.cce) {
+  .toolhead-h > .thr {
     grid-column: 2;
   }
   .toolhead > .toolhead-h > .acts {
