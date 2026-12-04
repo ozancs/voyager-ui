@@ -58,3 +58,28 @@ export async function applyDeviceLayouts(api, changes) {
     }
   }
 }
+
+// The shared settings are one database record, and every open Voyager holds its own copy of it, read when it
+// connected. Writing that whole copy back put every other screen's older values over newer ones: a setting
+// changed on the PC came back as it was once the tablet (connected since before) saved anything, and a
+// screen whose save failed while the printer restarted pushed its old copy when it came back.
+// A save therefore sends only what this screen changed: the keys that differ from the record as this screen
+// last read or wrote it (base), put over the record as it is in the database now. Returns the record to write
+// and the keys another screen changed meanwhile (to show here too). Without a base (never read), mine wins.
+export function mergeSettingsRecord(db, mine, base) {
+  if (!base || !db || typeof db !== 'object') return { value: mine, changed: [], theirs: [] };
+  const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  const value = { ...db };
+  const changed = [];
+  for (const k of new Set([...Object.keys(mine), ...Object.keys(base)])) {
+    if (same(mine[k], base[k])) continue;
+    changed.push(k);
+    if (k in mine) value[k] = mine[k];
+    else delete value[k];
+  }
+  const theirs = Object.keys(value).filter((k) => !changed.includes(k) && !same(value[k], mine[k]));
+  return { value, changed, theirs };
+}
+export function readSharedSettings(api, namespace) {
+  return readRecord(api, { namespace, key: 'settings' });
+}

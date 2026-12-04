@@ -26,7 +26,14 @@ import {
   sameBrowserId,
   browserSig,
 } from './deviceLayout';
-import { readDeviceLayouts, readStoredSettings, writeDeviceLayout, applyDeviceLayouts } from './deviceLayoutStorage';
+import {
+  readDeviceLayouts,
+  readStoredSettings,
+  writeDeviceLayout,
+  applyDeviceLayouts,
+  mergeSettingsRecord,
+  readSharedSettings,
+} from './deviceLayoutStorage';
 
 export const VERSION = __APP_VERSION__;
 export const APP = 'voyager-ui';
@@ -1362,6 +1369,17 @@ if (phonePreview) {
 let saveTimer = null;
 let saveVersion = 0;
 let settingsDirty = false; // changed here but not yet confirmed by Moonraker: a reload from the DB must not undo it
+// the shared record as this screen last read or wrote it, in the shape a save sends (every setting, defaults
+// included): a save sends what differs from it. Taken from what this screen shows, not from the database record,
+// which lacks the settings never saved yet; those would otherwise count as changed and put this screen's defaults
+// over what another screen saved for them since.
+let storedBase = null;
+const sharedPart = (v) => {
+  const c = JSON.parse(JSON.stringify(v || {}));
+  delete c.deviceLayouts;
+  c.migratedCarbon = true;
+  return c;
+};
 export function saveSettings() {
   if (phonePreview || !state.settingsLoaded) return;
   clearTimeout(saveTimer);
@@ -1377,7 +1395,30 @@ export function saveSettings() {
       if (!state.settingsLoaded || version !== saveVersion) return;
       delete v.deviceLayouts; // never write other browsers' records through the shared settings
       v.migratedCarbon = true;
-      await api.call('server.database.post_item', { namespace: NS, key: 'settings', value: v });
+      // only this screen's changes go over the record as it is now (mergeSettingsRecord): another screen's
+      // newer values are kept, not undone by this screen's older copy
+      const db = await readSharedSettings(api, NS);
+      if (!state.settingsLoaded || version !== saveVersion) return;
+      const { value, changed, theirs } = mergeSettingsRecord(db, v, storedBase);
+      if (!storedBase || !db || changed.length)
+        await api.call('server.database.post_item', { namespace: NS, key: 'settings', value });
+      // another screen's changes, in the shape this screen keeps them (settings with parts filled in from the
+      // defaults, as mergeSettings does on loading): taken on here, and part of the record this screen now has
+      const norm = mergeSettings(value);
+      const copy = (x) => JSON.parse(JSON.stringify(x ?? null));
+      const base = sharedPart(v);
+      for (const k of theirs) {
+        if (k === 'migratedCarbon') continue;
+        const nv = copy(k in norm ? norm[k] : value[k]);
+        if (JSON.stringify(nv) === JSON.stringify(v[k] ?? null)) continue;
+        base[k] = nv;
+        // the dashboard shown is this browser's own layout: a changed shared layout is only kept aside (it is what
+        // the next new browser starts from)
+        if (LAYOUT_KEYS.includes(k)) {
+          if (sharedLayout) sharedLayout[k] = copy(nv);
+        } else state.settings[k] = copy(nv);
+      }
+      storedBase = base;
       if (version === saveVersion) settingsDirty = false;
     } catch (e) {
       if (!/not connected|disconnected/.test(e.message || ''))
@@ -1420,6 +1461,7 @@ async function loadSettings() {
     return;
   }
   state.settings = forDevice(cur);
+  storedBase = sharedPart(forStorage(state.settings));
   lsSet(APP + '-settings', cur);
   state.settingsLoaded = true;
   // a layout saved before browsers were signed gets this browser's signature, so other addresses can find it
