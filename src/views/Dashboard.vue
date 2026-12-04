@@ -41,6 +41,7 @@ import { hasLightspeed } from '../lightspeed';
 import DevicesCard from '../components/DevicesCard.vue';
 import RecentFilesCard from '../components/RecentFilesCard.vue';
 import TimelapseCard from '../components/TimelapseCard.vue';
+import MorePrintControlsCard from '../components/MorePrintControlsCard.vue';
 import PrintControlsCard from '../components/PrintControlsCard.vue';
 import { tl } from '../timelapse';
 import RecentJobsCard from '../components/RecentJobsCard.vue';
@@ -95,6 +96,14 @@ const MODULES = {
     n: 'Print controls (speed, flow)',
     min: [2, 2],
     def: [4, 4],
+    scale: true,
+    opts: true,
+  },
+  printplus: {
+    c: MorePrintControlsCard,
+    n: 'More print controls (speed, flow, Live Z, extrude)',
+    min: [3, 4],
+    def: [4, 6],
     scale: true,
     opts: true,
   },
@@ -200,6 +209,7 @@ const MODULE_ICON = {
   extruder: 'drop',
   limits: 'shield',
   printctl: 'sliders',
+  printplus: 'sliders',
   print: 'printer3d',
   thumb: 'image',
   ledfx: 'bulb',
@@ -873,6 +883,10 @@ const pco = computed(() => {
   const o = state.settings.cardOpts || (state.settings.cardOpts = {});
   return o.printctl || (o.printctl = { stack: false });
 });
+const ppo = computed(() => {
+  const o = state.settings.cardOpts || (state.settings.cardOpts = {});
+  return o.printplus || (o.printplus = { sliders: false, stack: false, livez: true, extrude: true });
+});
 const allMacros = computed(() =>
   orderMacros(
     state.objects
@@ -1497,6 +1511,43 @@ function detachCard(i) {
         }}</span>
       </div>
       <Toggle v-model="pco.stack" :label="t('Stacked')" />
+    </div>
+  </Modal>
+
+  <Modal v-if="optsFor === 'printplus'" :title="t('More print controls')" width="460px" @close="optsFor = null">
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Sliders') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t('Speed and flow with sliders, as on the Print controls card. Off: -/+ only, shorter.')
+        }}</span>
+      </div>
+      <Toggle v-model="ppo.sliders" :label="t('Sliders')" />
+    </div>
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Speed and flow one under the other') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t('Off: side by side when the card is wide enough. On: always stacked.')
+        }}</span>
+      </div>
+      <Toggle v-model="ppo.stack" :label="t('Stacked')" />
+    </div>
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Live Z') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{ t('The Z offset with its baby steps.') }}</span>
+      </div>
+      <Toggle :model-value="ppo.livez !== false" :label="t('Live Z')" @update:model-value="ppo.livez = $event" />
+    </div>
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Extruder') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t('Extrude and retract with a length and speed (while paused or idle).')
+        }}</span>
+      </div>
+      <Toggle :model-value="ppo.extrude !== false" :label="t('Extruder')" @update:model-value="ppo.extrude = $event" />
     </div>
   </Modal>
 

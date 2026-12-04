@@ -10,7 +10,7 @@ import SpeedFlow from './SpeedFlow.vue';
 import { S, gcode } from '../store';
 import { t } from '../i18n';
 const shownCards = inject('dashCards', null);
-const hideFactors = computed(() => !!shownCards?.value?.includes('printctl'));
+const hideFactors = computed(() => ['printctl', 'printplus'].some((c) => shownCards?.value?.includes(c)));
 // flow is in the Extruder card when that one is on the dashboard
 const flowInExtruder = computed(() => !!shownCards?.value?.includes('extruder'));
 const th = computed(() => S('toolhead'));
