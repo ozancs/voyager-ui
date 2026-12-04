@@ -359,7 +359,9 @@ function toggleCollapse(i) {
     }
   }
   layout.value = [...layout.value];
-  if (mode.value !== 'print' || state.settings.layoutPrint) persist(true); // never forks a print layout
+  // nothing to save: the fold is kept in settings.collapsed and the saved layout keeps the full heights. Saving here
+  // wrote the places the grid had packed the other cards into around the folded one, so unfolding left cards
+  // overlapping and the grid moved them about (on that layout only).
 }
 const nameOf = (i) =>
   isCustom(i)
@@ -470,6 +472,20 @@ function clean(l) {
       out.push({ ...d, y: 999 });
   return out;
 }
+// The printing layout follows the idle one until it is changed itself: Customize on its tab (opened while a print
+// runs, or by picking Printing) shows the idle cards, and the grid reports them back on mount. That report is not
+// a change, and without a change the printing layout must not be made, or later idle changes would stop showing
+// while printing. A change is another set of cards, column, size, or order among the cards above one another; the
+// rows the grid packs tighter are not (packing keeps that order).
+const shape = (l) =>
+  [...l]
+    .sort((a, b) => (a.i < b.i ? -1 : 1))
+    .map(({ i, x, y, w, h }) => {
+      const above = l.filter((o) => o.i !== i && o.y < y && o.x < x + w && x < o.x + o.w).map((o) => o.i);
+      return [i, x, w, h, above.sort().join('|')].join();
+    })
+    .join(';');
+let printSeed = null; // the idle cards as the printing tab first showed them
 const layout = ref(applyCollapsed(clean(srcLayout())));
 // the print card on the grid already shows the running print, so the print bar under the top bar steps aside here
 // (App.vue); in the one-column phone layout the card is far down, so the bar stays
@@ -488,10 +504,15 @@ watch(
   (on) => {
     if (!on || state.settings.mmuSeen) return;
     state.settings.mmuSeen = true;
-    if (!layout.value.some((x) => x.i === 'mmu')) {
-      layout.value = [{ i: 'mmu', x: 0, y: 0, w: 12, h: 7 }, ...layout.value.map((x) => ({ ...x, y: x.y + 7 }))];
-      if (mode.value !== 'print' || state.settings.layoutPrint) persist(true);
+    // at the top of both layouts (when there are two), the cards under it moved down; the saved layouts are
+    // changed, not the one on screen, whose rows the grid may have packed around a folded card
+    if (!Array.isArray(state.settings.layout)) state.settings.layout = DEFAULT_LAYOUT();
+    for (const k of ['layout', 'layoutPrint']) {
+      const l = state.settings[k];
+      if (Array.isArray(l) && !l.some((x) => x.i === 'mmu'))
+        state.settings[k] = [{ i: 'mmu', x: 0, y: 0, w: 12, h: 7 }, ...l.map((x) => ({ ...x, y: x.y + 7 }))];
     }
+    reload();
   },
   { immediate: true },
 );
@@ -502,6 +523,7 @@ watch(
 );
 function reload() {
   layout.value = applyCollapsed(clean(srcLayout()));
+  printSeed = mode.value === 'print' && !state.settings.layoutPrint ? shape(layout.value) : null;
 }
 watch(mode, reload);
 watch(() => Object.keys(MODULES).filter(away).join(), reload);
@@ -580,6 +602,13 @@ const phoneRemoved = computed(() =>
 // grid-layout-plus also emits layout-updated on mount and on resize; only a Customize session writes settings
 function persist(force = false) {
   if (!state.editDash && !force) return;
+  if (mode.value === 'print' && !state.settings.layoutPrint) {
+    if (printSeed == null || shape(layout.value) === printSeed) return;
+    // made now: the cards taken off the idle layout stay off this one too (they would come back as defaults)
+    state.settings.hiddenCardsPrint = [
+      ...new Set([...(state.settings.hiddenCardsPrint || []), ...(state.settings.hiddenCards || [])]),
+    ];
+  }
   if (state.editDash && wide.value && !state.settings.layoutWidths?.[mode.value]) {
     const key = mode.value;
     state.settings.layoutWidths = {
@@ -611,7 +640,7 @@ watch(
     state.settings.ledfxSeen = true;
     if (!layout.value.some((x) => x.i === 'ledfx')) {
       // into the saved layouts too (both, when there are two), so a reload keeps it
-      if (!Array.isArray(state.settings.layout)) state.settings.layout = layout.value.map((x) => ({ ...x }));
+      if (!Array.isArray(state.settings.layout)) state.settings.layout = DEFAULT_LAYOUT();
       attachCard('ledfx');
     }
   },
