@@ -2144,6 +2144,7 @@ export default {
  "Description": "설명",
  "Description of {name}": "{name} 설명",
  "Speed and flow one under the other": "속도와 유량을 세로로 배치",
+ "Firmware retraction on the card: shown when it is in the config and the Firmware retraction card is not on the dashboard.": "카드의 펌웨어 리트랙션: 설정에 있고 펌웨어 리트랙션 카드가 대시보드에 없을 때 표시됩니다.",
  "Off: side by side when the card is wide enough. On: always stacked.": "끔: 카드가 충분히 넓으면 나란히. 켬: 항상 세로로.",
  "Stacked": "세로 배치",
  "Card title": "카드 제목",

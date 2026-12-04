@@ -2144,6 +2144,7 @@ export default {
  "Description": "Description",
  "Description of {name}": "Description de {name}",
  "Speed and flow one under the other": "Vitesse et débit l'un sous l'autre",
+ "Firmware retraction on the card: shown when it is in the config and the Firmware retraction card is not on the dashboard.": "Rétraction firmware sur la carte : affichée quand elle est dans la configuration et que la carte Rétraction firmware n’est pas sur le tableau de bord.",
  "Off: side by side when the card is wide enough. On: always stacked.": "Désactivé : côte à côte si la carte est assez large. Activé : toujours empilés.",
  "Stacked": "Empilés",
  "Card title": "Titre de la carte",

@@ -2144,6 +2144,7 @@ export default {
  "Description": "描述",
  "Description of {name}": "{name} 的描述",
  "Speed and flow one under the other": "速度和流量上下排列",
+ "Firmware retraction on the card: shown when it is in the config and the Firmware retraction card is not on the dashboard.": "卡片上的固件回抽：配置中有固件回抽且仪表板上没有固件回抽卡片时显示。",
  "Off: side by side when the card is wide enough. On: always stacked.": "关：卡片够宽时并排。开：始终上下排列。",
  "Stacked": "上下排列",
  "Card title": "卡片标题",
