@@ -2,6 +2,8 @@
 
 ## 0.38.75
 
+- Dashboard: a layout arranged on a full screen stays a grid in half of the screen instead of turning into the one-column phone layout
+
 ## 0.38.74
 
 - MMU (Happy Hare): one filament status strip like Happy Hare's own panel, from the gate sensors and encoder through the bowden and its buffer to the toolhead and nozzle, with the dials in the top corner (thanks DubMonstaa, #43)

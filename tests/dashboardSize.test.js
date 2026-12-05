@@ -11,8 +11,13 @@ describe('dashboard canvas', () => {
     expect(dashboardSize(1600, 1600)).toEqual(large);
   });
   it('stacks before controls become too small', () => {
-    expect(dashboardSize(700, 1600).grid).toBe(false);
+    expect(dashboardSize(600, 1600).grid).toBe(false);
+    expect(dashboardSize(700, 1800).grid).toBe(false);
     expect(dashboardSize(390, 1200).grid).toBe(false);
+  });
+  it('keeps a full screen layout as a grid in half of that screen', () => {
+    expect(dashboardSize(740, 1800).grid).toBe(true);
+    expect(dashboardSize(900, 1700).grid).toBe(true);
   });
   it('supports old layouts and rejects invalid imported widths', () => {
     for (const width of [undefined, null, 0, -20, Infinity, '1600', 99999]) {
