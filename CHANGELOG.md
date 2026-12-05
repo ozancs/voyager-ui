@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.38.76
+
 ## 0.38.75
 
 - Dashboard: a layout arranged on a full screen stays a grid in half of the screen instead of turning into the one-column phone layout
