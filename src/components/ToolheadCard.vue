@@ -92,7 +92,7 @@ const dstep = ref(dpadSteps.value.includes(10) ? 10 : dpadSteps.value[Math.floor
 const zdir = computed(() => (state.settings.invertZ ? -1 : 1));
 // jog style: the round pad (default, as Mainsail's circle) or rows of buttons; Settings > Control has the same choice
 const circle = computed(() => !['buttons', 'compact'].includes(state.settings.toolheadStyle));
-// compact style (like Mainsail's): small positions on top (green once their axis is homed, orange until then), the
+// compact style (like Mainsail's): small positions on top (green once their axis is homed, grey until then), the
 // arrows with Home XY in their middle and Z with Home Z in its, and the steps in a row along the bottom
 const compact = computed(() => state.settings.toolheadStyle === 'compact');
 const csteps = computed(() => dpadSteps.value); // largest on top, as the Buttons style's column
@@ -495,10 +495,10 @@ onBeforeUnmount(() => {
   color: var(--ac);
 }
 .ckp.off {
-  border-color: color-mix(in srgb, var(--wn) 55%, transparent);
+  border-color: var(--bd);
 }
 .ckp.off .ax {
-  color: var(--wn);
+  color: var(--mu);
 }
 .ckp input {
   flex: 1;
@@ -560,7 +560,7 @@ onBeforeUnmount(() => {
 .ckhb {
   font-size: clamp(11px, min(8cqh, 3.6cqw), 17px);
   font-weight: 700;
-  color: var(--wn);
+  color: var(--mu);
 }
 .ckhb.homed {
   color: var(--ac);
