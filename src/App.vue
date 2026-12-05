@@ -73,6 +73,7 @@ const LOADERS = {
   calibrations: ['Calibrations', () => import('./views/Calibrations.vue')],
   oznlab: ['PA Sensei', () => import('./views/OznLabPage.vue')],
   lightspeed: ['Lightspeed', () => import('./views/LightspeedPage.vue')],
+  phasecorrection: ['Phase correction', () => import('./views/PhaseCorrectionPage.vue')],
   wobblescope: ['Wobblescope', () => import('./views/WobblescopePage.vue')],
   fleet: ['All printers', () => import('./views/Fleet.vue')],
   files: ['G-code Files', () => import('./views/Files.vue')],
