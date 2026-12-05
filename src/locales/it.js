@@ -1424,6 +1424,8 @@ export default {
  "The file heats the bed to {temp}°, max_temp is {max}°.": "Il file scalda il piatto a {temp}°, max_temp è {max}°.",
  "The print is {h} mm tall, Z only goes to {max} mm.": "La stampa è alta {h} mm, Z arriva solo a {max} mm.",
  "All printers": "Tutte le stampanti",
+ "Pictures": "Immagini",
+ "A picture every few seconds instead of the live stream, on this screen": "Un'immagine ogni pochi secondi invece dello streaming dal vivo, su questo schermo",
  "What does this mean?": "Cosa significa?",
  "Usual cause": "Causa tipica",
  "What to check": "Cosa controllare",

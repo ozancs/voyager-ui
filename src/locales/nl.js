@@ -1424,6 +1424,8 @@ export default {
  "The file heats the bed to {temp}°, max_temp is {max}°.": "Het bestand verwarmt het bed tot {temp}°, max_temp is {max}°.",
  "The print is {h} mm tall, Z only goes to {max} mm.": "De print is {h} mm hoog, Z gaat maar tot {max} mm.",
  "All printers": "Alle printers",
+ "Pictures": "Afbeeldingen",
+ "A picture every few seconds instead of the live stream, on this screen": "Elke paar seconden een afbeelding in plaats van de livestream, op dit scherm",
  "What does this mean?": "Wat betekent dit?",
  "Usual cause": "Gebruikelijke oorzaak",
  "What to check": "Wat te controleren",

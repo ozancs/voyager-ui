@@ -1,10 +1,11 @@
 <script setup>
-// All printers: one card per saved printer with its state, print progress, temperatures and a camera snapshot,
-// refreshed every few seconds (fleet.js). "Open" switches to that printer. Reached from the printer menu next to
+// All printers: one card per saved printer with its state, print progress, temperatures and its camera live,
+// the rest refreshed every few seconds (fleet.js). "Open" switches to that printer. Reached from the printer menu next to
 // the printer name, and from Ctrl+K. Saved printers can be renamed, get a new address or be removed here too.
 import { listIconUrl } from '../printerIcon';
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue';
 import Icon from '../components/Icon.vue';
+import WebcamView from '../components/WebcamView.vue';
 import { state, S, fmtTime, printerName, toast } from '../store';
 import { selectPrinter, printerList, savePrinters, HOST_RE } from '../printers';
 import Modal from '../components/Modal.vue';
@@ -26,7 +27,6 @@ import { undoable } from '../undo';
 const list = computed(fleetList);
 const here = location.host;
 const data = reactive({}); // id -> { state, status, hostname, cam }
-const tick = ref(0);
 let timer = null,
   busy = false;
 async function refresh() {
@@ -41,13 +41,35 @@ async function refresh() {
         data[p.id] = { ...prev, ...r };
       }),
   );
-  tick.value++;
   busy = false;
 }
 onMounted(() => {
   refresh();
-  timer = setInterval(() => document.visibilityState === 'visible' && refresh(), 4000);
+  timer = setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    refresh();
+    tick.value++;
+  }, 4000);
 });
+// Cameras live, or a still picture every few seconds: chosen per screen (kept in this browser). Each live camera is
+// a full stream from its printer; a screen left on this page all day (a tablet by the printers) need not take them,
+// and they slow down the stream to the screens that do watch (over Wi-Fi above all).
+const LIVE_KEY = 'voyager-ui-fleet-live';
+const live = ref(true);
+try {
+  live.value = localStorage.getItem(LIVE_KEY) !== '0';
+} catch {}
+function setLive(on) {
+  live.value = on;
+  try {
+    localStorage.setItem(LIVE_KEY, on ? '1' : '0');
+  } catch {}
+}
+const tick = ref(0);
+const stillUrl = (c) => {
+  const u = c.p.cur ? api.url(c.cam.snapshot_url || '') : c.cam.snapshot_url;
+  return u ? u + (u.includes('?') ? '&' : '?') + '_t=' + tick.value : '';
+};
 onBeforeUnmount(() => clearInterval(timer));
 
 // the connected printer from the live state, the others from polling
@@ -90,15 +112,8 @@ const cards = computed(() =>
     };
   }),
 );
-const curCam = computed(() => {
-  const c = (state.webcams || []).find((x) => x.enabled !== false && x.snapshot_url);
-  return c ? c.snapshot_url : null;
-});
-const camUrl = (c) => {
-  if (!c.cam) return '';
-  const u = c.p.cur ? api.url(c.cam) : c.cam;
-  return u + (u.includes('?') ? '&' : '?') + '_t=' + tick.value;
-};
+// the camera is shown live, as on the Camera page (a still picture every few seconds looked frozen)
+const curCam = computed(() => (state.webcams || []).find((x) => x.enabled !== false) || null);
 
 // one word for the card: the print state when Klipper is ready, otherwise Klipper's or the connection's
 function label(c) {
@@ -231,6 +246,20 @@ function open(c) {
       <h1>{{ t('All printers') }}</h1>
       <span class="mu">{{ list.length }}</span>
       <span class="grow"></span>
+      <div class="seg" role="radiogroup" :aria-label="t('Cameras')">
+        <button role="radio" :aria-checked="live" :class="{ on: live }" @click="setLive(true)">
+          {{ t('Live') }}
+        </button>
+        <button
+          role="radio"
+          :aria-checked="!live"
+          :class="{ on: !live }"
+          :data-tip="t('A picture every few seconds instead of the live stream, on this screen')"
+          @click="setLive(false)"
+        >
+          {{ t('Pictures') }}
+        </button>
+      </div>
       <button class="btn" @click="state.printersOpen = true">
         <Icon name="gear" :size="16" />{{ t('Manage printers') }}
       </button>
@@ -243,7 +272,10 @@ function open(c) {
         <!-- the camera; while printing the slicer's picture of the file beside it -->
         <div class="media" :class="{ two: c.state === 'ready' && active(c) && c.thumb }">
           <div class="cam" :class="{ none: !c.cam }">
-            <img v-if="c.cam && c.state !== 'offline'" :src="camUrl(c)" alt="" loading="lazy" />
+            <template v-if="c.cam && c.state !== 'offline'">
+              <WebcamView v-if="live || !c.cam.snapshot_url" :cam="c.cam" :overlay="false" />
+              <img v-else :src="stillUrl(c)" alt="" />
+            </template>
             <Icon v-else name="printer3d" :size="34" :stroke="1.4" />
           </div>
           <div v-if="c.state === 'ready' && active(c) && c.thumb" class="thumb">
@@ -394,10 +426,14 @@ function open(c) {
 .hint {
   margin: 0;
 }
+/* the cards share the row's width (two printers: half the screen each); a single printer keeps a card size */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
   gap: 14px;
+}
+.grid:has(> .pc:only-child) {
+  grid-template-columns: minmax(0, 760px);
 }
 .pc {
   padding: 0;
@@ -445,9 +481,19 @@ function open(c) {
   justify-content: center;
   color: var(--mu2, var(--mu));
 }
-.cam img {
+.cam > img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
+}
+.cam :deep(.wc) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+}
+.cam :deep(.wc img),
+.cam :deep(.wc video) {
   object-fit: cover;
 }
 /* the slicer's picture, square, as tall as the camera */

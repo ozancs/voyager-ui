@@ -1424,6 +1424,8 @@ export default {
  "The file heats the bed to {temp}°, max_temp is {max}°.": "文件将热床加热到 {temp}°，max_temp 为 {max}°。",
  "The print is {h} mm tall, Z only goes to {max} mm.": "打印高度为 {h} mm，Z 轴最高只能到 {max} mm。",
  "All printers": "所有打印机",
+ "Pictures": "图片",
+ "A picture every few seconds instead of the live stream, on this screen": "在此屏幕上每隔几秒显示一张图片，而不是实时视频流",
  "What does this mean?": "这是什么意思？",
  "Usual cause": "常见原因",
  "What to check": "检查项",
