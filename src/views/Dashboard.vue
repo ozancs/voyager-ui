@@ -85,7 +85,15 @@ const MODULES = {
   tempchart: { c: TempChartCard, n: 'Temperature Graph', min: [2, 3], def: [12, 6] },
   speedchart: { c: SpeedFlowChart, n: 'Speed & flow graph', min: [3, 3], def: [6, 5] },
   webcam: { c: WebcamCard, n: 'Camera', min: [2, 3], def: [6, 8] },
-  toolhead: { c: ToolheadCard, n: 'Toolhead', min: [2, 2], def: [12, 5], scale: true },
+  toolhead: {
+    c: ToolheadCard,
+    n: 'Toolhead',
+    min: [2, 2],
+    def: [12, 5],
+    scale: true,
+    // the compact style is a small set of buttons: larger than this it would only add empty space
+    maxPx: () => (state.settings.toolheadStyle === 'compact' ? [430, 6] : null),
+  },
   favorites: { c: FavoritesCard, n: 'Favorites', min: [2, 2], def: [6, 3] },
   livez: { c: LiveZCard, n: 'Live Z (position and Z offset)', min: [2, 2], def: [3, 4], scale: true },
   extruder: { c: ExtruderCard, n: 'Extruder', min: [2, 3], def: [6, 10], scale: true },
@@ -318,6 +326,11 @@ const minOf = (i) =>
       : MODULES[i]?.minPx && gridPx.value
         ? [Math.max(MODULES[i].min[0], colsFor(MODULES[i].minPx)), MODULES[i].min[1]]
         : MODULES[i]?.min || [2, 2];
+// the largest a card may be, [columns, rows] (a module's maxPx: its widest in pixels and its most rows), or none
+const maxOf = (i) => {
+  const m = !isCustom(i) && MODULES[i]?.maxPx?.();
+  return m && gridPx.value ? [Math.max(minOf(i)[0], colsFor(m[0])), Math.max(minOf(i)[1], m[1])] : [12, Infinity];
+};
 // the grid's width in CSS pixels, and how many of its 12 columns a card needs to be at least px wide
 const gridPx = ref(0);
 const colsFor = (px) => {
@@ -459,7 +472,13 @@ function clean(l) {
   const ok = (i) => MODULES[i] || (isCustom(i) && state.settings.customCards?.[i]);
   const out = (l || [])
     .filter((x) => ok(x.i) && !seen.has(x.i) && seen.add(x.i) && !away(x.i))
-    .map(({ i, x, y, w, h }) => ({ i, x, y, w: Math.max(w, minOf(i)[0]), h: Math.max(h, minOf(i)[1]) })); // a raised minimum applies to saved layouts too
+    .map(({ i, x, y, w, h }) => ({
+      i,
+      x,
+      y,
+      w: Math.min(Math.max(w, minOf(i)[0]), maxOf(i)[0]),
+      h: Math.min(Math.max(h, minOf(i)[1]), maxOf(i)[1]),
+    })); // a raised minimum (and a maximum) applies to saved layouts too
   // a default card missing from the layout comes back (unless hidden); for a layout someone saved, only the cards
   // that were defaults when it was saved, so a newer default card does not appear on its own
   const saved = !!(mode.value === 'print'
@@ -509,6 +528,12 @@ watch(() => Object.keys(MODULES).filter(away).join(), reload);
 // old layout still on screen is never written back over the restored one
 watch(() => state.settings, reload);
 watch(() => state.settings.compactCards, reload); // a folded card is one or two rows high depending on it
+// a card larger than it may be (the compact toolhead; known once the grid's width is) is shown at its largest
+watch(
+  () => layout.value.some((x) => x.w > maxOf(x.i)[0] || x.h > maxOf(x.i)[1]),
+  (over) => over && reload(),
+);
+watch(() => state.settings.toolheadStyle, reload); // back to a style without the limit: the saved size again
 watch(
   () => state.settingsLoaded,
   (v) => v && reload(),
@@ -588,14 +613,20 @@ function persist(force = false) {
     };
   }
   const shown = new Set(layout.value.map((x) => x.i));
-  const kept = (srcLayout() || []).filter((x) => away(x.i) && !shown.has(x.i)).map((x) => ({ ...x }));
+  const saved = srcLayout() || [];
+  const kept = saved.filter((x) => away(x.i) && !shown.has(x.i)).map((x) => ({ ...x }));
+  // a card shown at its largest (maxOf) keeps the larger size it was saved with, for the styles without the limit
+  const big = (i, k, v, max) => {
+    const o = saved.find((x) => x.i === i);
+    return v === max && o?.[k] > max ? o[k] : v;
+  };
   state.settings[LK()] = [
     ...layout.value.map(({ i, x, y, w, h }) => ({
       i,
       x,
       y,
-      w,
-      h: folded(i) ? fullH[i] || h : h,
+      w: big(i, 'w', w, maxOf(i)[0]),
+      h: big(i, 'h', folded(i) ? fullH[i] || h : h, maxOf(i)[1]),
     })),
     ...kept,
   ];
@@ -752,11 +783,17 @@ function rzMove(e) {
     w = s.w + (s.x - nx);
     x = nx;
   } else w = Math.max(mw, Math.min(12 - s.x, s.w + dc));
+  const [xw, xh] = maxOf(rz.it.i);
+  if (w > xw) {
+    if (rz.corner[1] === 'l') x += w - xw;
+    w = xw;
+  }
   if (rz.corner[0] === 't') {
     const ny = Math.max(0, Math.min(s.y + s.h - mh, s.y + dr));
     h = s.h + (s.y - ny);
     y = ny;
   } else h = Math.max(mh, s.h + dr);
+  h = Math.min(h, xh);
   const sig = [x, y, w, h].join();
   if (sig === rz.last) return;
   rz.last = sig;
@@ -1243,6 +1280,8 @@ function detachCard(i) {
           :h="it.h"
           :min-w="minOf(it.i)[0]"
           :min-h="minOf(it.i)[1]"
+          :max-w="maxOf(it.i)[0]"
+          :max-h="maxOf(it.i)[1]"
           drag-ignore-from=".tools, .rz"
         >
           <div

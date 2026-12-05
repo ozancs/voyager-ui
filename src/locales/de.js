@@ -2300,7 +2300,7 @@ export default {
   "Take the last print off the bed first.": "Nimm zuerst den letzten Druck vom Bett.",
   "Toolhead jog pad": "Druckkopf-Jogpad",
   "Control style": "Steuerungsstil",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.": "Kreis: ein rundes Pad mit einem Ring pro Schritt. Tasten: Schrittreihen pro Achse und ein D-Pad.",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.": "Kreis: ein rundes Pad mit einem Ring pro Schritt. Tasten: Schrittreihen pro Achse und ein D-Pad. Kompakt: die Pfeile und eine Spalte mit Schritten, in einer kleinen Karte.",
   "Circle": "Kreis",
   "Circle rings X & Y axes (in mm)": "Kreisringe X- und Y-Achse (in mm)",
   "One ring per step, the smallest inside. Up to 4.": "Ein Ring pro Schritt, der kleinste innen. Bis zu 4.",

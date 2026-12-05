@@ -960,14 +960,16 @@ const consoleSample = (() => {
                 <div class="k">
                   <b>{{ t('Control style') }}</b
                   ><span>{{
-                    t('Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.')
+                    t(
+                      'Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.',
+                    )
                   }}</span>
                 </div>
                 <div class="seg v" role="radiogroup" :aria-label="t('Control style')">
                   <button
                     role="radio"
-                    :aria-checked="state.settings.toolheadStyle !== 'buttons'"
-                    :class="{ on: state.settings.toolheadStyle !== 'buttons' }"
+                    :aria-checked="!['buttons', 'compact'].includes(state.settings.toolheadStyle)"
+                    :class="{ on: !['buttons', 'compact'].includes(state.settings.toolheadStyle) }"
                     @click="state.settings.toolheadStyle = 'circle'"
                   >
                     {{ t('Circle') }}
@@ -979,6 +981,14 @@ const consoleSample = (() => {
                     @click="state.settings.toolheadStyle = 'buttons'"
                   >
                     {{ t('Buttons') }}
+                  </button>
+                  <button
+                    role="radio"
+                    :aria-checked="state.settings.toolheadStyle === 'compact'"
+                    :class="{ on: state.settings.toolheadStyle === 'compact' }"
+                    @click="state.settings.toolheadStyle = 'compact'"
+                  >
+                    {{ t('Compact') }}
                   </button>
                 </div>
               </div>
@@ -1044,7 +1054,7 @@ const consoleSample = (() => {
                   :label="t('Move distance increments Z axis (in mm)')"
                 />
               </div>
-              <div v-if="state.settings.toolheadStyle !== 'buttons'" class="rw">
+              <div v-if="!['buttons', 'compact'].includes(state.settings.toolheadStyle)" class="rw">
                 <div class="k">
                   <b>{{ t('Circle rings X & Y axes (in mm)') }}</b
                   ><span>{{ t('One ring per step, the smallest inside. Up to 4.') }}</span>
@@ -1057,13 +1067,13 @@ const consoleSample = (() => {
                   :label="t('Circle rings X & Y axes (in mm)')"
                 />
               </div>
-              <div v-if="state.settings.toolheadStyle !== 'buttons'" class="rw">
+              <div v-if="!['buttons', 'compact'].includes(state.settings.toolheadStyle)" class="rw">
                 <div class="k">
                   <b>{{ t('Circle rings Z axis (in mm)') }}</b>
                 </div>
                 <ChipList v-model="ctl.circleZ" class="v" :max="4" desc :label="t('Circle rings Z axis (in mm)')" />
               </div>
-              <div v-if="state.settings.toolheadStyle === 'buttons'" class="rw">
+              <div v-if="['buttons', 'compact'].includes(state.settings.toolheadStyle)" class="rw">
                 <div class="k">
                   <b>{{ t('D-pad steps (in mm)') }}</b
                   ><span>{{ t('Step choices next to the arrow pad.') }}</span>
