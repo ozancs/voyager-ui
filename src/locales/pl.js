@@ -2300,7 +2300,7 @@ export default {
   "Take the last print off the bed first.": "Najpierw zdejmij ostatni wydruk ze stołu.",
   "Toolhead jog pad": "Pad ruchu głowicy",
   "Control style": "Styl sterowania",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.": "Okrąg: okrągły pad z jednym pierścieniem na krok. Przyciski: rzędy kroków dla każdej osi i krzyżak.",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.": "Okrąg: okrągły pad z jednym pierścieniem na krok. Przyciski: rzędy kroków dla każdej osi i krzyżak. Kompaktowy: strzałki i kolumna kroków w małej karcie.",
   "Circle": "Okrąg",
   "Circle rings X & Y axes (in mm)": "Pierścienie okręgu osie X i Y (w mm)",
   "One ring per step, the smallest inside. Up to 4.": "Jeden pierścień na krok, najmniejszy w środku. Maksymalnie 4.",
