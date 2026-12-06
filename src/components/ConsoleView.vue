@@ -87,6 +87,13 @@ const blocks = computed(() => {
   const b = consoleGroups(lines.value, state.settings.consoleGroup);
   return rev.value ? [...b].reverse() : b;
 });
+// the lines of a block as drawn: newest first turns the replies around too (a long run, input shaping or a macro,
+// otherwise grows downwards inside its block, away from the input), the command stays on top as its heading
+const shown = (b) => {
+  if (!rev.value || b.lines.length < 2) return b.lines;
+  const head = b.lines[0].type === 'command' ? 1 : 0;
+  return [...b.lines.slice(0, head), ...b.lines.slice(head).reverse()];
+};
 // plain text of some lines, as shown (time, "> " before a sent command)
 const plain = (ls) =>
   ls
@@ -306,7 +313,7 @@ const openX = (ev, msg) => (xOpen.value = { anchor: ev.currentTarget, e: explain
           >
             <Icon :name="copied === b.key ? 'check' : 'copy'" :size="13" />
           </button>
-          <div v-for="l in b.lines" :key="l.id" class="ln" :class="cls(l)" @dblclick="reuse(l)">
+          <div v-for="l in shown(b)" :key="l.id" class="ln" :class="cls(l)" @dblclick="reuse(l)">
             <span v-if="state.settings.consoleTime" class="t">{{ fmt(l.time) }}</span
             ><span
               v-if="l.type !== 'command' && hasMarkup(l.message)"
