@@ -2777,4 +2777,7 @@ export default {
   "Filament: {mm} mm": "Filament: {mm} mm",
   "Filament: unloaded": "Filament: boşaltıldı",
   'Common resolutions': 'Yaygın çözünürlükler',
+  "Light button": "Işık düğmesi",
+  "Automatic": "Otomatik",
+  "macro": "makro",
 }

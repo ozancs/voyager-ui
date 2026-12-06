@@ -2759,4 +2759,7 @@ export default {
   "Filament: {mm} mm": "Filamento: {mm} mm",
   "Filament: unloaded": "Filamento: descarregado",
   'Common resolutions': 'Resoluções comuns',
+  "Light button": "Botão de luz",
+  "Automatic": "Automático",
+  "macro": "macro",
 }

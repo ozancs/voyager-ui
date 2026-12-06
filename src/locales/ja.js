@@ -2759,4 +2759,7 @@ export default {
   "Filament: {mm} mm": "フィラメント: {mm} mm",
   "Filament: unloaded": "フィラメント: アンロード済み",
   'Common resolutions': '一般的な解像度',
+  "Light button": "ライトボタン",
+  "Automatic": "自動",
+  "macro": "マクロ",
 }

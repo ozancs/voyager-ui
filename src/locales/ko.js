@@ -2759,4 +2759,7 @@ export default {
   "Filament: {mm} mm": "필라멘트: {mm} mm",
   "Filament: unloaded": "필라멘트: 언로드됨",
   'Common resolutions': '일반적인 해상도',
+  "Light button": "조명 버튼",
+  "Automatic": "자동",
+  "macro": "매크로",
 }

@@ -2748,5 +2748,8 @@
   "Printing ({n} swaps)",
   "Printing ({n}/{total} swaps)",
   "Filament: {mm} mm",
-  "Filament: unloaded"
+  "Filament: unloaded",
+  "Light button",
+  "Automatic",
+  "macro"
 ]
