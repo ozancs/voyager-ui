@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.38.77
+
 ## 0.38.76
 
 - Camera settings (crowsnest): the resolution field has an arrow with the usual sizes (640x480 to 2560x1440) and can still be typed freely; the browser's own list looked different on every phone
