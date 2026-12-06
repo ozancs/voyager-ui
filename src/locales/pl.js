@@ -2758,4 +2758,5 @@ export default {
   "Printing ({n}/{total} swaps)": "Drukowanie ({n}/{total} zmian)",
   "Filament: {mm} mm": "Filament: {mm} mm",
   "Filament: unloaded": "Filament: wyładowany",
+  'Common resolutions': 'Popularne rozdzielczości',
 }

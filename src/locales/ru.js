@@ -2758,4 +2758,5 @@ export default {
   "Printing ({n}/{total} swaps)": "Печать ({n}/{total} смен)",
   "Filament: {mm} mm": "Филамент: {mm} мм",
   "Filament: unloaded": "Филамент: выгружен",
+  'Common resolutions': 'Распространённые разрешения',
 }

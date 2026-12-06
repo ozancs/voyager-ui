@@ -70,6 +70,15 @@ async function save() {
   saving.value = false;
 }
 const RES = ['640x480', '800x600', '1280x720', '1920x1080', '2560x1440'];
+const resOpen = ref(''); // the cam whose resolution list is open
+function pickRes(c, r) {
+  c.opts.resolution = r;
+  resOpen.value = '';
+}
+// close the list when the focus leaves the field and its list (a click on a size moves focus inside, so it stays)
+function resBlur(e, c) {
+  if (resOpen.value === c.name && !e.currentTarget.contains(e.relatedTarget)) resOpen.value = '';
+}
 
 // ---------------------------------------------------------------- picture: the camera's own controls
 // read from crowsnest.log (crowsnest lists them at start); a change goes into the camera's v4l2ctl line. With
@@ -146,11 +155,47 @@ function togglePic(c) {
             ><span>{{ t('Device') }}</span
             ><input v-model="c.opts.device" class="input mono" placeholder="/dev/video0 or /dev/v4l/by-id/…"
           /></label>
-          <label class="f"
-            ><span>{{ t('Resolution') }}</span
-            ><input v-model="c.opts.resolution" class="input mono" list="cn-res" placeholder="1280x720"
-          /></label>
-          <datalist id="cn-res"><option v-for="r in RES" :key="r" :value="r"></option></datalist>
+          <div class="f">
+            <span>{{ t('Resolution') }}</span>
+            <!-- typed freely, or picked from the usual sizes under the arrow (a themed list: the browser's own
+                 datalist looks different on every phone, numbered and with repeats on iOS) -->
+            <div class="rs" @focusout="resBlur($event, c)">
+              <input
+                v-model="c.opts.resolution"
+                class="input mono"
+                placeholder="1280x720"
+                :aria-label="t('Resolution')"
+                @keydown.esc="resOpen = ''"
+              />
+              <button
+                class="btn clear ibtn sm rs-b"
+                :aria-label="t('Common resolutions')"
+                :data-tip="t('Common resolutions')"
+                :aria-expanded="resOpen === c.name"
+                @click="resOpen = resOpen === c.name ? '' : c.name"
+              >
+                <Icon
+                  name="chev"
+                  :size="14"
+                  :stroke="2.4"
+                  :style="{ transform: resOpen === c.name ? 'rotate(-90deg)' : 'rotate(90deg)' }"
+                />
+              </button>
+              <div v-if="resOpen === c.name" class="rs-l" role="listbox">
+                <button
+                  v-for="r in RES"
+                  :key="r"
+                  class="rs-o mono"
+                  role="option"
+                  :class="{ on: r === c.opts.resolution }"
+                  :aria-selected="r === c.opts.resolution"
+                  @click="pickRes(c, r)"
+                >
+                  {{ r }}
+                </button>
+              </div>
+            </div>
+          </div>
           <label class="f"
             ><span>{{ t('Max fps') }}</span
             ><input v-model="c.opts.max_fps" class="input mono" placeholder="15"
@@ -316,5 +361,50 @@ function togglePic(c) {
 }
 .sm {
   font-size: 12.5px;
+}
+.rs {
+  position: relative;
+  display: flex;
+}
+.rs .input {
+  flex: 1;
+  min-width: 0;
+  padding-right: 34px;
+}
+.rs-b {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.rs-l {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--s2);
+  border: 1px solid var(--bd);
+  border-radius: var(--rb);
+  padding: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.rs-o {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tx);
+  font-size: 13px;
+  text-align: left;
+}
+.rs-o:hover {
+  background: var(--s3);
+}
+.rs-o.on {
+  color: var(--ac);
+  font-weight: 600;
 }
 </style>

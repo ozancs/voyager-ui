@@ -2,6 +2,8 @@
 
 ## 0.38.76
 
+- Camera settings (crowsnest): the resolution field has an arrow with the usual sizes (640x480 to 2560x1440) and can still be typed freely; the browser's own list looked different on every phone
+
 ## 0.38.75
 
 - Dashboard: a layout arranged on a full screen stays a grid in half of the screen instead of turning into the one-column phone layout

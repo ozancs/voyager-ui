@@ -2758,4 +2758,5 @@ export default {
   "Printing ({n}/{total} swaps)": "Imprimiendo ({n}/{total} cambios)",
   "Filament: {mm} mm": "Filamento: {mm} mm",
   "Filament: unloaded": "Filamento: descargado",
+  'Common resolutions': 'Resoluciones comunes',
 }

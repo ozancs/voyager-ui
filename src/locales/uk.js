@@ -2758,4 +2758,5 @@ export default {
   "Printing ({n}/{total} swaps)": "Друк ({n}/{total} змін)",
   "Filament: {mm} mm": "Філамент: {mm} мм",
   "Filament: unloaded": "Філамент: вивантажено",
+  'Common resolutions': 'Поширені роздільності',
 }

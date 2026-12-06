@@ -2758,4 +2758,5 @@ export default {
   "Printing ({n}/{total} swaps)": "印刷中（{n}/{total} 回交換）",
   "Filament: {mm} mm": "フィラメント: {mm} mm",
   "Filament: unloaded": "フィラメント: アンロード済み",
+  'Common resolutions': '一般的な解像度',
 }

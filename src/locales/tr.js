@@ -2776,4 +2776,5 @@ export default {
   "Printing ({n}/{total} swaps)": "Yazdırılıyor ({n}/{total} değişim)",
   "Filament: {mm} mm": "Filament: {mm} mm",
   "Filament: unloaded": "Filament: boşaltıldı",
+  'Common resolutions': 'Yaygın çözünürlükler',
 }
