@@ -127,6 +127,7 @@ export const ICONS = {
   image:
     'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM21 15l-5-5L5 21M9 7a2 2 0 1 0 0 4 2 2 0 1 0 0-4z',
   sq: 'M6 6h12v12H6z',
+  pip: 'M3 5h18v14H3zM13 7h6v5h-6z',
   play: 'M7 4l13 8-13 8z',
   excl: 'M4 4h7v7H4zM13 13h7v7h-7zM14 4l6 6M20 4l-6 6',
   brush: 'M4 20c3 0 5-2 5-4l-2-2c-2 0-3 2-3 6zM9 14l9-9 2 2-9 9',

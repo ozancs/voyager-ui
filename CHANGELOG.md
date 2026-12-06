@@ -2,6 +2,10 @@
 
 ## 0.38.77
 
+- Camera page: Picture in picture, one camera large and a second one small in a corner, with the print (progress, layer, speed, flow, temperatures) over it; which camera goes where, the corner, the size and the print info are picked in the side card. Made for recording or streaming in full screen
+- Camera page: Print pictures, a gallery of the pictures kept at the end of each print, with the file, how it ended and when
+- Lock screen: Bright picture, the camera at full brightness with only a thin shade behind the top and bottom bars
+
 ## 0.38.76
 
 - Camera settings (crowsnest): the resolution field has an arrow with the usual sizes (640x480 to 2560x1440) and can still be typed freely; the browser's own list looked different on every phone

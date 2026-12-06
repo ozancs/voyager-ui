@@ -117,6 +117,13 @@ const cust = ref(false);
 // ---------------------------------------------------------------- camera
 // camName: a camera picked in Customize, '' for the first one; cam false: no camera
 const cams = computed(() => state.webcams.filter((w) => w.enabled !== false));
+// Bright: the camera at full brightness, only a thin shade behind the top and bottom bars (for recording the
+// screen or showing the print); Grey and Colour keep the darker picture that lets the cards stand out
+const camBright = computed(() => !!conf.value.camColor && !!conf.value.camBright);
+function setPic(color, bright) {
+  conf.value.camColor = color;
+  conf.value.camBright = bright;
+}
 const cam = computed(() =>
   conf.value.cam === false ? null : cams.value.find((w) => w.name === conf.value.camName) || cams.value[0] || null,
 );
@@ -250,14 +257,14 @@ async function estop() {
 
 <template>
   <div class="ls" role="dialog" :aria-label="t('Locked')">
-    <div class="bg" :class="['g' + shownCams.length, { cam: camOn, color: conf.camColor }]">
+    <div class="bg" :class="['g' + shownCams.length, { cam: camOn, color: conf.camColor, bright: camBright }]">
       <TransitionGroup name="cf">
         <div v-for="w in shownCams" :key="w.name" class="tile">
           <WebcamView :cam="w" :overlay="false" class="wv" />
         </div>
       </TransitionGroup>
     </div>
-    <div class="shade"></div>
+    <div class="shade" :class="{ bright: camBright }"></div>
     <!-- the large clock in the middle (Customize > Clock), behind the cards -->
     <div v-if="clockMid" class="bigc" aria-hidden="true">
       <b class="mono" :style="bigClock">{{ clock }}</b>
@@ -396,8 +403,9 @@ async function estop() {
       <template v-if="conf.cam !== false && cams.length">
         <span class="sec">{{ t('Picture') }}</span>
         <div class="seg">
-          <button :class="{ on: !conf.camColor }" @click="conf.camColor = false">{{ t('Grey') }}</button>
-          <button :class="{ on: !!conf.camColor }" @click="conf.camColor = true">{{ t('Colour') }}</button>
+          <button :class="{ on: !conf.camColor }" @click="setPic(false, false)">{{ t('Grey') }}</button>
+          <button :class="{ on: !!conf.camColor && !camBright }" @click="setPic(true, false)">{{ t('Colour') }}</button>
+          <button :class="{ on: camBright }" @click="setPic(true, true)">{{ t('Bright') }}</button>
         </div>
       </template>
       <span class="sec">{{ t('Clock') }}</span>
@@ -547,6 +555,9 @@ async function estop() {
 .bg.cam.color .wv {
   filter: brightness(0.9);
 }
+.bg.cam.bright .wv {
+  filter: none;
+}
 /* one at a time: the next camera fades in over the last */
 .cf-enter-active,
 .cf-leave-active {
@@ -566,6 +577,15 @@ async function estop() {
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, rgba(15, 16, 18, 0.6), rgba(15, 16, 18, 0.15) 35%, rgba(15, 16, 18, 0.82));
+}
+.shade.bright {
+  background: linear-gradient(
+    180deg,
+    rgba(15, 16, 18, 0.45),
+    rgba(15, 16, 18, 0) 18%,
+    rgba(15, 16, 18, 0) 72%,
+    rgba(15, 16, 18, 0.55)
+  );
 }
 /* the large clock: centred on the screen, under the cards, readable over any camera picture */
 .bigc {

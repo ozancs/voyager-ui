@@ -3,11 +3,16 @@
 // one). Click a camera in the grid to open it on its own.
 import { ref, computed, onMounted, watch } from 'vue';
 import Icon from '../components/Icon.vue';
+import Toggle from '../components/Toggle.vue';
 import WebcamView from '../components/WebcamView.vue';
 import TimelapsePanel from '../components/TimelapsePanel.vue';
 import TimelapseSettings from '../components/TimelapseSettings.vue';
 import CrowsnestCard from '../components/CrowsnestCard.vue';
 import CamOverlay from '../components/CamOverlay.vue';
+import PipView from '../components/PipView.vue';
+import PrintShots from '../components/PrintShots.vue';
+import { pipConf, setPip } from '../pip';
+import { shots, loadShots } from '../endShot';
 import { state, printState } from '../store';
 import { api } from '../api/moonraker';
 import { route } from '../router';
@@ -17,6 +22,8 @@ const cams = computed(() => state.webcams.filter((w) => w.enabled !== false));
 const opts = () => (state.settings.cardOpts ||= {});
 // '' = all cameras, 'timelapse' = the timelapse panel, otherwise a camera name. Remembered between visits.
 const TL = '\u0000timelapse'; // cannot clash with a camera name
+const PIP = '\u0000pip'; // picture in picture: two cameras in one frame
+const SHOTS = '\u0000shots'; // the pictures kept at the end of each print
 const sel = ref(route.arg === 'timelapse' ? TL : (opts().camPage ?? ''));
 watch(sel, (v) => {
   opts().camPage = v;
@@ -34,7 +41,37 @@ watch(
   (a) => a === 'timelapse' && (sel.value = TL),
 );
 const lapse = computed(() => sel.value === TL && tl.has);
-const all = computed(() => !lapse.value && cams.value.length > 1 && !cams.value.some((w) => w.name === sel.value));
+const pip = computed(() => sel.value === PIP && cams.value.length > 1);
+const shotsOn = computed(() => sel.value === SHOTS);
+const panel = computed(() => lapse.value || pip.value || shotsOn.value);
+const all = computed(() => !panel.value && cams.value.length > 1 && !cams.value.some((w) => w.name === sel.value));
+onMounted(loadShots);
+// PiP choices: the small camera is never the big one (picking the big one there swaps them)
+const pipMain = computed(() => cams.value.find((w) => w.name === pipConf.value.main)?.name || cams.value[0]?.name);
+const pipSmall = computed(
+  () =>
+    cams.value.find((w) => w.name === pipConf.value.small && w.name !== pipMain.value)?.name ||
+    cams.value.find((w) => w.name !== pipMain.value)?.name,
+);
+function pickMain(n) {
+  if (n === pipSmall.value) setPip('small', pipMain.value);
+  setPip('main', n);
+}
+function pickSmall(n) {
+  if (n === pipMain.value) setPip('main', pipSmall.value);
+  setPip('small', n);
+}
+const CORNERS = [
+  ['tl', 'Top left'],
+  ['tr', 'Top right'],
+  ['bl', 'Bottom left'],
+  ['br', 'Bottom right'],
+];
+const SIZES = [
+  ['s', 'Small'],
+  ['m', 'Medium'],
+  ['l', 'Large'],
+];
 const cam = computed(() => cams.value.find((w) => w.name === sel.value) || cams.value[0] || null);
 const wrap = ref(null);
 function full() {
@@ -51,8 +88,23 @@ function snapshot(c) {
   <div class="split" style="min-height: calc(var(--main-h, 100vh) - 105px)">
     <section class="card grow" ref="wrap">
       <div class="card-h">
-        <h2>{{ lapse ? t('Timelapse') : all ? t('All cameras') : cam?.name || t('Camera') }}</h2>
-        <div v-if="!lapse" class="acts">
+        <h2>
+          {{
+            lapse
+              ? t('Timelapse')
+              : pip
+                ? t('Picture in picture')
+                : shotsOn
+                  ? t('Print pictures')
+                  : all
+                    ? t('All cameras')
+                    : cam?.name || t('Camera')
+          }}
+        </h2>
+        <div v-if="pip" class="acts">
+          <button class="btn" @click="full"><Icon name="ext" :size="16" :stroke="2.4" />{{ t('Fullscreen') }}</button>
+        </div>
+        <div v-else-if="!panel" class="acts">
           <button
             v-if="!all && printing"
             class="btn"
@@ -67,6 +119,8 @@ function snapshot(c) {
         </div>
       </div>
       <TimelapsePanel v-if="lapse" />
+      <PipView v-else-if="pip" />
+      <PrintShots v-else-if="shotsOn" />
       <div v-else-if="all" class="cg" :class="'n' + Math.min(cams.length, 4)">
         <div v-for="w in cams" :key="w.name" class="ct">
           <WebcamView :cam="w" />
@@ -100,13 +154,20 @@ function snapshot(c) {
           v-for="w in cams"
           :key="w.name"
           class="cm"
-          :class="{ on: !all && !lapse && w.name === cam?.name }"
+          :class="{ on: !all && !panel && w.name === cam?.name }"
           @click="sel = w.name"
         >
           <Icon name="camera" :size="18" />
           <div class="col" style="gap: 2px">
             <b>{{ w.name }}</b
             ><span class="mono mu" style="font-size: 11px">{{ w.service }} · {{ w.target_fps }} fps</span>
+          </div>
+        </button>
+        <button v-if="cams.length > 1" class="cm" :class="{ on: pip }" @click="sel = PIP">
+          <Icon name="pip" :size="18" />
+          <div class="col" style="gap: 2px">
+            <b>{{ t('Picture in picture') }}</b
+            ><span class="mono mu" style="font-size: 11px">{{ t('Two cameras in one picture') }}</span>
           </div>
         </button>
         <button v-if="tl.has" class="cm" :class="{ on: lapse }" @click="sel = TL">
@@ -122,6 +183,71 @@ function snapshot(c) {
             }}</span>
           </div>
         </button>
+        <button
+          v-if="shots.ids.length || state.settings.endShot !== false"
+          class="cm"
+          :class="{ on: shotsOn }"
+          @click="sel = SHOTS"
+        >
+          <Icon name="image" :size="18" />
+          <div class="col" style="gap: 2px">
+            <b>{{ t('Print pictures') }}</b
+            ><span class="mono mu" style="font-size: 11px">{{
+              shots.ids.length ? t('{n} pictures', { n: shots.ids.length }) : t('the end of each print')
+            }}</span>
+          </div>
+        </button>
+      </section>
+      <section v-if="pip" class="card">
+        <div class="card-h">
+          <h2>{{ t('Picture in picture') }}</h2>
+        </div>
+        <span class="lb">{{ t('Large picture') }}</span>
+        <div class="seg wrap">
+          <button v-for="w in cams" :key="w.name" :class="{ on: w.name === pipMain }" @click="pickMain(w.name)">
+            {{ w.name }}
+          </button>
+        </div>
+        <span class="lb">{{ t('Small picture') }}</span>
+        <div class="seg wrap">
+          <button v-for="w in cams" :key="w.name" :class="{ on: w.name === pipSmall }" @click="pickSmall(w.name)">
+            {{ w.name }}
+          </button>
+        </div>
+        <span class="lb">{{ t('Corner') }}</span>
+        <div class="seg g2">
+          <button
+            v-for="[k, n] in CORNERS"
+            :key="k"
+            :class="{ on: (pipConf.corner || 'tr') === k }"
+            @click="setPip('corner', k)"
+          >
+            {{ t(n) }}
+          </button>
+        </div>
+        <span class="lb">{{ t('Size') }}</span>
+        <div class="seg">
+          <button
+            v-for="[k, n] in SIZES"
+            :key="k"
+            :class="{ on: (pipConf.size || 'm') === k }"
+            @click="setPip('size', k)"
+          >
+            {{ t(n) }}
+          </button>
+        </div>
+        <label class="row tg"
+          ><span>{{ t('Print info') }}</span
+          ><Toggle
+            :model-value="pipConf.info !== false"
+            :label="t('Print info')"
+            @update:model-value="setPip('info', $event)"
+        /></label>
+        <span class="mu" style="font-size: 12px">{{
+          t(
+            'Progress, layer, speed, flow and temperatures over the picture while a print runs. Fullscreen hides the rest of the page, for recording or streaming.',
+          )
+        }}</span>
       </section>
       <section v-if="lapse" class="card">
         <div class="card-h">
@@ -129,7 +255,7 @@ function snapshot(c) {
         </div>
         <TimelapseSettings />
       </section>
-      <section v-if="cam && !all && !lapse" class="card">
+      <section v-if="cam && !all && !panel" class="card">
         <div class="card-h">
           <h2>{{ t('Stream') }}</h2>
         </div>
@@ -148,7 +274,7 @@ function snapshot(c) {
           >
         </div>
       </section>
-      <CrowsnestCard v-if="!lapse" />
+      <CrowsnestCard v-if="!panel" />
     </div>
   </div>
 </template>
@@ -179,6 +305,23 @@ function snapshot(c) {
 }
 .mu {
   color: var(--mu);
+}
+.lb {
+  font-size: 12px;
+  color: var(--mu);
+  margin-bottom: -6px;
+}
+.seg.wrap {
+  flex-wrap: wrap;
+}
+/* the four corners as two rows, like the corners they stand for */
+.seg.g2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.tg {
+  justify-content: space-between;
+  font-size: 13px;
 }
 .kv {
   display: flex;
