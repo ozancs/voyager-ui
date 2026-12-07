@@ -1,7 +1,8 @@
 <script setup>
 // Webcam page: one camera large, or all of them side by side ("All cameras", the default when there is more than
 // one). Click a camera in the grid to open it on its own.
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import { bestGrid } from '../camGrid';
 import Icon from '../components/Icon.vue';
 import Toggle from '../components/Toggle.vue';
 import WebcamView from '../components/WebcamView.vue';
@@ -72,6 +73,27 @@ const SIZES = [
   ['m', 'Medium'],
   ['l', 'Large'],
 ];
+// All cameras: the grid fills the card, with the column count that gives each picture the most room (a 16:9
+// picture in each cell), so two cameras sit side by side as large as the page allows, like Mainsail's
+const cgEl = ref(null);
+const cgSize = ref([0, 0]);
+let cgObs;
+watch(cgEl, (el) => {
+  cgObs?.disconnect();
+  if (!el) return;
+  cgObs = new ResizeObserver(([e]) => (cgSize.value = [e.contentRect.width, e.contentRect.height]));
+  cgObs.observe(el);
+});
+onBeforeUnmount(() => cgObs?.disconnect());
+const cgStyle = computed(() => {
+  const n = cams.value.length;
+  const [w, h] = cgSize.value;
+  const { cols, rows } = bestGrid(n, w, h, 10, 34);
+  return {
+    gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+    gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+  };
+});
 const cam = computed(() => cams.value.find((w) => w.name === sel.value) || cams.value[0] || null);
 const wrap = ref(null);
 function full() {
@@ -121,7 +143,7 @@ function snapshot(c) {
       <TimelapsePanel v-if="lapse" />
       <PipView v-else-if="pip" />
       <PrintShots v-else-if="shotsOn" />
-      <div v-else-if="all" class="cg" :class="'n' + Math.min(cams.length, 4)">
+      <div v-else-if="all" ref="cgEl" class="cg" :style="cgStyle">
         <div v-for="w in cams" :key="w.name" class="ct">
           <WebcamView :cam="w" />
           <div class="ctb">
@@ -336,21 +358,19 @@ function snapshot(c) {
 }
 .cg {
   flex: 1;
+  min-height: 0;
   display: grid;
   gap: 10px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
 }
-.cg.n2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.cg.n3,
-.cg.n4 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
+/* narrow screen: one under the other, each picture 16:9, the page scrolls */
 @media (max-width: 900px) {
   .cg {
     grid-template-columns: 1fr !important;
+    grid-template-rows: none !important;
+  }
+  .ct .wc {
+    flex: none;
+    aspect-ratio: 16 / 9;
   }
 }
 .ct {
@@ -358,6 +378,10 @@ function snapshot(c) {
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  min-height: 0;
+}
+.ct .wc {
+  min-height: 120px;
 }
 .ctb {
   display: flex;

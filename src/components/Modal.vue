@@ -103,10 +103,12 @@ const { down: dragDown, style: dragStyle } = useDragBox(dialog);
   justify-content: center;
   z-index: 100;
   padding: 16px;
+  /* the top bar stays above dialogs (E-STOP): a tall dialog starts under it, so its close button is never covered */
+  padding-top: max(16px, calc(var(--tb-bottom, 0px) + 8px));
 }
 .md {
   max-width: 100%;
-  max-height: calc(90vh / var(--zoom, 1));
+  max-height: min(calc(90vh / var(--zoom, 1)), calc(100vh / var(--zoom, 1) - var(--tb-bottom, 0px) - 24px));
   overflow: auto;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }

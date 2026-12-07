@@ -2369,8 +2369,9 @@ const consoleSample = (() => {
   text-decoration: none;
 }
 @media (max-width: 760px) {
+  /* full screen, but under the top bar (it stays above dialogs for E-STOP and would cover the close button) */
   .ov {
-    padding: 0;
+    padding: var(--tb-bottom, 0px) 0 0;
   }
   .dlg {
     height: 100%;

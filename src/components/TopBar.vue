@@ -220,10 +220,24 @@ onMounted(() => {
   check();
 });
 onBeforeUnmount(() => ovObs?.disconnect());
+// where the bar ends (--tb-bottom): a dialog's backdrop leaves this much room at the top, so the bar over it never
+// covers the dialog's own close button (a full screen dialog on a phone starts right under it)
+const tbEl = ref(null);
+let tbObs;
+onMounted(() => {
+  const set = () => {
+    const e = tbEl.value;
+    if (e) document.documentElement.style.setProperty('--tb-bottom', e.offsetTop + e.offsetHeight + 'px');
+  };
+  tbObs = new ResizeObserver(set);
+  tbObs.observe(tbEl.value);
+  set();
+});
+onBeforeUnmount(() => tbObs?.disconnect());
 </script>
 
 <template>
-  <header class="tb" :class="{ pilled: pillTop, ovup: ovOpen, tabs, dock }">
+  <header ref="tbEl" class="tb" :class="{ pilled: pillTop, ovup: ovOpen, tabs, dock }">
     <button class="menu btn clear ibtn" :aria-label="t('Menu')" @click="emit('menu')">
       <Icon name="menu" :size="22" />
     </button>

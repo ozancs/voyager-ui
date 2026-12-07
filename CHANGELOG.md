@@ -4,6 +4,9 @@
 
 - Camera page: Picture in picture, one camera large and a second one small in a corner, with the print (progress, layer, speed, flow, temperatures) over it; which camera goes where, the corner, the size and the print info are picked in the side card. Made for recording or streaming in full screen
 - Camera page: Print pictures, a gallery of the pictures kept at the end of each print, with the file, how it ended and when
+- Phone home screen: Voyager has its own icon when added to the home screen (iPhone and Android), and opens as a web app
+- All cameras: the pictures fill the page, side by side or in a grid, whichever gives each the most room
+- Phone: the settings and other dialogs start under the top bar, so their close button is no longer covered by it
 - Lock screen: Bright picture, the camera at full brightness with only a thin shade behind the top and bottom bars
 
 ## 0.38.76

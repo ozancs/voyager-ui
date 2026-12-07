@@ -6,6 +6,11 @@
 <script>try{var m=localStorage.getItem('voyager-ui-theme');if(m)document.documentElement.dataset.theme=m;if(localStorage.getItem('voyager-ui-bgdark'))document.documentElement.classList.add('bg-dark');document.documentElement.dataset.look='panel';var bc=localStorage.getItem('voyager-ui-base');if(bc){bc=JSON.parse(bc);for(var k in bc)document.documentElement.style.setProperty(k,bc[k])}var sc=localStorage.getItem('voyager-ui-uiscale')||'100',w=innerWidth,z=w<=1100?1:sc!=='auto'?Math.min(2,Math.max(.5,sc/100||1)):Math.min(1.6,Math.max(.6,w/1920));if(z!==1)document.documentElement.style.zoom=z}catch(e){}</script>
     <title>Voyager UI</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<!-- home screen icon on phones (iOS ignores SVG icons) and the installed web app -->
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
 <div id="app"></div>
