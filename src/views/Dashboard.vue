@@ -908,6 +908,22 @@ function undoSession() {
 }
 function factoryReset() {
   pushLayoutBackup(layoutSnapshot(), 'Before reset');
+  // on a phone (or in Customize > Phone) only the phone's own lists go back: the computer's layout stays
+  if (phoneCtx.value) {
+    for (const k of [
+      'mobileOrder',
+      'mobileHidden',
+      'mobileExtra',
+      'stripPhoneHidden',
+      'stripPhoneShown',
+      'stripPhoneOrder',
+    ])
+      state.settings[k] = DEFAULT_SETTINGS()[k];
+    reload();
+    persist();
+    askReset.value = false;
+    return;
+  }
   const d = DEFAULT_SETTINGS();
   restoreLayout({
     layout: null,
@@ -1100,18 +1116,24 @@ function detachCard(i) {
         <Icon name="move" :size="18" style="color: var(--ac)" />
         <b>{{ t('Customize') }}</b>
         <!-- with two layouts the line under the bar says which one; the chip would only repeat it -->
-        <span v-if="!(state.settings.autoLayout && !(phoneEdit && wide))" class="chip lchip">{{
+        <span v-if="wide && !(state.settings.autoLayout && !phoneEdit)" class="chip lchip">{{
           t('Editing layout: {layout}', {
             layout: phoneEdit && wide ? t('Phone') : mode === 'print' ? t('Printing') : t('Idle'),
           })
         }}</span>
-        <label class="row al" :title="t('Use a separate layout while a print is running')"
+        <!-- on a phone Customize edits the phone layout only; the computer's idle / printing layouts are not shown -->
+        <div v-if="!wide" class="lnote" role="status">
+          <Icon name="phone" :size="15" />{{
+            t('Phone layout: changes here apply to the phone only. The computer layout stays as it is.')
+          }}
+        </div>
+        <label v-if="wide" class="row al" :title="t('Use a separate layout while a print is running')"
           ><Toggle v-model="state.settings.autoLayout" :label="t('Separate layout while printing')" /><span>{{
             t('While printing')
           }}</span></label
         >
         <div
-          v-if="state.settings.autoLayout"
+          v-if="state.settings.autoLayout && wide"
           class="seg"
           :class="{ dim: phoneEdit && wide }"
           role="tablist"
@@ -1159,7 +1181,7 @@ function detachCard(i) {
         <span v-if="wide && !phoneEdit" class="mu hint">{{
           t('Drag by title, resize from the corner. Top cards: drag to reorder, eye to hide.')
         }}</span>
-        <div v-if="state.settings.autoLayout && !(phoneEdit && wide)" class="lnote" role="status">
+        <div v-if="state.settings.autoLayout && wide && !phoneEdit" class="lnote" role="status">
           <Icon :name="editingPrint ? 'printer3d' : 'moon'" :size="15" />{{
             editingPrint
               ? t('You are editing the printing layout, shown only while a print runs. The idle layout stays as it is.')
@@ -1249,7 +1271,8 @@ function detachCard(i) {
             </div>
           </div>
         </div>
-        <div class="rel">
+        <!-- the saved layouts hold the computer's layout too, so a phone does not restore them -->
+        <div v-if="!phoneCtx" class="rel">
           <button
             class="btn"
             :disabled="!(state.settings.layoutBackups || []).length"
@@ -1645,9 +1668,13 @@ function detachCard(i) {
   <Modal v-if="askReset" :title="t('Reset dashboard?')" @close="askReset = false">
     <p class="mu" style="margin: 0">
       {{
-        t(
-          'Layout, top cards and custom cards go back to defaults. The current layout is saved under Restore, so you can go back.',
-        )
+        phoneCtx
+          ? t(
+              'The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.',
+            )
+          : t(
+              'Layout, top cards and custom cards go back to defaults. The current layout is saved under Restore, so you can go back.',
+            )
       }}
     </p>
     <template #foot

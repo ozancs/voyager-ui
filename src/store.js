@@ -126,6 +126,7 @@ export const DEFAULT_SETTINGS = () => ({
   mobileHidden: [], // dashboard cards left out on a phone only; the desktop grid keeps them
   mobileExtra: [], // cards added on the phone only (Add card in phone Customize); the desktop grid does not get them
   stripPhoneHidden: [], // top tiles left out on a phone only
+  stripPhoneShown: [], // top tiles the computer hides but a phone shows
   stripPhoneOrder: [], // order of the top tiles on a phone (Customize > Phone); empty = the computer's order
   bottomNavOrder: [], // pages of the phone's bottom bar (first four) and its More menu, in order; empty = default
   hiddenCardsPrint: [],
@@ -178,7 +179,7 @@ export const DEFAULT_SETTINGS = () => ({
   camOrder: [], // camera names in the order picked in Settings > Webcams (sortCams)
   lockScreen: { cam: true, show: {} }, // the lock screen: camera behind it and which cards show (LockScreen.vue)
   idleHeatOff: false, // heaters left on with no print are turned off after the warning (features.js)
-  camFps: {}, // cameras whose frame counter is off, by camera name: { name: false } (WebcamView)
+  camFps: {}, // cameras whose frame counter is on, by camera name: { name: true } (WebcamView; off by default)
   camLights: {}, // the light button of each camera, by camera name: 'none' or a light (camLight.js)
   endShot: true, // keep the webcam's picture at the end of each print with the job (endShot.js)
   graphFill: true, // temperature graph: each line's area filled with a faint shade of its colour
@@ -288,6 +289,7 @@ export const LAYOUT_KEYS = [
   'mobileHidden',
   'mobileExtra',
   'stripPhoneHidden',
+  'stripPhoneShown',
   'stripPhoneOrder',
   'bottomNavOrder',
   'collapsed',
@@ -889,14 +891,21 @@ export function orderStrip(list, phone = isPhone.value) {
     .sort((a, b) => a[1] - b[1])
     .map((x) => x[0]);
 }
-export const stripVisible = computed(() =>
-  stripAll.value.filter(
-    (x) =>
-      !(state.settings.strip?.hidden || []).includes(x.id) &&
-      !state.settings.devices.hidden.includes(x.obj) &&
-      !(isPhone.value && (state.settings.stripPhoneHidden || []).includes(x.id)),
-  ),
-);
+// A top tile the computer hides (strip.hidden / devices.hidden) can still be shown on a phone (stripPhoneShown), and
+// one it shows can be left off a phone (stripPhoneHidden): what is changed on a phone stays on the phone.
+export function tileHidden(x, phone = isPhone.value) {
+  const s = state.settings;
+  const desk = (s.strip?.hidden || []).includes(x.id) || s.devices.hidden.includes(x.obj);
+  if (!phone) return desk;
+  return desk ? !(s.stripPhoneShown || []).includes(x.id) : (s.stripPhoneHidden || []).includes(x.id);
+}
+// the eye on a phone: flips the tile on phones only, through whichever of the two phone lists applies
+export function togglePhoneTile(x) {
+  const key = tileHidden(x, false) ? 'stripPhoneShown' : 'stripPhoneHidden';
+  const p = state.settings[key] || [];
+  state.settings[key] = p.includes(x.id) ? p.filter((i) => i !== x.id) : [...p, x.id];
+}
+export const stripVisible = computed(() => stripAll.value.filter((x) => !tileHidden(x)));
 
 export const macroList = computed(() =>
   state.objects

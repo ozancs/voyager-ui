@@ -418,6 +418,8 @@ function open(c) {
   display: flex;
   align-items: center;
   gap: 10px;
+  /* on a phone the camera switch and Manage printers drop to a second line instead of pushing the page sideways */
+  flex-wrap: wrap;
 }
 .hd h1 {
   margin: 0;

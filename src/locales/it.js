@@ -2793,4 +2793,8 @@ export default {
   "Light button": "Pulsante luce",
   "Automatic": "Automatico",
   "macro": "macro",
+  "Reset the Z offset?": "Azzerare l'offset Z?",
+  "The Z offset goes back to 0 and the nozzle moves there now. A tuned value that was not saved is lost.": "L'offset Z torna a 0 e l'ugello si sposta lì subito. Un valore regolato non salvato va perso.",
+  "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "Layout telefono: le modifiche qui valgono solo per il telefono. Il layout del computer resta com'è.",
+  "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "Il layout del telefono torna predefinito: ordine delle schede, schede e riquadri nascosti. Il layout del computer resta com'è.",
 }

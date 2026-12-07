@@ -2793,4 +2793,8 @@ export default {
   "Light button": "조명 버튼",
   "Automatic": "자동",
   "macro": "매크로",
+  "Reset the Z offset?": "Z 오프셋을 초기화할까요?",
+  "The Z offset goes back to 0 and the nozzle moves there now. A tuned value that was not saved is lost.": "Z 오프셋이 0으로 돌아가고 노즐이 지금 그 위치로 이동합니다. 저장하지 않은 조정값은 사라집니다.",
+  "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "휴대폰 레이아웃: 여기서 바꾼 내용은 휴대폰에만 적용됩니다. 컴퓨터 레이아웃은 그대로입니다.",
+  "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "휴대폰 레이아웃이 기본값으로 돌아갑니다: 카드 순서, 숨긴 카드와 타일. 컴퓨터 레이아웃은 그대로입니다.",
 }

@@ -1,8 +1,8 @@
 <script setup>
 // More print controls: what is changed during a print in one card. Speed factor and flow as on the Print controls
 // card, then the Z offset with its baby steps (Live Z) and extrude / retract with a length and speed (Extruder),
-// kept short: the extruder's temperature is in the card's title bar, speed and flow have -/+ without sliders and their
-// names (and Live Z's) put the value back to its default when tapped. Its options bring the sliders back, stack speed
+// kept short: the extruder's temperature is in the card's title bar, speed and flow have -/+ without sliders and a small
+// button beside their names puts the value back (Live Z's asks first). Its options bring the sliders back, stack speed
 // and flow, and turn the Live Z and Extruder parts off.
 import { computed } from 'vue';
 import CardTitle from './CardTitle.vue';

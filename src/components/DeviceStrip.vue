@@ -27,6 +27,8 @@ import {
   isPhone,
   orderStrip,
   stripTargetable,
+  tileHidden,
+  togglePhoneTile,
 } from '../store';
 import { t } from '../i18n';
 import { go } from '../router';
@@ -67,11 +69,8 @@ const stripStyle = computed(() => ({
     : {}),
   ...(sz.value !== 1 ? { zoom: sz.value } : {}),
 }));
-// on a phone the eye hides a tile on phones only (stripPhoneHidden); the computer keeps showing it
-const isHidden = (d) =>
-  (state.settings.strip.hidden || []).includes(d.id) ||
-  state.settings.devices.hidden.includes(d.obj) ||
-  (isPhone.value && (state.settings.stripPhoneHidden || []).includes(d.id));
+// on a phone the eye hides or shows a tile on phones only (tileHidden); the computer keeps its own choice
+const isHidden = (d) => tileHidden(d);
 // humidity and pressure of sensors that report them, each switched in Settings > Dashboard. Klipper keeps them on
 // the chip's own object, not on [temperature_sensor <name>]: "bme280 <name>" (BME280/BMP280/BME680), "sht3x <name>",
 // "aht10 <name>", "htu21d <name>". The sensor object itself is checked first (other firmwares).
@@ -93,15 +92,7 @@ function envLine(obj) {
   return parts.join(' · ');
 }
 function toggleHide(d) {
-  if (
-    isPhone.value &&
-    !(state.settings.strip.hidden || []).includes(d.id) &&
-    !state.settings.devices.hidden.includes(d.obj)
-  ) {
-    const p = state.settings.stripPhoneHidden || [];
-    state.settings.stripPhoneHidden = p.includes(d.id) ? p.filter((x) => x !== d.id) : [...p, d.id];
-    return;
-  }
+  if (isPhone.value) return togglePhoneTile(d);
   const h = state.settings.strip.hidden;
   if (isHidden(d)) {
     // hidden through either list: show again

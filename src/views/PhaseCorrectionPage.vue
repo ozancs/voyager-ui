@@ -11,8 +11,12 @@ const src = computed(
   () => panelUrl() + '?theme=' + (state.themeTick, document.documentElement.dataset.theme || 'dark'),
 );
 onMounted(checkPanel);
+// Voyager's nginx site is voyager-ui on a single printer but voyager-ui-<instance> when the installer set up
+// several, so the command picks the site that listens on the port this page came from.
+const port = location.port || (location.protocol === 'https:' ? '443' : '80');
 const cmd =
-  'NGINX_SITE=/etc/nginx/sites-available/voyager-ui NO_NAVI=1 ~/klipper-phase-correction/web/install-panel.sh';
+  `NGINX_SITE=$(grep -lE 'listen +([0-9.]+:)?${port};' /etc/nginx/sites-available/voyager-ui* | head -n1) ` +
+  'NO_NAVI=1 ~/klipper-phase-correction/web/install-panel.sh';
 </script>
 <template>
   <div class="pcp">
@@ -26,7 +30,7 @@ const cmd =
       v-if="panelServed !== false"
       :key="src"
       :src="src"
-      title="Phase correction"
+      :title="t('Phase correction')"
       class="frame"
       allow="clipboard-write"
     ></iframe>

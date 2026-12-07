@@ -1,9 +1,11 @@
 <script>
 import { state as st } from '../store';
-// settings.camFps: { [camera name]: false } for the cameras whose counter is off
+// settings.camFps: { [camera name]: true } for the cameras whose counter is on. Off unless turned on: counting the
+// frames makes the page decode an MJPEG stream itself instead of the browser, more work on a weak screen (a Pi
+// kiosk, an old tablet)
 export const camFpsOn = (name) => {
   const v = st.settings.camFps;
-  return (v && typeof v === 'object' ? v[name] : v) !== false;
+  return (v && typeof v === 'object' ? v[name] : v) === true;
 };
 </script>
 <script setup>

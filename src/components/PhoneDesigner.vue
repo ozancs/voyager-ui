@@ -8,7 +8,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import Icon from './Icon.vue';
 import SortList from './SortList.vue';
-import { state, S, stripAll, prettyName, orderStrip } from '../store';
+import { state, S, stripAll, prettyName, orderStrip, tileHidden, togglePhoneTile } from '../store';
 import { t } from '../i18n';
 import { mergeOrder } from '../calc';
 import { useGridDrag, moveId, swapId } from '../gridDrag';
@@ -149,20 +149,19 @@ function setOrder(list) {
     (i) => hiddenCards.value.includes(i),
   );
 }
-// the tiles the desktop hides stay hidden on the phone too; only the ones shown there are listed
+// the tiles the desktop hides stay hidden on the phone too, unless the phone itself shows them (stripPhoneShown)
 const tiles = computed(() =>
-  stripAll.value.filter(
-    (x) => !(state.settings.strip?.hidden || []).includes(x.id) && !state.settings.devices.hidden.includes(x.obj),
-  ),
+  stripAll.value.filter((x) => !tileHidden(x, false) || (state.settings.stripPhoneShown || []).includes(x.id)),
 );
 const tileName = (d) => (d.kind === 'spoolman' ? 'Spoolman' : d.kind === 'phoenix' ? 'Phoenix' : prettyName(d.obj));
 const hiddenTiles = computed(() => state.settings.stripPhoneHidden || []);
 function toggleTile(id) {
-  const h = hiddenTiles.value;
-  state.settings.stripPhoneHidden = h.includes(id) ? h.filter((x) => x !== id) : [...h, id];
+  const x = tiles.value.find((d) => d.id === id);
+  if (x) togglePhoneTile(x);
 }
 function allTiles(on) {
   state.settings.stripPhoneHidden = on ? [] : tiles.value.map((x) => x.id);
+  if (!on) state.settings.stripPhoneShown = [];
 }
 // The top tiles in the phone's order and in its columns, as small tiles: drag one onto another to move it there,
 // the eye leaves it out on the phone. The tiles left out stay off the grid until Show hidden, like the cards.

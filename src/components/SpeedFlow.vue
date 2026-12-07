@@ -57,15 +57,19 @@ function setFlow(v) {
       :key="f.k"
       class="bf"
     >
-      <button
-        class="nm"
-        :class="{ off: f.v === 100 }"
-        :disabled="f.v === 100"
-        :data-tip="f.v === 100 ? null : t('Back to 100%')"
-        @click="f.set(100)"
-      >
-        {{ f.name }}<Icon v-if="f.v !== 100" name="refresh" :size="12" />
-      </button>
+      <!-- the name is only a name (a stray tap on it must not change the print); back to 100% is its own button -->
+      <div class="nmr">
+        <span class="nm">{{ f.name }}</span
+        ><button
+          v-if="f.v !== 100"
+          class="btn clear sm rs2"
+          :aria-label="t('Back to 100%')"
+          :data-tip="t('Back to 100%')"
+          @click="f.set(100)"
+        >
+          <Icon name="refresh" :size="12" />100%
+        </button>
+      </div>
       <div class="row">
         <button class="btn ibtn pm" :aria-label="f.dn" @click="f.set(f.v - f.d)">
           <Icon name="minus" :size="18" :stroke="2.6" /></button
@@ -167,24 +171,23 @@ function setFlow(v) {
 .bf .row {
   gap: 6px;
 }
-.nm {
-  display: inline-flex;
+.nmr {
+  display: flex;
   align-items: center;
   gap: 4px;
-  background: none;
-  border: 0;
-  padding: 0 4px;
-  font: inherit;
+  min-height: 24px;
+}
+.nm {
   font-size: 13px;
   font-weight: 600;
-  color: var(--ac);
-  cursor: pointer;
-}
-.nm.off,
-.nm:disabled {
   color: var(--mu);
-  opacity: 1;
-  cursor: default;
+}
+.rs2 {
+  height: 24px;
+  padding: 0 6px;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--ac);
 }
 .pm {
   width: 38px;

@@ -2793,4 +2793,8 @@ export default {
   "Light button": "Кнопка света",
   "Automatic": "Автоматически",
   "macro": "макрос",
+  "Reset the Z offset?": "Сбросить Z-офсет?",
+  "The Z offset goes back to 0 and the nozzle moves there now. A tuned value that was not saved is lost.": "Z-офсет вернётся к 0, и сопло сразу переместится туда. Несохранённое настроенное значение будет потеряно.",
+  "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "Раскладка телефона: изменения здесь действуют только на телефоне. Раскладка компьютера остаётся как есть.",
+  "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "Раскладка телефона вернётся к исходной: порядок карточек, скрытые карточки и плитки. Раскладка компьютера остаётся как есть.",
 }

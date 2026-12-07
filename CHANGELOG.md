@@ -8,6 +8,18 @@
 - All cameras: the pictures fill the page, side by side or in a grid, whichever gives each the most room
 - Phone: the settings and other dialogs start under the top bar, so their close button is no longer covered by it
 - Lock screen: Bright picture, the camera at full brightness with only a thin shade behind the top and bottom bars
+- Webcam: frames per second in the picture's corner, like Mainsail, switched on per camera in its settings (off by default) (thanks DubMonstaa, #47)
+- Webcam card: the light button is picked per camera, and a macro can be used as the light (thanks DubMonstaa, #48)
+- Settings: a save sends only this screen's changes, so two screens open at once no longer undo each other (thanks DubMonstaa, #49)
+- More print controls: a compact card with speed, flow, Live Z and extrude; a small button beside each name puts the value back, Live Z asks first (thanks DubMonstaa, #50)
+- Extruder card: choose which firmware retraction values it shows (thanks DubMonstaa, #51)
+- All printers: live cameras, and the cards share the row's width; on a phone the header wraps instead of pushing the page sideways (thanks DubMonstaa, #52)
+- Dashboard: the idle and printing layouts no longer change each other (thanks DubMonstaa, #53)
+- Toolhead: a compact control style like Mainsail's, grey for axes that are not homed (thanks DubMonstaa, #54)
+- Phase correction page in the side menu when the printer has Klipper phase correction, with its own web panel; the install command finds Voyager's own nginx site, also with several printers (thanks DubMonstaa, #55)
+- Webcam: no stream while the camera cannot be seen, and none left open after leaving the page (thanks DubMonstaa, #56)
+- Console: newest first turns the replies inside a block around too (thanks DubMonstaa, #57)
+- Dashboard on a phone: Customize changes the phone layout only. Reset puts back only the phone's order and hidden cards and tiles, a tile the computer hides can be shown on the phone alone, and the computer's idle / printing layouts and Restore are left out
 
 ## 0.38.76
 

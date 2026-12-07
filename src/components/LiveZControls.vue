@@ -1,5 +1,5 @@
 <script>
-import { state, gcode } from '../store';
+import { state, gcode, askConfirm } from '../store';
 // Write the Z offset to the config (needs SAVE_CONFIG): against the probe when there is one, otherwise the endstop
 export const hasProbe = () =>
   state.objects.some(
@@ -53,20 +53,33 @@ const upTip = computed(() =>
       : t('Nozzle up, farther from the bed'),
 );
 const reset = () => gcode('SET_GCODE_OFFSET Z=0 MOVE=1');
+async function askReset() {
+  const ok = await askConfirm({
+    title: t('Reset the Z offset?'),
+    text: t('The Z offset goes back to 0 and the nozzle moves there now. A tuned value that was not saved is lost.'),
+    ok: t('Reset'),
+  });
+  if (ok) reset();
+}
 </script>
 <template>
   <!-- compact: "Live Z" (tapping it puts the offset back to 0), the value between its arrows and Save on one line,
        the steps under the value -->
   <div v-if="compact" class="zc">
-    <button
-      class="nm"
-      :class="{ off: !zoff }"
-      :disabled="!zoff"
-      :data-tip="zoff ? t('Reset the Z offset to 0') : null"
-      @click="reset"
-    >
-      {{ t('Live Z') }}<Icon v-if="zoff" name="refresh" :size="12" />
-    </button>
+    <!-- the name is only a name: a stray tap during a print must not throw the tuned offset away. Reset is its own
+         button and asks first -->
+    <div class="nmr">
+      <span class="nm">{{ t('Live Z') }}</span
+      ><button
+        v-if="zoff"
+        class="btn clear sm rs2"
+        :aria-label="t('Reset the Z offset to 0')"
+        :data-tip="t('Reset the Z offset to 0')"
+        @click="askReset"
+      >
+        <Icon name="refresh" :size="12" />{{ t('Reset') }}
+      </button>
+    </div>
     <div class="zmid">
       <button class="btn zb" :aria-label="downTip" :data-tip="downTip" @click="adj(bedMoves ? 1 : -1)">
         <Icon name="down" :size="16" :stroke="2.6" />
@@ -118,7 +131,7 @@ const reset = () => gcode('SET_GCODE_OFFSET Z=0 MOVE=1');
   align-items: center;
   gap: 6px 8px;
 }
-.zc .nm {
+.zc .nmr {
   grid-column: 1;
   justify-self: start;
   padding-left: 0;
@@ -130,24 +143,22 @@ const reset = () => gcode('SET_GCODE_OFFSET Z=0 MOVE=1');
   grid-column: 3;
   justify-self: end;
 }
-.nm {
-  display: inline-flex;
+.nmr {
+  display: flex;
   align-items: center;
   gap: 4px;
-  background: none;
-  border: 0;
-  padding: 0 4px;
-  font: inherit;
+}
+.nm {
   font-size: 13px;
   font-weight: 600;
-  color: var(--ac);
-  cursor: pointer;
-}
-.nm.off,
-.nm:disabled {
   color: var(--mu);
-  opacity: 1;
-  cursor: default;
+}
+.rs2 {
+  height: 24px;
+  padding: 0 6px;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--ac);
 }
 .zmid {
   display: flex;

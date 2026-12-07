@@ -329,7 +329,7 @@ function newCam() {
     flip_vertical: false,
     rotation: 0,
     enabled: true,
-    _fps: true,
+    _fps: false,
     _light: '',
   };
 }
@@ -379,11 +379,11 @@ async function saveCam() {
       if (cams) for (const k in cams) if (cams[k] === old) cams[k] = c.name;
     }
     // the frame counter is Voyager's own setting, per camera name (Moonraker's camera list has no field for it)
-    const fpsOff = { ...(typeof state.settings.camFps === 'object' ? state.settings.camFps : {}) };
-    if (old && old !== c.name) delete fpsOff[old];
-    if (showFps) delete fpsOff[c.name];
-    else fpsOff[c.name] = false;
-    state.settings.camFps = fpsOff;
+    const fpsOn = { ...(typeof state.settings.camFps === 'object' ? state.settings.camFps : {}) };
+    if (old && old !== c.name) delete fpsOn[old];
+    if (showFps) fpsOn[c.name] = true;
+    else delete fpsOn[c.name];
+    state.settings.camFps = fpsOn;
     // the light button is Voyager's own setting, per camera name (Moonraker's camera list has no field for it)
     const lights = { ...(state.settings.camLights || {}) };
     if (old && old !== c.name) delete lights[old];
