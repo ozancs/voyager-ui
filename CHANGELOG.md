@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.38.79
+
 ## 0.38.78
 
 - Picture in picture: the frame takes the big camera's own shape, so a camera mounted on its side gives a portrait frame like a phone video, and the small picture keeps its camera's shape too (no black band under it in full screen) (thanks Raidy)
