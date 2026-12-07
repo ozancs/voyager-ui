@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.38.78
+
 ## 0.38.77
 
 - Camera page: Picture in picture, one camera large and a second one small in a corner, with the print (progress, layer, speed, flow, temperatures) over it; which camera goes where, the corner, the size and the print info are picked in the side card. Made for recording or streaming in full screen
