@@ -2777,4 +2777,7 @@ export default {
   "Bottom right": "오른쪽 아래",
   "Small": "작게",
   "Large": "크게",
+  "Light button": "조명 버튼",
+  "Automatic": "자동",
+  "macro": "매크로",
 }

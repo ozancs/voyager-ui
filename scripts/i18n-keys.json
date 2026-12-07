@@ -2767,5 +2767,8 @@
   "Bottom left",
   "Bottom right",
   "Small",
-  "Large"
+  "Large",
+  "Light button",
+  "Automatic",
+  "macro"
 ]

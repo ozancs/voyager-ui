@@ -171,6 +171,7 @@ export const DEFAULT_SETTINGS = () => ({
   lockScreen: { cam: true, show: {} }, // the lock screen: camera behind it and which cards show (LockScreen.vue)
   idleHeatOff: false, // heaters left on with no print are turned off after the warning (features.js)
   camFps: {}, // cameras whose frame counter is off, by camera name: { name: false } (WebcamView)
+  camLights: {}, // the light button of each camera, by camera name: 'none' or a light (camLight.js)
   endShot: true, // keep the webcam's picture at the end of each print with the job (endShot.js)
   graphFill: true, // temperature graph: each line's area filled with a faint shade of its colour
   graphSmooth: 0, // temperature graph: lines drawn as the average over this many seconds (0 = off); legend stays raw

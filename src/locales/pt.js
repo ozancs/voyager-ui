@@ -2777,4 +2777,7 @@ export default {
   "Bottom right": "Canto inferior direito",
   "Small": "Pequeno",
   "Large": "Grande",
+  "Light button": "Botão de luz",
+  "Automatic": "Automático",
+  "macro": "macro",
 }

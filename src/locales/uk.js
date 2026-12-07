@@ -2777,4 +2777,7 @@ export default {
   "Bottom right": "Справа внизу",
   "Small": "Малий",
   "Large": "Великий",
+  "Light button": "Кнопка світла",
+  "Automatic": "Автоматично",
+  "macro": "макрос",
 }

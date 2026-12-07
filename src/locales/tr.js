@@ -2795,4 +2795,7 @@ export default {
   "Bottom right": "Sağ alt",
   "Small": "Küçük",
   "Large": "Büyük",
+  "Light button": "Işık düğmesi",
+  "Automatic": "Otomatik",
+  "macro": "makro",
 }
