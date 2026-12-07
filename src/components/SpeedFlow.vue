@@ -8,7 +8,14 @@ import Rng from './Rng.vue';
 import Icon from './Icon.vue';
 import { S, gcode } from '../store';
 import { t } from '../i18n';
-defineProps({ resets: Boolean, only: { type: String, default: '' }, stack: Boolean }); // resets: "100%" buttons; only: 'speed' or 'flow'; stack: one under the other however wide
+// resets: "100%" buttons; only: 'speed' or 'flow'; stack: one under the other however wide; slider off: the name above
+// a value between large -/+, tapping the name puts the value back to 100%
+defineProps({
+  resets: Boolean,
+  only: { type: String, default: '' },
+  stack: Boolean,
+  slider: { type: Boolean, default: true },
+});
 const lv = reactive({ speed: null, flow: null }); // value under the thumb while dragging
 const gm = computed(() => S('gcode_move'));
 const speed = computed(() => Math.round((gm.value.speed_factor ?? 1) * 100));
@@ -25,7 +32,61 @@ function setFlow(v) {
 }
 </script>
 <template>
-  <div class="sf" :class="{ stack }">
+  <div v-if="!slider" class="sf bare" :class="{ stack }">
+    <div
+      v-for="f in [
+        only !== 'flow' && {
+          k: 'speed',
+          name: t('Speed'),
+          v: speed,
+          set: setSpeed,
+          d: 5,
+          dn: t('Speed -5%'),
+          up: t('Speed +5%'),
+        },
+        only !== 'speed' && {
+          k: 'flow',
+          name: t('Flow'),
+          v: flow,
+          set: setFlow,
+          d: 1,
+          dn: t('Flow -1%'),
+          up: t('Flow +1%'),
+        },
+      ].filter(Boolean)"
+      :key="f.k"
+      class="bf"
+    >
+      <button
+        class="nm"
+        :class="{ off: f.v === 100 }"
+        :disabled="f.v === 100"
+        :data-tip="f.v === 100 ? null : t('Back to 100%')"
+        @click="f.set(100)"
+      >
+        {{ f.name }}<Icon v-if="f.v !== 100" name="refresh" :size="12" />
+      </button>
+      <div class="row">
+        <button class="btn ibtn pm" :aria-label="f.dn" @click="f.set(f.v - f.d)">
+          <Icon name="minus" :size="18" :stroke="2.6" /></button
+        ><input
+          class="mono nv"
+          type="number"
+          :value="f.v"
+          :aria-label="f.name"
+          @keydown.enter="
+            f.set($event.target.value === '' ? '' : +$event.target.value);
+            $event.target.blur();
+          "
+          @keydown.esc.stop="$event.target.blur()"
+          @blur="$event.target.value = f.v"
+        /><button class="btn ibtn pm" :aria-label="f.up" @click="f.set(f.v + f.d)">
+          <Icon name="plus" :size="18" :stroke="2.6" />
+        </button>
+      </div>
+    </div>
+  </div>
+  <div v-else class="sf" :class="{ stack }">
     <div v-if="only !== 'flow'" class="fac">
       <div class="row" style="justify-content: space-between; gap: 6px">
         <span class="nl" style="margin-right: auto">{{ t('Speed factor') }}</span
@@ -96,6 +157,58 @@ function setFlow(v) {
   </div>
 </template>
 <style scoped>
+/* without sliders: the name (a reset when not at 100%) above a narrow value between large -/+ */
+.bf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.bf .row {
+  gap: 6px;
+}
+.nm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ac);
+  cursor: pointer;
+}
+.nm.off,
+.nm:disabled {
+  color: var(--mu);
+  opacity: 1;
+  cursor: default;
+}
+.pm {
+  width: 38px;
+  height: 32px;
+}
+.nv {
+  width: 52px;
+  height: 32px;
+  text-align: center;
+  background: var(--s2);
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  padding: 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+  -moz-appearance: textfield;
+}
+.nv::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+.nv:focus {
+  border-color: var(--ac);
+}
 .sf {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
