@@ -157,6 +157,7 @@ export const DEFAULT_SETTINGS = () => ({
     zOffset: [0.005, 0.01, 0.025, 0.05],
     extAmounts: [5, 10, 25, 50, 100],
     extFeeds: [1, 2, 5, 10],
+    retractHide: [], // firmware retraction values the Extruder card leaves out (Settings > Control > Extruder)
   },
   autoUpdateCheck: true, // ask Moonraker to check GitHub for updates every 6 hours (it only does so by itself every 4 weeks)
   sync: false, // (off unless turned on in Settings) mirror shared settings (name, language, jog presets, temperature presets) into the Mainsail / Fluidd database

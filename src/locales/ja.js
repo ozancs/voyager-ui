@@ -2151,6 +2151,7 @@ export default {
  "Description": "説明",
  "Description of {name}": "{name} の説明",
  "Speed and flow one under the other": "速度と流量を縦に並べる",
+ "Firmware retraction on the card: shown when it is in the config and the Firmware retraction card is not on the dashboard.": "カード上のファームウェアリトラクト：設定にあり、ファームウェアリトラクトのカードがダッシュボードにない場合に表示されます。",
  "Off: side by side when the card is wide enough. On: always stacked.": "オフ: カードが十分広ければ横並び。オン: 常に縦並び。",
  "Stacked": "縦並び",
  "Card title": "カードのタイトル",

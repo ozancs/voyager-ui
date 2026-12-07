@@ -2151,6 +2151,7 @@ export default {
  "Description": "Опис",
  "Description of {name}": "Опис {name}",
  "Speed and flow one under the other": "Швидкість і потік один під одним",
+ "Firmware retraction on the card: shown when it is in the config and the Firmware retraction card is not on the dashboard.": "Ретракт прошивки на картці: показується, якщо він є в конфігурації і картки «Ретракт прошивки» немає на панелі.",
  "Off: side by side when the card is wide enough. On: always stacked.": "Вимк.: поруч, якщо картка достатньо широка. Увімк.: завжди один під одним.",
  "Stacked": "Один під одним",
  "Card title": "Заголовок картки",

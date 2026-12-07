@@ -2151,6 +2151,7 @@ export default {
  "Description": "Opis",
  "Description of {name}": "Opis {name}",
  "Speed and flow one under the other": "Prędkość i przepływ jeden pod drugim",
+ "Firmware retraction on the card: shown when it is in the config and the Firmware retraction card is not on the dashboard.": "Retrakcja firmware na karcie: widoczna, gdy jest w konfiguracji, a karty Retrakcja firmware nie ma na pulpicie.",
  "Off: side by side when the card is wide enough. On: always stacked.": "Wył.: obok siebie, gdy karta jest dość szeroka. Wł.: zawsze jeden pod drugim.",
  "Stacked": "Jeden pod drugim",
  "Card title": "Tytuł karty",

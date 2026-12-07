@@ -2151,6 +2151,7 @@ export default {
  "Description": "Beschrijving",
  "Description of {name}": "Beschrijving van {name}",
  "Speed and flow one under the other": "Snelheid en flow onder elkaar",
+ "Firmware retraction on the card: shown when it is in the config and the Firmware retraction card is not on the dashboard.": "Firmware-retractie op de kaart: getoond als het in de configuratie staat en de kaart Firmware-retractie niet op het dashboard staat.",
  "Off: side by side when the card is wide enough. On: always stacked.": "Uit: naast elkaar als de kaart breed genoeg is. Aan: altijd onder elkaar.",
  "Stacked": "Onder elkaar",
  "Card title": "Kaarttitel",
