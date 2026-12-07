@@ -261,6 +261,7 @@ async function startHls(g) {
 
 async function start(fresh) {
   stop();
+  if (document.hidden || !inView.value) return; // not seen: started again when it is (onVis, the observer below)
   const g = gen;
   if (fresh === true) viaStream.value = false;
   if (mode.value === 'snapshot' && !props.cam?.snapshot_url && props.cam?.stream_url) viaStream.value = true;
@@ -400,15 +401,42 @@ function stop() {
     video.value.removeAttribute('src');
   }
 }
+// A camera streams only while it can be seen: not while the page is hidden (another tab or app, the screen off),
+// nor while its card is scrolled away or folded. Each stream is a full camera stream from the printer, and over
+// Wi-Fi one nobody looks at slows down the others (the camera on the PC while a tablet keeps the dashboard open).
+// Out of view it stops after a few seconds, so scrolling past does not restart it every time.
+const root = ref(null);
+const inView = ref(true);
+let io = null,
+  offTimer = 0;
 function onVis() {
-  document.hidden ? stop() : start();
+  document.hidden ? stop() : inView.value && start();
 }
 onMounted(() => {
   start();
   document.addEventListener('visibilitychange', onVis);
+  if (typeof IntersectionObserver !== 'function' || !root.value) return;
+  io = new IntersectionObserver(([e]) => {
+    clearTimeout(offTimer);
+    if (e.isIntersecting) {
+      if (inView.value) return;
+      inView.value = true;
+      if (!document.hidden) start();
+    } else
+      offTimer = setTimeout(() => {
+        inView.value = false;
+        stop();
+      }, 3000);
+  });
+  io.observe(root.value);
 });
 onBeforeUnmount(() => {
+  clearTimeout(offTimer);
+  io?.disconnect();
   stop();
+  // Leaving the page removes the picture before stop()'s src = '' reaches it, and a removed img still holding an
+  // MJPEG address keeps the stream open (Android's WebView until it is collected): cut it on the element itself.
+  imgEl.value?.removeAttribute('src');
   document.removeEventListener('visibilitychange', onVis);
 });
 watch(
@@ -576,7 +604,7 @@ const touch = typeof matchMedia === 'function' && !matchMedia('(hover: hover)').
 defineExpose({ retry: start });
 </script>
 <template>
-  <div class="wc">
+  <div ref="root" class="wc">
     <img
       v-if="kind === 'mjpeg' || kind === 'snapshot'"
       ref="imgEl"
