@@ -1403,6 +1403,8 @@
   "The file heats the bed to {temp}°, max_temp is {max}°.",
   "The print is {h} mm tall, Z only goes to {max} mm.",
   "All printers",
+  "Pictures",
+  "A picture every few seconds instead of the live stream, on this screen",
   "What does this mean?",
   "Usual cause",
   "What to check",

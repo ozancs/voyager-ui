@@ -1462,6 +1462,8 @@ export default {
  "The file heats the bed to {temp}°, max_temp is {max}°.": "Dosya tablayı {temp}° ısıtıyor, max_temp {max}°.",
  "The print is {h} mm tall, Z only goes to {max} mm.": "Baskı {h} mm yüksekliğinde, Z en fazla {max} mm gidiyor.",
  "All printers": "Tüm yazıcılar",
+ "Pictures": "Resimler",
+ "A picture every few seconds instead of the live stream, on this screen": "Bu ekranda canlı yayın yerine birkaç saniyede bir resim",
  "What does this mean?": "Bu ne demek?",
  "Usual cause": "Genelde sebebi",
  "What to check": "Neye bakmalı",

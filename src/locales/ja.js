@@ -1424,6 +1424,8 @@ export default {
  "The file heats the bed to {temp}°, max_temp is {max}°.": "ファイルはベッドを {temp}° に加熱しますが、max_temp は {max}° です。",
  "The print is {h} mm tall, Z only goes to {max} mm.": "プリントの高さは {h} mm ですが、Z は {max} mm までしか動きません。",
  "All printers": "すべてのプリンター",
+ "Pictures": "画像",
+ "A picture every few seconds instead of the live stream, on this screen": "この画面ではライブ配信の代わりに数秒ごとに画像を表示",
  "What does this mean?": "これはどういう意味ですか？",
  "Usual cause": "よくある原因",
  "What to check": "確認すること",

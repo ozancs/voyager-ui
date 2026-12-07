@@ -35,6 +35,13 @@ export function webBase(host) {
   const [h, port] = host.split(':');
   return `${location.protocol}//${port && /^71\d\d$/.test(port) ? h : host}`;
 }
+// a camera of another printer as the card's live view (WebcamView) needs it: its addresses made absolute
+const absUrl = (host, u) => (!u || /^https?:\/\//.test(u) ? u : webBase(host) + (u.startsWith('/') ? u : '/' + u));
+export const camAt = (host, c) => ({
+  ...c,
+  stream_url: absUrl(host, c.stream_url || '/webcam/?action=stream'), // WebcamView's default, on that printer
+  snapshot_url: absUrl(host, c.snapshot_url),
+});
 export function token(host) {
   try {
     return JSON.parse(localStorage.getItem('voyager-ui-auth' + (host ? '@' + host : '')) || '{}').token || '';
@@ -110,8 +117,8 @@ export async function pollPrinter(p, known = {}) {
     }
     if (known.cam === undefined) {
       const w = await get(p.host, '/server/webcams/list').catch(() => ({}));
-      const c = (w.result?.webcams || []).find((x) => x.enabled !== false && x.snapshot_url);
-      out.cam = c ? (/^https?:\/\//.test(c.snapshot_url) ? c.snapshot_url : webBase(p.host) + c.snapshot_url) : null;
+      const c = (w.result?.webcams || []).find((x) => x.enabled !== false && (x.stream_url || x.snapshot_url));
+      out.cam = c ? camAt(p.host, c) : null;
     }
     return out;
   } catch {
