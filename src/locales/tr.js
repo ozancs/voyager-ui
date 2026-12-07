@@ -2348,7 +2348,7 @@ export default {
   "Take the last print off the bed first.": "Önce son baskıyı tabladan alın.",
   "Toolhead jog pad": "Kafa hareket pedi",
   "Control style": "Kontrol stili",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.": "Daire: her adım için bir halkası olan yuvarlak ped. Butonlar: eksen başına adım satırları ve bir D-pad.",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.": "Daire: her adım için bir halkası olan yuvarlak ped. Butonlar: eksen başına adım satırları ve bir D-pad. Kompakt: oklar ve bir adım sütunu, küçük bir kartta.",
   "Circle": "Daire",
   "Circle rings X & Y axes (in mm)": "Daire halkaları X ve Y eksenleri (mm)",
   "One ring per step, the smallest inside. Up to 4.": "Her adım için bir halka, en küçüğü içte. En fazla 4.",

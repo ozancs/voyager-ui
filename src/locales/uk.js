@@ -2310,7 +2310,7 @@ export default {
   "Take the last print off the bed first.": "Спершу зніміть попередній друк зі столу.",
   "Toolhead jog pad": "Панель переміщення голови",
   "Control style": "Стиль керування",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.": "Коло: кругла панель з кільцем на кожен крок. Кнопки: ряди кроків для кожної осі та хрестовина.",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.": "Коло: кругла панель з кільцем на кожен крок. Кнопки: ряди кроків для кожної осі та хрестовина. Компактний: стрілки та стовпець кроків у невеликій картці.",
   "Circle": "Коло",
   "Circle rings X & Y axes (in mm)": "Кільця кола, осі X і Y (мм)",
   "One ring per step, the smallest inside. Up to 4.": "Одне кільце на крок, найменше всередині. До 4.",

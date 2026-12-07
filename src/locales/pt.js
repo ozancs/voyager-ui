@@ -2310,7 +2310,7 @@ export default {
   "Take the last print off the bed first.": "Retire primeiro a última impressão da mesa.",
   "Toolhead jog pad": "Painel de movimento do cabeçote",
   "Control style": "Estilo de controle",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.": "Círculo: um painel redondo com um anel por passo. Botões: fileiras de passos por eixo e um direcional.",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.": "Círculo: um painel redondo com um anel por passo. Botões: fileiras de passos por eixo e um direcional. Compacto: as setas e uma coluna de passos, num cartão pequeno.",
   "Circle": "Círculo",
   "Circle rings X & Y axes (in mm)": "Anéis do círculo eixos X e Y (em mm)",
   "One ring per step, the smallest inside. Up to 4.": "Um anel por passo, o menor por dentro. Até 4.",

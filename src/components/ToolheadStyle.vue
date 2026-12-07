@@ -10,9 +10,11 @@ defineProps({ flip: Boolean });
 const STYLES = [
   ['circle', 'Circle', 'l:circle-dot'],
   ['buttons', 'Buttons', 'l:rows-3'],
+  ['compact', 'Compact', 'l:gamepad-2'],
 ];
 const cur = computed(() => state.settings.toolheadStyle || 'circle');
-const other = computed(() => STYLES.find(([v]) => v !== cur.value));
+// the next style in turn
+const other = computed(() => STYLES[(STYLES.findIndex(([v]) => v === cur.value) + 1) % STYLES.length]);
 </script>
 <template>
   <button
@@ -43,6 +45,7 @@ const other = computed(() => STYLES.find(([v]) => v !== cur.value));
 <style scoped>
 .toolhead-style {
   flex: none;
+  margin-left: 10px;
 }
 .toolhead-style .btn,
 .toolhead-style.flip {

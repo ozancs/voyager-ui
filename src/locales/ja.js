@@ -2310,7 +2310,7 @@ export default {
   "Take the last print off the bed first.": "先に前回の造形物をベッドから取り外してください。",
   "Toolhead jog pad": "ツールヘッド移動パッド",
   "Control style": "操作スタイル",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.": "サークル：ステップごとにリングがある丸いパッド。ボタン：軸ごとのステップ列と十字パッド。",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.": "サークル：ステップごとにリングがある丸いパッド。ボタン：軸ごとのステップ列と十字パッド。 コンパクト：矢印とステップの列を小さなカードに表示。",
   "Circle": "サークル",
   "Circle rings X & Y axes (in mm)": "サークルのリング X・Y軸（mm）",
   "One ring per step, the smallest inside. Up to 4.": "ステップごとに1つのリング、最小が内側。最大4つ。",

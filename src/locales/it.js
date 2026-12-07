@@ -2310,7 +2310,7 @@ export default {
   "Take the last print off the bed first.": "Togli prima l'ultima stampa dal piatto.",
   "Toolhead jog pad": "Pad di movimento della testina",
   "Control style": "Stile dei controlli",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.": "Cerchio: un pad rotondo con un anello per passo. Pulsanti: file di passi per asse e un D-pad.",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.": "Cerchio: un pad rotondo con un anello per passo. Pulsanti: file di passi per asse e un D-pad. Compatto: le frecce e una colonna di passi, in una scheda piccola.",
   "Circle": "Cerchio",
   "Circle rings X & Y axes (in mm)": "Anelli del cerchio assi X e Y (in mm)",
   "One ring per step, the smallest inside. Up to 4.": "Un anello per passo, il più piccolo all'interno. Fino a 4.",

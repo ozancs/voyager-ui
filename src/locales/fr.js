@@ -2310,7 +2310,7 @@ export default {
   "Take the last print off the bed first.": "Retirez d'abord la dernière impression du plateau.",
   "Toolhead jog pad": "Pavé de déplacement de la tête",
   "Control style": "Style de contrôle",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.": "Cercle : un pavé rond avec un anneau par pas. Boutons : des rangées de pas par axe et une croix directionnelle.",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.": "Cercle : un pavé rond avec un anneau par pas. Boutons : des rangées de pas par axe et une croix directionnelle. Compact : les flèches et une colonne de pas, dans une petite carte.",
   "Circle": "Cercle",
   "Circle rings X & Y axes (in mm)": "Anneaux du cercle axes X et Y (en mm)",
   "One ring per step, the smallest inside. Up to 4.": "Un anneau par pas, le plus petit à l'intérieur. Jusqu'à 4.",

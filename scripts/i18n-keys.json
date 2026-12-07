@@ -2289,7 +2289,7 @@
   "Take the last print off the bed first.",
   "Toolhead jog pad",
   "Control style",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.",
   "Circle",
   "Circle rings X & Y axes (in mm)",
   "One ring per step, the smallest inside. Up to 4.",

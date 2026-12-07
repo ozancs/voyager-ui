@@ -2310,7 +2310,7 @@ export default {
   "Take the last print off the bed first.": "Сначала снимите прошлую печать со стола.",
   "Toolhead jog pad": "Панель перемещения головы",
   "Control style": "Стиль управления",
-  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad.": "Круг: круглая панель с кольцом на каждый шаг. Кнопки: ряды шагов по осям и крестовина.",
+  "Circle: a round pad with one ring per step. Buttons: rows of steps per axis and a D-pad. Compact: the arrows and a column of steps, in a small card.": "Круг: круглая панель с кольцом на каждый шаг. Кнопки: ряды шагов по осям и крестовина. Компактный: стрелки и столбец шагов в небольшой карточке.",
   "Circle": "Круг",
   "Circle rings X & Y axes (in mm)": "Кольца круга, оси X и Y (мм)",
   "One ring per step, the smallest inside. Up to 4.": "Одно кольцо на шаг, самое маленькое внутри. До 4.",
