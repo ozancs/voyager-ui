@@ -2,14 +2,18 @@
 
 ## 0.38.78
 
+- Picture in picture: the frame takes the big camera's own shape, so a camera mounted on its side gives a portrait frame like a phone video, and the small picture keeps its camera's shape too (no black band under it in full screen) (thanks Raidy)
+- Camera page: the Fullscreen button is hidden while in full screen (thanks Raidy)
+- Webcam: a camera turned 90° fills a portrait box instead of staying small in its middle
+
 ## 0.38.77
 
-- Camera page: Picture in picture, one camera large and a second one small in a corner, with the print (progress, layer, speed, flow, temperatures) over it; which camera goes where, the corner, the size and the print info are picked in the side card. Made for recording or streaming in full screen
-- Camera page: Print pictures, a gallery of the pictures kept at the end of each print, with the file, how it ended and when
-- Phone home screen: Voyager has its own icon when added to the home screen (iPhone and Android), and opens as a web app
-- All cameras: the pictures fill the page, side by side or in a grid, whichever gives each the most room
-- Phone: the settings and other dialogs start under the top bar, so their close button is no longer covered by it
-- Lock screen: Bright picture, the camera at full brightness with only a thin shade behind the top and bottom bars
+- Camera page: Picture in picture, one camera large and a second one small in a corner, with the print (progress, layer, speed, flow, temperatures) over it; which camera goes where, the corner, the size and the print info are picked in the side card. Made for recording or streaming in full screen (thanks Raidy)
+- Camera page: Print pictures, a gallery of the pictures kept at the end of each print, with the file, how it ended and when (thanks Raidy)
+- Phone home screen: Voyager has its own icon when added to the home screen (iPhone and Android), and opens as a web app (thanks Raidy)
+- All cameras: the pictures fill the page, side by side or in a grid, whichever gives each the most room (thanks Raidy)
+- Phone: the settings and other dialogs start under the top bar, so their close button is no longer covered by it (thanks Raidy)
+- Lock screen: Bright picture, the camera at full brightness with only a thin shade behind the top and bottom bars (thanks Raidy)
 - Webcam: frames per second in the picture's corner, like Mainsail, switched on per camera in its settings (off by default) (thanks DubMonstaa, #47)
 - Webcam card: the light button is picked per camera, and a macro can be used as the light (thanks DubMonstaa, #48)
 - Settings: a save sends only this screen's changes, so two screens open at once no longer undo each other (thanks DubMonstaa, #49)
@@ -25,11 +29,11 @@
 
 ## 0.38.76
 
-- Camera settings (crowsnest): the resolution field has an arrow with the usual sizes (640x480 to 2560x1440) and can still be typed freely; the browser's own list looked different on every phone
+- Camera settings (crowsnest): the resolution field has an arrow with the usual sizes (640x480 to 2560x1440) and can still be typed freely; the browser's own list looked different on every phone (thanks Raidy)
 
 ## 0.38.75
 
-- Dashboard: a layout arranged on a full screen stays a grid in half of the screen instead of turning into the one-column phone layout
+- Dashboard: a layout arranged on a full screen stays a grid in half of the screen instead of turning into the one-column phone layout (thanks Raidy)
 
 ## 0.38.74
 

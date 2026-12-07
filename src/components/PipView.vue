@@ -3,7 +3,7 @@
 // layer, speed, flow, temperatures) can be laid over the top left. Made for recording the screen or streaming a
 // print: the nozzle camera and the whole printer in one picture. Which camera goes where, the corner, the small
 // picture's size and the print info are set in the side card (PipSettings) and kept in cardOpts.pip.
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import WebcamView from './WebcamView.vue';
 import { state, S, printState, progress, printTimes, layerInfo, fmtTime, activeExtruder } from '../store';
 import { pipConf } from '../pip';
@@ -18,6 +18,34 @@ const small = computed(
     cams.value.find((w) => w.name !== main.value?.name) ||
     null,
 );
+
+// the frame and the small box take their camera's own shape (a camera on its side gives a portrait frame, like a
+// phone video), measured from the picture; 16:9 until the first frame. A new camera is measured again.
+const mainA = ref(0);
+const smallA = ref(0);
+watch(
+  () => main.value?.name,
+  () => (mainA.value = 0),
+);
+watch(
+  () => small.value?.name,
+  () => (smallA.value = 0),
+);
+const frameStyle = computed(() => {
+  const a = mainA.value || 16 / 9;
+  return { aspectRatio: a, width: `min(100%, calc((var(--main-h, 100vh) - 170px) * ${a}))` };
+});
+// a portrait frame is too narrow to share its top: the print goes across it, on the side away from the small picture
+const tall = computed(() => mainA.value > 0 && mainA.value < 1);
+// the small box's longer side is the chosen share of the frame's longer side, also for a portrait camera
+const smallStyle = computed(() => {
+  const a = smallA.value || 16 / 9;
+  const p = { s: 22, m: 30, l: 40 }[conf.value.size || 'm'] || 30;
+  const long = `${p / 100} * max(100cqw, 100cqh)`;
+  return a >= 1
+    ? { aspectRatio: a, width: `min(calc(${long}), 60cqw, calc(60cqh * ${a}))` }
+    : { aspectRatio: a, height: `min(calc(${long}), 60cqh, calc(60cqw / ${a}))` };
+});
 
 const active = computed(() => ['printing', 'paused'].includes(printState.value));
 const mr = computed(() => S('motion_report'));
@@ -47,12 +75,16 @@ const file = computed(() => (S('print_stats').filename || '').split('/').pop());
 </script>
 
 <template>
-  <div class="pip">
-    <WebcamView v-if="main" :cam="main" :overlay="false" class="big" />
-    <div v-if="small" class="sm" :class="['c-' + (conf.corner || 'tr'), 's-' + (conf.size || 'm')]">
-      <WebcamView :cam="small" :overlay="false" />
+  <div class="pip" :style="frameStyle">
+    <WebcamView v-if="main" :cam="main" :overlay="false" class="big" @aspect="(a) => (mainA = a)" />
+    <div v-if="small" class="sm" :class="'c-' + (conf.corner || 'tr')" :style="smallStyle">
+      <WebcamView :cam="small" :overlay="false" @aspect="(a) => (smallA = a)" />
     </div>
-    <div v-if="conf.info !== false && active" class="inf" :class="{ right: (conf.corner || 'tr') === 'tl' }">
+    <div
+      v-if="conf.info !== false && active"
+      class="inf"
+      :class="tall ? { tall: true, low: (conf.corner || 'tr')[0] === 't' } : { right: (conf.corner || 'tr') === 'tl' }"
+    >
       <div class="hd">
         <b class="mono">{{ (progress * 100).toFixed(1) }}%</b>
         <span class="fn">{{ file }}</span>
@@ -70,24 +102,32 @@ const file = computed(() => (S('print_stats').filename || '').split('/').pop());
 </template>
 
 <style scoped>
-/* a 16:9 frame (what a screen recording or a stream is), as large as the page allows; in full screen it takes the
-   whole screen. The big picture fills it, letterboxed when its camera has another shape. */
+/* a frame of the big camera's shape (16:9 for most, portrait for a camera on its side), as large as the page
+   allows (frameStyle); in full screen it takes the whole screen. The small box is sized from it (container units). */
 .pip {
   position: relative;
   flex: none;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: calc(var(--main-h, 100vh) - 170px);
+  align-self: center;
+  container-type: size;
   border-radius: 8px;
   overflow: hidden;
   background: #000;
 }
 :fullscreen .pip {
   flex: 1;
-  aspect-ratio: auto;
-  max-height: none;
+  align-self: stretch;
+  width: auto !important;
+  aspect-ratio: auto !important;
 }
 .big {
+  position: absolute;
+  inset: 0;
+}
+.big,
+.sm :deep(.wc) {
+  min-height: 0; /* the camera box's own 200px floor left a black band under a small picture */
+}
+.sm :deep(.wc) {
   position: absolute;
   inset: 0;
 }
@@ -97,8 +137,8 @@ const file = computed(() => (S('print_stats').filename || '').split('/').pop());
   height: 100%;
   object-fit: contain;
 }
-/* the small picture: a fixed share of the frame's width, in the chosen corner, with a thin light edge so it
-   stands apart from the big picture behind it */
+/* the small picture: in the chosen corner, its size from smallStyle, with a thin light edge so it stands apart
+   from the big picture behind it */
 .sm {
   position: absolute;
   z-index: 3;
@@ -107,23 +147,13 @@ const file = computed(() => (S('print_stats').filename || '').split('/').pop());
   box-shadow:
     0 0 0 2px rgba(255, 255, 255, 0.75),
     0 6px 24px rgba(0, 0, 0, 0.5);
-  aspect-ratio: 16 / 9;
   background: #000;
 }
 .sm :deep(img),
 .sm :deep(video) {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-}
-.s-s {
-  width: 22%;
-}
-.s-m {
-  width: 30%;
-}
-.s-l {
-  width: 40%;
+  object-fit: contain; /* the box already has the camera's shape; cover would crop a turned camera */
 }
 .c-tr {
   top: 12px;
@@ -163,6 +193,15 @@ const file = computed(() => (S('print_stats').filename || '').split('/').pop());
 .inf.right {
   left: auto;
   right: 12px;
+}
+.inf.tall {
+  width: auto;
+  right: 12px;
+  max-width: 360px;
+}
+.inf.tall.low {
+  top: auto;
+  bottom: 12px;
 }
 .hd {
   display: flex;

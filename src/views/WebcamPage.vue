@@ -99,6 +99,11 @@ const wrap = ref(null);
 function full() {
   wrap.value?.requestFullscreen?.();
 }
+// in full screen the Fullscreen button has nothing left to do (Esc leaves it)
+const isFull = ref(false);
+const onFull = () => (isFull.value = !!document.fullscreenElement);
+onMounted(() => document.addEventListener('fullscreenchange', onFull));
+onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFull));
 // the print shown over the picture while one runs (button in the header turns it off, remembered)
 const info = computed(() => opts().camInfo !== false);
 const printing = computed(() => ['printing', 'paused'].includes(printState.value));
@@ -123,7 +128,7 @@ function snapshot(c) {
                     : cam?.name || t('Camera')
           }}
         </h2>
-        <div v-if="pip" class="acts">
+        <div v-if="pip && !isFull" class="acts">
           <button class="btn" @click="full"><Icon name="ext" :size="16" :stroke="2.4" />{{ t('Fullscreen') }}</button>
         </div>
         <div v-else-if="!panel" class="acts">
@@ -137,7 +142,9 @@ function snapshot(c) {
             <Icon name="info" :size="16" :stroke="2.4" />{{ t('Print info') }}</button
           ><button v-if="!all" class="btn" :disabled="!cam" @click="snapshot(cam)">
             <Icon name="snap" :size="16" :stroke="2.4" />{{ t('Snapshot') }}</button
-          ><button class="btn" @click="full"><Icon name="ext" :size="16" :stroke="2.4" />{{ t('Fullscreen') }}</button>
+          ><button v-if="!isFull" class="btn" @click="full">
+            <Icon name="ext" :size="16" :stroke="2.4" />{{ t('Fullscreen') }}
+          </button>
         </div>
       </div>
       <TimelapsePanel v-if="lapse" />

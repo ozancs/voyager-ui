@@ -16,3 +16,13 @@ export function bestGrid(n, w, h, gap = 10, capH = 0, aspect = 16 / 9) {
   }
   return { cols: best.cols, rows: best.rows };
 }
+
+// The scale a picture of the given shape (width / height) needs after a 90° / 270° turn to stay inside a w x h box
+// it was first fitted into (contain). A landscape camera in a landscape box shrinks (1 / aspect); in a box that has
+// the turned shape (a portrait frame for a camera mounted on its side) it grows to fill it.
+export function turnedScale(aspect, w, h) {
+  if (!(aspect > 0)) return 1;
+  if (!(w > 0 && h > 0)) return aspect > 1 ? 1 / aspect : 1;
+  const [pw, ph] = w / h > aspect ? [h * aspect, h] : [w, w / aspect];
+  return Math.min(w / ph, h / pw);
+}

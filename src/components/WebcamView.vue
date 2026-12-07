@@ -29,6 +29,7 @@ import { t } from '../i18n';
 import { state, toast } from '../store';
 import { findCamAudio } from '../camAudio';
 import { iframePageUrl } from '../camUrl';
+import { turnedScale } from '../camGrid';
 import MjpegReader from '../mjpegReader.worker.js?worker';
 const props = defineProps({ cam: Object, overlay: { type: Boolean, default: true }, audio: Boolean });
 const src = ref('');
@@ -101,11 +102,24 @@ const transform = computed(() => {
   if (rot) {
     tf.push(`rotate(${rot}deg)`);
     const a = camAspect();
-    // a landscape picture turned on its side would stick out above and below the box
-    if (rot % 180 && a > 1) tf.push(`scale(${1 / a})`);
+    // a picture turned on its side is sized again for the box: it would stick out of a landscape box, and in a box
+    // of the turned shape (Picture in picture follows the camera) it fills it
+    if (rot % 180) {
+      const s = turnedScale(a, box.value[0], box.value[1]);
+      if (Math.abs(s - 1) > 0.001) tf.push(`scale(${s})`);
+    }
   }
   return tf.join(' ');
 });
+const box = ref([0, 0]); // the picture box's size, for the turned picture's scale
+// the shape the picture has on screen (a 90° / 270° camera stands the other way), for a frame that follows it
+const emit = defineEmits(['aspect']);
+const shownAspect = computed(() => {
+  const a = aspect.value;
+  if (!a) return 0;
+  return (Number(props.cam?.rotation) || 0) % 180 ? 1 / a : a;
+});
+watch(shownAspect, (v) => v && emit('aspect', v), { immediate: true });
 function measure(el) {
   const w = el?.naturalWidth || el?.videoWidth;
   const h = el?.naturalHeight || el?.videoHeight;
@@ -410,6 +424,7 @@ function stop() {
 const root = ref(null);
 const inView = ref(true);
 let io = null,
+  ro = null,
   offTimer = 0;
 function onVis() {
   document.hidden ? stop() : inView.value && start();
@@ -417,6 +432,10 @@ function onVis() {
 onMounted(() => {
   start();
   document.addEventListener('visibilitychange', onVis);
+  if (typeof ResizeObserver === 'function' && root.value) {
+    ro = new ResizeObserver(([e]) => (box.value = [e.contentRect.width, e.contentRect.height]));
+    ro.observe(root.value);
+  }
   if (typeof IntersectionObserver !== 'function' || !root.value) return;
   io = new IntersectionObserver(([e]) => {
     clearTimeout(offTimer);
@@ -435,6 +454,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearTimeout(offTimer);
   io?.disconnect();
+  ro?.disconnect();
   stop();
   // Leaving the page removes the picture before stop()'s src = '' reaches it, and a removed img still holding an
   // MJPEG address keeps the stream open (Android's WebView until it is collected): cut it on the element itself.
