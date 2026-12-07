@@ -63,8 +63,8 @@ async function askReset() {
 }
 </script>
 <template>
-  <!-- compact: "Live Z" (tapping it puts the offset back to 0), the value between its arrows and Save on one line,
-       the steps under the value -->
+  <!-- compact: "Live Z" with its Reset on top like Speed and Flow, the value between its arrows and Save on one
+       line, the steps under the value -->
   <div v-if="compact" class="zc">
     <!-- the name is only a name: a stray tap during a print must not throw the tuned offset away. Reset is its own
          button and asks first -->
@@ -132,9 +132,8 @@ async function askReset() {
   gap: 6px 8px;
 }
 .zc .nmr {
-  grid-column: 1;
-  justify-self: start;
-  padding-left: 0;
+  grid-column: 1 / -1;
+  justify-self: center;
 }
 .zc .zmid {
   grid-column: 2;

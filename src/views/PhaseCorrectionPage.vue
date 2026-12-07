@@ -12,11 +12,12 @@ const src = computed(
 );
 onMounted(checkPanel);
 // Voyager's nginx site is voyager-ui on a single printer but voyager-ui-<instance> when the installer set up
-// several, so the command picks the site that listens on the port this page came from.
+// several, so the command picks the site that listens on the port this page came from (the plain name when none
+// does, e.g. behind a proxy).
 const port = location.port || (location.protocol === 'https:' ? '443' : '80');
 const cmd =
-  `NGINX_SITE=$(grep -lE 'listen +([0-9.]+:)?${port};' /etc/nginx/sites-available/voyager-ui* | head -n1) ` +
-  'NO_NAVI=1 ~/klipper-phase-correction/web/install-panel.sh';
+  `S=$(grep -lE 'listen +([0-9.]+:)?${port};' /etc/nginx/sites-available/voyager-ui* 2>/dev/null | head -n1); ` +
+  'NGINX_SITE=${S:-/etc/nginx/sites-available/voyager-ui} NO_NAVI=1 ~/klipper-phase-correction/web/install-panel.sh';
 </script>
 <template>
   <div class="pcp">

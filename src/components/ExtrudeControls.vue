@@ -46,7 +46,7 @@ function move(dir) {
 <template>
   <!-- compact: the two choices side by side, smaller buttons -->
   <div v-if="compact" class="ecc">
-    <div class="g2">
+    <div class="g2 ch">
       <div class="col" style="gap: 4px">
         <span class="lbl">{{ t('Length (mm)') }}</span>
         <div class="seg sm">
@@ -118,6 +118,11 @@ function move(dir) {
 }
 .ecc .lbl {
   text-align: center;
+}
+/* the two choices go under each other when the card is too narrow for five lengths beside four speeds (a phone) */
+.ecc .ch {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  row-gap: 8px;
 }
 .seg.sm button {
   height: 30px;
