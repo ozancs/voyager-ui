@@ -1,3 +1,11 @@
+<script>
+import { state as st } from '../store';
+// settings.camFps: { [camera name]: false } for the cameras whose counter is off
+export const camFpsOn = (name) => {
+  const v = st.settings.camFps;
+  return (v && typeof v === 'object' ? v[name] : v) !== false;
+};
+</script>
 <script setup>
 // One webcam, any Moonraker webcam service:
 //   mjpegstreamer, uv4l-mjpeg            -> MJPEG stream in an <img>
@@ -19,9 +27,31 @@ import { t } from '../i18n';
 import { state, toast } from '../store';
 import { findCamAudio } from '../camAudio';
 import { iframePageUrl } from '../camUrl';
+import MjpegReader from '../mjpegReader.worker.js?worker';
 const props = defineProps({ cam: Object, overlay: { type: Boolean, default: true }, audio: Boolean });
 const src = ref('');
 const fps = ref(0);
+// frames per second in the picture's corner: counted from the pictures an MJPEG stream delivers (read by the
+// page itself, mjpegReader.worker.js), from the video's own frames (WebRTC, HLS, video) or from the snapshots
+// polled. An MJPEG stream that cannot be read that way (from another address without CORS) is shown as before,
+// without the count.
+const fpsOn = ref(false);
+// the counter is a setting of each camera (Settings > Cameras > Edit, on by default); off, MJPEG plays in the
+// <img> as before
+// without the overlay (a small view, such as a card on All printers) nothing is counted: the plain stream is used
+const showFps = computed(() => props.overlay && camFpsOn(props.cam?.name));
+// the corner: the kind of video stream, and the frames per second when shown (the card already says the name)
+const info = computed(() =>
+  [
+    isVideo.value ? (mode.value.startsWith('webrtc') ? 'WebRTC' : mode.value === 'hls' ? 'HLS' : 'video') : '',
+    showFps.value && (kind.value === 'snapshot' || fpsOn.value) ? fps.value + ' fps' : '',
+  ]
+    .filter(Boolean)
+    .join(' · '),
+);
+let worker = null,
+  blobUrl = '',
+  showing = 0; // when the picture now loading was handed to the <img> (0: none), so a lost load does not stall it
 const video = ref(null);
 const imgEl = ref(null);
 const status = ref('loading'); // loading | live | error | unsupported
@@ -87,8 +117,8 @@ function snapUrl() {
   const u = api.url(props.cam?.snapshot_url || '/webcam/?action=snapshot');
   return u + (u.includes('?') ? '&' : '?') + 't=' + Date.now();
 }
-function gotFrame() {
-  frames++;
+function gotFrame(count = true) {
+  if (count) frames++;
   if (!aspect.value) measure(imgEl.value || video.value);
   if (status.value !== 'live') {
     status.value = 'live';
@@ -253,14 +283,8 @@ async function start(fresh) {
       // stop() just emptied src: set the stream on the next tick, or Vue sees the same URL and a retry reloads nothing
       await nextTick();
       if (g !== gen) return;
-      src.value = streamUrl.value;
-      // browsers do not reliably fire "load" for MJPEG streams, so look at the decoded size instead
-      timer = setInterval(() => {
-        if (imgEl.value?.naturalWidth > 0) {
-          gotFrame();
-          clearInterval(timer);
-        }
-      }, 400);
+      if (showFps.value && typeof Worker === 'function' && typeof ReadableStream === 'function') readMjpeg(g);
+      else plainMjpeg();
     } else if (kind.value === 'snapshot') {
       const iv = 1000 / Math.max(1, Math.min(props.cam.target_fps || 10, 15));
       timer = setInterval(poll, iv);
@@ -272,15 +296,94 @@ async function start(fresh) {
       else if (mode.value === 'webrtc-cs') await startCameraStreamer(g);
       else if (mode.value === 'webrtc-go2rtc') await startSdpPost(go2rtcUrl(), g);
       else if (mode.value === 'webrtc-whep') await startSdpPost(whepUrl(), g);
+      countVideoFrames(g);
     }
   } catch (e) {
     if (g === gen) fail(e.message);
   }
 }
+// the stream in the <img> itself, as before: no frame count
+function plainMjpeg() {
+  fpsOn.value = false;
+  src.value = streamUrl.value;
+  // browsers do not reliably fire "load" for MJPEG streams, so look at the decoded size instead
+  timer = setInterval(() => {
+    if (imgEl.value?.naturalWidth > 0) {
+      gotFrame(false);
+      clearInterval(timer);
+    }
+  }, 400);
+}
+// the stream read by the page: every picture counted, the newest one shown (one at a time, so a slow device skips
+// pictures instead of falling behind). Falls back to plainMjpeg() when the stream cannot be read.
+function readMjpeg(g) {
+  let any = false;
+  worker = new MjpegReader();
+  worker.onmessage = (e) => {
+    if (g !== gen) return;
+    const m = e.data;
+    if (m.type === 'frame') {
+      any = true;
+      fpsOn.value = true;
+      frames++;
+      if (showing && Date.now() - showing < 2000) return;
+      showing = Date.now();
+      const prev = blobUrl;
+      blobUrl = URL.createObjectURL(new Blob([m.buf], { type: 'image/jpeg' }));
+      src.value = blobUrl;
+      if (prev) setTimeout(() => URL.revokeObjectURL(prev), 1000);
+    } else if (m.type === 'error' && !any) {
+      endWorker();
+      plainMjpeg();
+    } else if (m.type === 'error' || m.type === 'end') {
+      // the camera closed the stream or it broke off: start over in a moment
+      endWorker();
+      timer = setTimeout(() => g === gen && start(), 2000);
+    }
+  };
+  worker.postMessage({ type: 'start', url: streamUrl.value });
+}
+function endWorker() {
+  try {
+    worker?.postMessage({ type: 'stop' });
+    worker?.terminate();
+  } catch {}
+  worker = null;
+  showing = 0;
+}
+function onImgLoad() {
+  if (worker) {
+    showing = 0;
+    gotFrame(false);
+  } else gotFrame(kind.value === 'snapshot');
+}
+function onImgError(e) {
+  if (worker)
+    showing = 0; // one damaged picture: the next one comes
+  else if (kind.value === 'mjpeg' && e.target.src) fail();
+}
+// WebRTC, HLS and video: each frame the browser shows is counted
+function countVideoFrames(g) {
+  const v = video.value;
+  if (!showFps.value || !v?.requestVideoFrameCallback) return;
+  fpsOn.value = true;
+  const tick = () => {
+    if (g !== gen || video.value !== v) return;
+    frames++;
+    v.requestVideoFrameCallback(tick);
+  };
+  v.requestVideoFrameCallback(tick);
+}
 function stop() {
   gen++; // anything still running for the previous camera now sees a stale generation
   busy = false;
+  endWorker();
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+  blobUrl = '';
+  fpsOn.value = false;
+
   clearInterval(timer);
+  clearTimeout(timer);
   clearInterval(fpsTimer);
   clearTimeout(watchdog);
   src.value = '';
@@ -333,6 +436,8 @@ const vol = ref(
 const audioEl = ref(null);
 let apc = null; // the sound's own peer connection
 let sgen = 0;
+// switching the counter on or off restarts the picture the right way (read by the page, or the plain <img>)
+watch(showFps, () => start(true));
 watch(vol, (v) => {
   if (audioEl.value) audioEl.value.volume = v;
   try {
@@ -479,8 +584,8 @@ defineExpose({ retry: start });
       :src="src"
       :style="{ transform }"
       :alt="t('Camera')"
-      @load="gotFrame"
-      @error="kind === 'mjpeg' && $event.target.src && fail()"
+      @load="onImgLoad"
+      @error="onImgError"
     />
     <video
       v-else-if="isVideo"
@@ -490,8 +595,8 @@ defineExpose({ retry: start });
       muted
       playsinline
       :style="{ transform }"
-      @playing="gotFrame"
-      @timeupdate="gotFrame"
+      @playing="gotFrame(false)"
+      @timeupdate="gotFrame(false)"
     ></video>
     <iframe
       v-else-if="mode === 'iframe'"
@@ -556,12 +661,7 @@ defineExpose({ retry: start });
     </div>
     <template v-if="overlay && cam && status === 'live'">
       <span class="live">{{ t('LIVE') }}</span>
-      <span class="info"
-        >{{ cam.name }}<template v-if="kind === 'snapshot'"> · {{ fps }} fps</template
-        ><template v-else-if="isVideo">
-          · {{ mode.startsWith('webrtc') ? 'WebRTC' : mode === 'hls' ? 'HLS' : 'video' }}</template
-        ></span
-      >
+      <span v-if="info" class="info">{{ info }}</span>
     </template>
   </div>
 </template>
