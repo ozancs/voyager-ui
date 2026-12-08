@@ -204,6 +204,8 @@ export default {
  "Heater": "Calentador",
  "Heater Bed": "Cama caliente",
  "Heaters": "Calentadores",
+ "Heater alerts": "Alertas de calentadores",
+ "Warn when a heater needs more power or time than it used to": "Avisar cuando un calentador necesite más potencia o tiempo que antes",
  "Heating or settling…": "Calentando o estabilizando…",
  "Heightmap": "Mapa de altura",
  "Hide card": "Ocultar tarjeta",

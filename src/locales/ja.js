@@ -204,6 +204,8 @@ export default {
  "Heater": "ヒーター",
  "Heater Bed": "ベッド",
  "Heaters": "ヒーター",
+ "Heater alerts": "ヒーター警告",
+ "Warn when a heater needs more power or time than it used to": "ヒーターが以前より多くの電力や時間を必要とするときに警告",
  "Heating or settling…": "加熱中または安定待ち…",
  "Heightmap": "高さマップ",
  "Hide card": "カードを非表示",

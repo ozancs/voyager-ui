@@ -204,6 +204,8 @@ export default {
  "Heater": "Grzałka",
  "Heater Bed": "Grzałka stołu",
  "Heaters": "Grzałki",
+ "Heater alerts": "Alerty grzałek",
+ "Warn when a heater needs more power or time than it used to": "Ostrzegaj, gdy grzałka potrzebuje więcej mocy lub czasu niż wcześniej",
  "Heating or settling…": "Podgrzewanie lub stabilizacja…",
  "Heightmap": "Mapa wysokości",
  "Hide card": "Ukryj kartę",

@@ -204,6 +204,8 @@ export default {
  "Heater": "Aquecedor",
  "Heater Bed": "Mesa aquecida",
  "Heaters": "Aquecedores",
+ "Heater alerts": "Alertas dos aquecedores",
+ "Warn when a heater needs more power or time than it used to": "Avisar quando um aquecedor precisar de mais potência ou tempo do que antes",
  "Heating or settling…": "Aquecendo ou estabilizando…",
  "Heightmap": "Mapa de altura",
  "Hide card": "Ocultar cartão",

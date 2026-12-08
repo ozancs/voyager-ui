@@ -188,6 +188,8 @@
   "Heater",
   "Heater Bed",
   "Heaters",
+  "Heater alerts",
+  "Warn when a heater needs more power or time than it used to",
   "Heating or settling…",
   "Heightmap",
   "Hide card",

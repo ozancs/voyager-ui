@@ -204,6 +204,8 @@ export default {
  "Heater": "Chauffage",
  "Heater Bed": "Plateau chauffant",
  "Heaters": "Chauffages",
+ "Heater alerts": "Alertes de chauffe",
+ "Warn when a heater needs more power or time than it used to": "Avertir quand une chauffe demande plus de puissance ou de temps qu'avant",
  "Heating or settling\u2026": "Chauffe ou stabilisation…",
  "Heightmap": "Carte de hauteur",
  "Hide card": "Masquer la carte",

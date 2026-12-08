@@ -171,6 +171,7 @@ export const DEFAULT_SETTINGS = () => ({
   cardColors: {}, // dashboard card -> tint name ('cool'...), '#rrggbb' or 'none' // per dashboard module options, e.g. macros: { scroll, showHidden, hidden: [] }
   cardTitles: {}, // dashboard card -> { name, icon, color } of the user's own (CardTitle)
   heaterBase: {}, // 'extruder@250' -> { power, fan, t, heat, from } first measurement, compared on the Health page
+  heaterAlerts: true, // warn when a heater needs more power or time than its learned baseline (Health page)
   preprintCheck: true, // compare the file with the printer before a print starts (preprint.js)
   seenVersion: '', // the version whose changelog was shown; a new one opens What's new once
   sensorColors: {}, // sensor name -> colour picked in the eye menu (sensorStyle.js)

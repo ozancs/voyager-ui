@@ -4,6 +4,7 @@
 import { ref, computed, onMounted } from 'vue';
 import Icon from '../components/Icon.vue';
 import Modal from '../components/Modal.vue';
+import Toggle from '../components/Toggle.vue';
 import { state, S, prettyName, gcode, toast, THROTTLE, useApiEvent } from '../store';
 import { api } from '../api/moonraker';
 import { cmpVer, linkOf } from '../firmware';
@@ -381,6 +382,14 @@ function measureAgain(h) {
       <section id="h-heat" class="card">
         <div class="card-h">
           <h2>{{ t('Heaters') }}</h2>
+          <!-- the warnings when a heater needs more power or time than its learned baseline -->
+          <span class="mu sm" style="margin-left: auto">{{ t('Alerts') }}</span>
+          <Toggle
+            :model-value="state.settings.heaterAlerts !== false"
+            :label="t('Heater alerts')"
+            :data-tip="t('Warn when a heater needs more power or time than it used to')"
+            @update:model-value="(v) => (state.settings.heaterAlerts = v)"
+          />
           <Icon name="flame" :size="18" style="color: var(--mu)" />
         </div>
         <div v-for="h in heaters" :key="h.n" class="hr">
@@ -394,9 +403,12 @@ function measureAgain(h) {
               <div :style="{ width: Math.min(100, ((h.temp || 0) / h.target) * 100) + '%' }"></div>
             </div>
             <span class="mu sm">{{ h.note }}</span>
-            <span v-for="f in heaterTrend[h.n] || []" :key="f.kind" class="sm trend">{{
-              heaterFindingText(h.n, f)
-            }}</span>
+            <span
+              v-for="f in state.settings.heaterAlerts !== false ? heaterTrend[h.n] || [] : []"
+              :key="f.kind"
+              class="sm trend"
+              >{{ heaterFindingText(h.n, f) }}</span
+            >
             <span v-if="baseOf(h.n)" class="mu sm"
               >{{ baseOf(h.n) }} <button class="lnk" @click="measureAgain(h)">{{ t('Measure again') }}</button></span
             >
