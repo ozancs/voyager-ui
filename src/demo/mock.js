@@ -13,6 +13,15 @@ import demoWebm from './timelapse.webm?url'; // for a browser without H.264 (hea
 
 let sockets = [];
 function wsAll(m) {
+  // a strict test printer (mock.js PROFILE.strict) sends only the objects it has, like a real Klipper
+  if (m.method === 'notify_status_update' && globalThis.__demoOnly)
+    m = {
+      ...m,
+      params: [
+        Object.fromEntries(Object.entries(m.params[0]).filter(([k]) => __demoOnly.has(k))),
+        ...m.params.slice(1),
+      ],
+    };
   const s = JSON.stringify(m);
   sockets.forEach((ws) => ws._recv(s));
 }
@@ -1508,7 +1517,8 @@ const DEMO_PRINTERS = [
 try {
   if (localStorage.getItem('voyager-ui-printers') === null) savePrinters(DEMO_PRINTERS);
 } catch {}
-const DEMO_HOST = currentHost();
+// a test can pick the demo printer without the printer list (__demoHost), e.g. one of the test printers below
+const DEMO_HOST = globalThis.__demoHost || currentHost();
 const drop = (re) => {
   for (let i = objects.length - 1; i >= 0; i--) if (re.test(objects[i])) objects.splice(i, 1);
 };
@@ -1521,6 +1531,7 @@ const idle = (ext = 24, bed = 23) => {
   status.exclude_object.objects = [];
 };
 // what each demo printer has on top of (or instead of) the main demo printer
+const SHUTDOWN_MSG = "MCU 'EBBCan' shutdown: Timer too close\nThis often indicates the host computer is overloaded.";
 const PROFILE = {
   '': {
     // the main demo printer as it is
@@ -1619,6 +1630,132 @@ const PROFILE = {
       status.configfile.config.printer.max_accel = '8000';
     },
   },
+  // ---- test printers: not in the printer list, picked by a test through __demoHost (scripts/layout-sweep.mjs) ----
+  // a delta with a plain probe, no bed mesh card extras, no MMU, no chamber
+  'delta.local': {
+    hostname: 'kossel',
+    remove:
+      /^(mmu|probe_eddy_current|quad_gantry_level|heater_generic|axis_twist|screws_tilt|bed_screws|smart_filament|mcu EBBCan|canbus_stats|tmc)/,
+    add: ['probe', 'delta_calibrate'],
+    helpRemove: /^(MMU_|CHANGE_TOOL|TOOL_UNLOAD|LANE_UNLOAD|PROBE_EDDY|LDC_|QUAD_GANTRY|Z_TILT|SCREWS_TILT|CHAMBER)/,
+    help: { DELTA_CALIBRATE: 'Delta calibration script', DELTA_ANALYZE: 'Extended delta calibration tool' },
+    heaters: ['extruder', 'heater_bed'],
+    cams: 1,
+    setup() {
+      idle();
+      status.configfile.config.printer.kinematics = 'delta';
+      status.toolhead.axis_minimum = [-120, -120, -2, 0];
+      status.toolhead.axis_maximum = [120, 120, 300, 0];
+      status.toolhead.homed_axes = 'xyz';
+      Object.assign((status.configfile.config.bed_mesh ||= {}), { mesh_radius: '110', round_probe_count: '7' });
+      delete status.configfile.config.bed_mesh.mesh_min;
+      delete status.configfile.config.bed_mesh.mesh_max;
+    },
+  },
+  // the least a Klipper printer can have: one hotend, no bed, no fans, no probe, no cameras, power devices, Spoolman,
+  // macros, files or history
+  'bare.local': {
+    hostname: 'bare',
+    remove:
+      /^(mmu|probe|axis_twist|adxl|quad_gantry|bed_mesh|heater_bed|heater_generic|temperature_|bme280|fan|heater_fan|neopixel|led_effect|output_pin|filament_switch|smart_filament|mcu EBBCan|gcode_macro|firmware_retraction|manual_probe|bed_screws|screws_tilt|tmc|canbus|exclude_object)/,
+    helpKeep: /^(G28|SAVE_CONFIG|SET_HEATER_TEMPERATURE|PID_CALIBRATE|FIRMWARE_RESTART|RESTART)$/,
+    heaters: ['extruder'],
+    strict: true,
+    cams: 0,
+    noSpoolman: true,
+    answers: {
+      'machine.device_power.devices': { devices: [] },
+      'server.history.list': { count: 0, jobs: [] },
+      'server.history.totals': {
+        job_totals: {
+          total_jobs: 0,
+          total_time: 0,
+          total_print_time: 0,
+          total_filament_used: 0,
+          longest_job: 0,
+          longest_print: 0,
+        },
+        auxiliary_totals: [],
+      },
+      'server.notifiers.list': { notifiers: [] },
+      'server.job_queue.status': { queued_jobs: [], queue_state: 'ready' },
+      'server.files.list': (p, base) => (p.root && p.root !== 'gcodes' ? base() : []),
+      'server.files.get_directory': (p, base) =>
+        /^gcodes/.test(p.path || 'gcodes')
+          ? { dirs: [], files: [], disk_usage: { total: 8e9, used: 2e9, free: 6e9 } }
+          : base(),
+    },
+    setup() {
+      idle();
+      status.heaters.available_heaters = ['extruder'];
+      status.heaters.available_sensors = ['extruder'];
+      status.configfile.config.printer.kinematics = 'cartesian';
+      status.toolhead.axis_maximum = [200, 200, 180, 0];
+      status.toolhead.homed_axes = '';
+      status.configfile.save_config_pending = false;
+      delete db['voyager-ui/settings'].layout;
+      delete db['voyager-ui/settings'].layoutPrint;
+      db['carbon-ui/settings'].favorites = [];
+    },
+  },
+  // Klipper shut down (an MCU lost): Moonraker is up, Klipper answers with its shutdown state
+  'shutdown.local': {
+    hostname: 'shutdown',
+    cams: 1,
+    answers: {
+      'server.info': (p, base) => ({ ...base(), klippy_state: 'shutdown' }),
+      'printer.info': (p, base) => ({ ...base(), state: 'shutdown', state_message: SHUTDOWN_MSG }),
+    },
+    setup() {
+      idle(180, 60);
+      Object.assign(status.webhooks, { state: 'shutdown', state_message: SHUTDOWN_MSG });
+      status.print_stats.state = 'error';
+      status.print_stats.message = SHUTDOWN_MSG;
+      status.print_stats.filename = 'benchy.gcode';
+    },
+  },
+  // Moonraker up, Klipper not connected (service stopped or still starting): printer requests fail
+  'noklippy.local': {
+    hostname: 'noklippy',
+    cams: 1,
+    answers: {
+      'server.info': (p, base) => ({ ...base(), klippy_state: 'disconnected', klippy_connected: false }),
+      'printer.info': () => {
+        throw { code: 503, message: 'Klippy Disconnected' };
+      },
+      'printer.objects.list': () => {
+        throw { code: 503, message: 'Klippy Disconnected' };
+      },
+      'printer.objects.subscribe': () => {
+        throw { code: 503, message: 'Klippy Disconnected' };
+      },
+      'printer.objects.query': () => {
+        throw { code: 503, message: 'Klippy Disconnected' };
+      },
+      'printer.gcode.script': () => {
+        throw { code: 503, message: 'Klippy Disconnected' };
+      },
+    },
+  },
+  // long names everywhere: host, file, sensors, macros, cameras
+  'long.local': {
+    hostname: 'workshop-printer-voron-trident-300-left-bench',
+    add: [
+      'temperature_sensor Electronics_Bay_Upper_Left_Corner_Sensor',
+      'gcode_macro PRINT_START_WITH_CHAMBER_HEAT_SOAK_AND_NOZZLE_WIPE',
+      'fan_generic Exhaust_Fan_With_Carbon_Filter_Rear',
+    ],
+    setup() {
+      status['temperature_sensor Electronics_Bay_Upper_Left_Corner_Sensor'] = { temperature: 41.3 };
+      status['fan_generic Exhaust_Fan_With_Carbon_Filter_Rear'] = { speed: 0.6, rpm: null };
+      status.heaters.available_sensors = [
+        ...status.heaters.available_sensors,
+        'temperature_sensor Electronics_Bay_Upper_Left_Corner_Sensor',
+      ];
+      status.print_stats.filename =
+        'Some Folder With Spaces/another_really_long_folder_name/Voron_Stealthburner_Main_Body_PETG_0.2mm_4h37m_final_v12.gcode';
+    },
+  },
 }[DEMO_HOST] || { hostname: DEMO_HOST.split('.')[0], cams: 1 };
 if (PROFILE.remove) drop(PROFILE.remove);
 for (const o of PROFILE.add || []) if (!objects.includes(o)) objects.push(o);
@@ -1627,6 +1764,8 @@ if (PROFILE.heaters) {
   status.heaters.available_heaters = PROFILE.heaters;
   status.heaters.available_sensors = status.heaters.available_sensors.filter((x) => objects.includes(x));
 }
+// a strict test printer answers only for the objects it lists, like a real Klipper (the rest stay for the timers)
+if (PROFILE.strict) globalThis.__demoOnly = new Set(objects);
 PROFILE.setup?.();
 // Phoenix print recovery: not part of the public demo. For testing the recovery wizard, set localStorage
 // voyager-ui-phoenix-demo to detected, prepared, blocked or unknown (an API version this UI does not know)
@@ -1777,7 +1916,13 @@ function demoHelp(base) {
   return Object.assign(h, PROFILE.help || {});
 }
 
+// a test printer can answer some requests its own way (PROFILE.answers: a value, or (params, base) => value)
 function handle(m) {
+  const own = PROFILE.answers?.[m.method];
+  if (own) return typeof own === 'function' ? own(m.params || {}, () => baseHandle(m)) : own;
+  return baseHandle(m);
+}
+function baseHandle(m) {
   const p = m.params || {};
   switch (m.method) {
     case 'server.connection.identify':
@@ -1819,6 +1964,7 @@ function handle(m) {
     case 'printer.objects.query': {
       const out = {};
       for (const [k, f] of Object.entries(p.objects || {})) {
+        if (globalThis.__demoOnly && !__demoOnly.has(k)) continue;
         if (!status[k]) {
           out[k] = {};
           continue;

@@ -5,10 +5,13 @@
 //   node scripts/layout-sweep.mjs            all pages, widths 390 768 1024 1400
 //   R=dashboard,console W=390 node scripts/layout-sweep.mjs
 //   S='{"navStyle":"tabs"}' node scripts/layout-sweep.mjs      with other settings (menu style, print bar place...)
+//   B=firefox node scripts/layout-sweep.mjs     another browser engine (chromium, firefox, webkit)
+//   D='iPhone 13,iPad (gen 7)' node scripts/layout-sweep.mjs   Playwright devices (size, touch, user agent) for W
+//   P=print,idle,host:bare.local node scripts/layout-sweep.mjs  host:x = one of the demo's test printers (mock.js)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit, devices } from 'playwright';
 
 const ROOT = path.resolve('dist-demo');
 const ROUTES = (
@@ -18,6 +21,16 @@ const ROUTES = (
 const WIDTHS = (process.env.W || '390,768,1024,1150,1400').split(',').map(Number);
 const PROFILES = (process.env.P || 'print,idle').split(',');
 const SETTINGS = process.env.S ? JSON.parse(process.env.S) : null;
+const ENGINE = { chromium, firefox, webkit }[process.env.B || 'chromium'];
+// a device (its size, touch and user agent) in place of a plain width; webkit has no isMobile, so it is dropped there
+const DEVICES = process.env.D ? process.env.D.split(',').map((n) => [n, devices[n.trim()]]) : null;
+if (DEVICES?.some(([, d]) => !d)) throw new Error('unknown device in D');
+const SIZES = DEVICES
+  ? DEVICES.map(([n, d]) => ({
+      name: n.trim(),
+      opts: process.env.B === 'firefox' ? { viewport: d.viewport, hasTouch: d.hasTouch, userAgent: d.userAgent } : d,
+    }))
+  : WIDTHS.map((w) => ({ name: w, opts: { viewport: { width: w, height: w < 500 ? 844 : 900 } } }));
 const TYPES = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -188,22 +201,35 @@ async function check(p) {
   });
 }
 
-const IGNORE = [/ERR_CONNECTION_REFUSED/, /Failed to load resource/]; // the demo probes Mainsail logos on port 80
+const IGNORE = [
+  /ERR_CONNECTION_REFUSED/,
+  /Failed to load resource/, // the demo probes Mainsail logos on port 80
+  /CORS request did not succeed/, // Firefox's words for the demo's other printers, which do not exist
+  /ResizeObserver loop/, // harmless (the next frame delivers it); WebKit reports it as a page error
+];
 
 const srv = await serve();
 const base = `http://127.0.0.1:${srv.address().port}/`;
-const b = await chromium.launch();
+const b = await ENGINE.launch();
 const report = {};
 for (const prof of PROFILES)
-  for (const w of WIDTHS) {
-    const ctx = await b.newContext({ viewport: { width: w, height: w < 500 ? 844 : 900 } });
+  for (const { name: w, opts } of SIZES) {
+    console.error(`${prof} ${w}`);
+    const ctx = await b.newContext(opts);
     if (SETTINGS) await ctx.addInitScript((s) => (globalThis.__demoSettings = s), SETTINGS);
+    if (prof.startsWith('host:')) await ctx.addInitScript((h) => (globalThis.__demoHost = h), prof.slice(5));
     const p = await ctx.newPage();
     const errs = [];
-    p.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+    let at = 'start';
+    p.on(
+      'pageerror',
+      (e) =>
+        !IGNORE.some((r) => r.test(e.message)) &&
+        errs.push(`pageerror (${at}): ${process.env.STACK ? e.stack : e.message}`),
+    );
     p.on(
       'console',
-      (m) => m.type() === 'error' && !IGNORE.some((r) => r.test(m.text())) && errs.push('console: ' + m.text()),
+      (m) => m.type() === 'error' && !IGNORE.some((r) => r.test(m.text())) && errs.push(`console (${at}): ${m.text()}`),
     );
     await p.goto(base);
     await p.evaluate((prof) => {
@@ -215,10 +241,14 @@ for (const prof of PROFILES)
         localStorage.setItem('voyager-ui-printer', JSON.stringify('demo-voron'));
       }
     }, prof);
-    await p.reload();
+    // the page may reload itself meanwhile (a printer switch does): that aborts this reload, which is fine
+    await p.reload().catch((e) => errs.push('reload: ' + e.message.split(String.fromCharCode(10))[0]));
     await p.waitForTimeout(2500);
     for (const r of ROUTES) {
-      await p.goto(base + '#/' + r);
+      at = r;
+      await p
+        .goto(base + '#/' + r)
+        .catch((e) => errs.push(`goto (${r}): ` + e.message.split(String.fromCharCode(10))[0]));
       await p.waitForTimeout(r === 'viewer' ? 2500 : 1100);
       const found = await check(p);
       if (found.length) report[`${prof}/${w}/${r}`] = found;
@@ -234,4 +264,4 @@ if (n) {
   console.log(`layout sweep: ${n} page(s) with problems`);
   process.exit(1);
 }
-console.log(`layout sweep: ${PROFILES.length * WIDTHS.length * ROUTES.length} page views, no problems`);
+console.log(`layout sweep: ${PROFILES.length * SIZES.length * ROUTES.length} page views, no problems`);
