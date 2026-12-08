@@ -593,6 +593,26 @@ onBeforeUnmount(() => {
   background: color-mix(in srgb, var(--ac) 22%, transparent);
   color: var(--tx);
 }
+/* short (4 grid rows): the step row would cover the arrows, so the steps stand in a column on the right */
+@container (max-height: 175px) {
+  .ckin {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'pos st'
+      'mid st';
+  }
+  .ckst {
+    flex-direction: column;
+    width: clamp(46px, 11cqw, 64px);
+  }
+  .ckst button {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+  }
+}
 .gm {
   font-size: 11px;
   font-weight: 600;
