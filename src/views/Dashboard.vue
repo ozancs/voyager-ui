@@ -93,8 +93,10 @@ const MODULES = {
     min: [2, 2],
     def: [12, 5],
     scale: true,
-    // the compact style is a small set of buttons: larger than this it would only add empty space
+    // the compact style is a small set of buttons: larger than this it would only add empty space, and smaller its
+    // buttons overlap (its narrowest in pixels and its fewest rows; short and wide, its steps move to the right)
     maxPx: () => (state.settings.toolheadStyle === 'compact' ? [430, 6] : null),
+    minPx: () => (state.settings.toolheadStyle === 'compact' ? [360, 4] : null),
   },
   favorites: { c: FavoritesCard, n: 'Favorites', min: [2, 2], def: [6, 3] },
   livez: { c: LiveZCard, n: 'Live Z (position and Z offset)', min: [2, 2], def: [3, 4], scale: true },
@@ -334,9 +336,15 @@ const minOf = (i) =>
     ? [2, collapsedH()]
     : isCustom(i)
       ? { btn: [1, 2], cam: [3, 4], tabs: [3, 4], ctl: [3, 3] }[state.settings.customCards?.[i]?.type] || [2, 3]
-      : MODULES[i]?.minPx && gridPx.value
-        ? [Math.max(MODULES[i].min[0], colsFor(MODULES[i].minPx)), MODULES[i].min[1]]
+      : minPxOf(i) && gridPx.value
+        ? [Math.max(MODULES[i].min[0], colsFor(minPxOf(i)[0])), Math.max(MODULES[i].min[1], minPxOf(i)[1])]
         : MODULES[i]?.min || [2, 2];
+// a module's minPx: its narrowest in pixels, or [pixels, rows] (a function when it depends on a setting), or none
+function minPxOf(i) {
+  const m = MODULES[i]?.minPx;
+  const v = typeof m === 'function' ? m() : m;
+  return v ? (Array.isArray(v) ? v : [v, 0]) : null;
+}
 // the largest a card may be, [columns, rows] (a module's maxPx: its widest in pixels and its most rows), or none
 const maxOf = (i) => {
   const m = !isCustom(i) && MODULES[i]?.maxPx?.();
@@ -561,9 +569,11 @@ watch(() => Object.keys(MODULES).filter(away).join(), reload);
 // old layout still on screen is never written back over the restored one
 watch(() => state.settings, reload);
 watch(() => state.settings.compactCards, reload); // a folded card is one or two rows high depending on it
-// a card larger than it may be (the compact toolhead; known once the grid's width is) is shown at its largest
+// a card larger or smaller than it may be (the compact toolhead; known once the grid's width is) is shown at its
+// largest or smallest
 watch(
-  () => layout.value.some((x) => x.w > maxOf(x.i)[0] || x.h > maxOf(x.i)[1]),
+  () =>
+    layout.value.some((x) => x.w > maxOf(x.i)[0] || x.h > maxOf(x.i)[1] || x.w < minOf(x.i)[0] || x.h < minOf(x.i)[1]),
   (over) => over && reload(),
 );
 watch(() => state.settings.toolheadStyle, reload); // back to a style without the limit: the saved size again
