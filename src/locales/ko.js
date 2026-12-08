@@ -2791,6 +2791,7 @@ export default {
   "Small": "작게",
   "Large": "크게",
   "Light button": "조명 버튼",
+  "This camera is set in Moonraker's config: its name, address, flips and rotation change there.": "이 카메라는 Moonraker 설정에 정의되어 있습니다. 이름, 주소, 뒤집기, 회전은 그곳에서 변경합니다.",
   "Automatic": "자동",
   "macro": "매크로",
   "Reset the Z offset?": "Z 오프셋을 초기화할까요?",

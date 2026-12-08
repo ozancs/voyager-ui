@@ -2791,6 +2791,7 @@ export default {
   "Small": "小",
   "Large": "大",
   "Light button": "灯光按钮",
+  "This camera is set in Moonraker's config: its name, address, flips and rotation change there.": "此摄像头在 Moonraker 配置中设置：其名称、地址、翻转和旋转需在那里更改。",
   "Automatic": "自动",
   "macro": "宏",
   "Reset the Z offset?": "重置 Z 偏移？",
