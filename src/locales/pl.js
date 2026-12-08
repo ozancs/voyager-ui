@@ -2814,4 +2814,5 @@ export default {
   "The Z offset goes back to 0 and the nozzle moves there now. A tuned value that was not saved is lost.": "Offset Z wraca do 0, a dysza od razu tam przejeżdża. Niezapisana dostrojona wartość przepadnie.",
   "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "Układ telefonu: zmiany tutaj dotyczą tylko telefonu. Układ komputera zostaje bez zmian.",
   "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "Układ telefonu wraca do domyślnego: kolejność kart oraz ukryte karty i kafelki. Układ komputera zostaje bez zmian.",
+  "The screen stays on only when the page is opened over https.": "Ekran pozostaje włączony tylko wtedy, gdy strona jest otwarta przez https.",
 }

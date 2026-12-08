@@ -47,6 +47,8 @@ import { api } from '../api/moonraker';
 import { playSound, speak, desktopPermission, askDesktop } from '../features';
 import { undoable } from '../undo';
 import { setTablet } from '../tablet';
+// Wake Lock exists only on https (or localhost); over plain http tablet mode cannot keep the screen on.
+const canWake = !!navigator.wakeLock;
 import { sync, detect, importFrom, push } from '../sync';
 import { go } from '../router';
 import { iconUrl, readIcon, LOGOS, probeMainsailLogos } from '../printerIcon';
@@ -1526,6 +1528,9 @@ const consoleSample = (() => {
                     t(
                       'For a touch screen next to the printer: bigger buttons, full screen, the screen stays on. Only this browser.',
                     )
+                  }}</span
+                  ><span v-if="state.tablet && !canWake">{{
+                    t('The screen stays on only when the page is opened over https.')
                   }}</span>
                 </div>
                 <Toggle :model-value="state.tablet" :label="t('Tablet mode')" @update:model-value="setTablet" />

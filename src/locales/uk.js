@@ -2814,4 +2814,5 @@ export default {
   "The Z offset goes back to 0 and the nozzle moves there now. A tuned value that was not saved is lost.": "Z-офсет повернеться до 0, і сопло одразу переміститься туди. Незбережене налаштоване значення буде втрачено.",
   "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "Розкладка телефона: зміни тут діють лише на телефоні. Розкладка комп'ютера лишається як є.",
   "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "Розкладка телефона повернеться до початкової: порядок карток, приховані картки й плитки. Розкладка комп'ютера лишається як є.",
+  "The screen stays on only when the page is opened over https.": "Екран лишається увімкненим, лише якщо сторінку відкрито через https.",
 }

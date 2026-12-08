@@ -2814,4 +2814,5 @@ export default {
   "The Z offset goes back to 0 and the nozzle moves there now. A tuned value that was not saved is lost.": "Der Z-Offset geht zurück auf 0 und die Düse fährt sofort dorthin. Ein nicht gespeicherter eingestellter Wert geht verloren.",
   "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "Telefon-Layout: Änderungen hier gelten nur für das Telefon. Das Computer-Layout bleibt, wie es ist.",
   "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "Das Telefon-Layout wird zurückgesetzt: Kartenreihenfolge sowie ausgeblendete Karten und Kacheln. Das Computer-Layout bleibt, wie es ist.",
+  "The screen stays on only when the page is opened over https.": "Der Bildschirm bleibt nur an, wenn die Seite über https geöffnet ist.",
 }

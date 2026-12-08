@@ -8,6 +8,7 @@
 - Health: an on/off switch for the heater alerts (thanks DubMonstaa, #61)
 - iPhone and iPad: a long press on a file or folder opens its menu (Rename, Pin, Move), as a right-click does on a computer
 - Phones, tablets, Safari and Firefox: bug fixes and improvements (small phones, long translations, dialogs on a phone, menus with Interface size, the Fullscreen button where full screen is not possible)
+- Over plain http: Settings now says that system notifications and the screen staying on in Tablet mode need https, instead of looking blocked or doing nothing (Android also counts as no notifications)
 
 ## 0.38.78
 

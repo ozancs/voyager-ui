@@ -2814,4 +2814,5 @@ export default {
   "The Z offset goes back to 0 and the nozzle moves there now. A tuned value that was not saved is lost.": "Z 偏移将回到 0，喷嘴会立即移动到该位置。未保存的调整值将丢失。",
   "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "手机布局：此处的更改只应用于手机。电脑布局保持不变。",
   "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "手机布局恢复默认：卡片顺序以及隐藏的卡片和图块。电脑布局保持不变。",
+  "The screen stays on only when the page is opened over https.": "只有通过 https 打开页面时，屏幕才会保持常亮。",
 }

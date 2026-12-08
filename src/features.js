@@ -185,11 +185,15 @@ export function playSound(kind, previewStyle) {
 // System notification (only while this tab is in the background; in front the toast says it) and spoken text.
 // Both need the page open somewhere: a closed tab gets nothing, for that the phone notifications (Moonraker's
 // notifier) are there.
+// Over plain http the browser reports 'denied' without asking, and Android Chrome has no Notification
+// constructor (only service workers can show one there), so both count as unsupported, not as blocked.
+const noDesktop = () =>
+  typeof Notification === 'undefined' || !window.isSecureContext || /Android/i.test(navigator.userAgent);
 export function desktopPermission() {
-  return typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
+  return noDesktop() ? 'unsupported' : Notification.permission;
 }
 export async function askDesktop() {
-  if (typeof Notification === 'undefined') return 'unsupported';
+  if (noDesktop()) return 'unsupported';
   try {
     return await Notification.requestPermission();
   } catch {

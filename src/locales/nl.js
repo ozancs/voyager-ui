@@ -2814,4 +2814,5 @@ export default {
   "The Z offset goes back to 0 and the nozzle moves there now. A tuned value that was not saved is lost.": "De Z-offset gaat terug naar 0 en de nozzle beweegt er nu naartoe. Een afgestelde waarde die niet is opgeslagen gaat verloren.",
   "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "Telefoonindeling: wijzigingen hier gelden alleen voor de telefoon. De computerindeling blijft zoals ze is.",
   "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "De telefoonindeling gaat terug naar standaard: kaartvolgorde en verborgen kaarten en tegels. De computerindeling blijft zoals ze is.",
+  "The screen stays on only when the page is opened over https.": "Het scherm blijft alleen aan als de pagina via https is geopend.",
 }

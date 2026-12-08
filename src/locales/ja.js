@@ -2814,4 +2814,5 @@ export default {
   "The Z offset goes back to 0 and the nozzle moves there now. A tuned value that was not saved is lost.": "Zオフセットが0に戻り、ノズルがすぐにその位置へ移動します。保存していない調整値は失われます。",
   "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "スマホ用レイアウト：ここでの変更はスマホにのみ適用されます。PCのレイアウトはそのままです。",
   "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "スマホ用レイアウトが初期状態に戻ります：カードの順序、非表示のカードとタイル。PCのレイアウトはそのままです。",
+  "The screen stays on only when the page is opened over https.": "画面がオンのままになるのは、ページを https で開いた場合のみです。",
 }
