@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.38.80
+
 ## 0.38.79
 
 - Toolhead (compact): on a short card the steps move to a column on the right instead of covering the arrows, and the card can no longer be made smaller than its buttons need (thanks DubMonstaa, #58)
