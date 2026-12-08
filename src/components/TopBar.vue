@@ -81,6 +81,12 @@ const label = computed(() => {
   return t(printState.value.charAt(0).toUpperCase() + printState.value.slice(1));
 });
 const savePending = computed(() => S('configfile').save_config_pending);
+// each screen picks which of these two buttons its top bar shows (Settings > Appearance > Top bar)
+const showSave = computed(() => {
+  const m = state.settings.topSave || 'always';
+  return m === 'always' ? !props.tabs || savePending.value : m === 'pending' && savePending.value;
+});
+const showUpload = computed(() => state.settings.topUpload !== false);
 const active = isPrinting; // the job itself is in the PrintBar band while it runs
 const here = location.host;
 const hostName = currentPrinter()?.host || here;
@@ -435,7 +441,7 @@ onBeforeUnmount(() => tbObs?.disconnect());
     </button>
     <!-- top tabs: Save Config only when there is something to save -->
     <button
-      v-if="!tabs || savePending"
+      v-if="showSave"
       class="btn lg hide-s sv"
       :class="{ pend: tabs && savePending && !active }"
       :disabled="!savePending || active"
@@ -452,6 +458,7 @@ onBeforeUnmount(() => tbObs?.disconnect());
       <Icon name="save" :stroke="2.4" /><span v-if="!tabs" class="hide-m">{{ t('Save Config') }}</span>
     </button>
     <button
+      v-if="showUpload"
       class="btn lg hide-s upb"
       :class="{ dropon: dropOn, busy: uploading !== null }"
       :aria-label="t('Upload & Print')"
@@ -552,6 +559,7 @@ onBeforeUnmount(() => tbObs?.disconnect());
           <Icon name="search" :size="18" />{{ t('Search') }}
         </button>
         <button
+          v-if="showUpload"
           class="btn clear mi"
           :disabled="uploading !== null"
           @click="
@@ -562,6 +570,7 @@ onBeforeUnmount(() => tbObs?.disconnect());
           <Icon name="upload" :size="18" />{{ t('Upload & Print') }}
         </button>
         <button
+          v-if="(state.settings.topSave || 'always') !== 'off'"
           class="btn clear mi"
           :disabled="!savePending || active"
           @click="
@@ -616,7 +625,8 @@ onBeforeUnmount(() => tbObs?.disconnect());
       </div>
     </div>
     <span class="grp" aria-hidden="true"></span>
-    <LockButton />
+    <!-- hidden in Settings, it still shows while locked: there is no other way to unlock -->
+    <LockButton v-if="state.settings.topLock !== false || state.locked" />
     <div class="rel pwr">
       <button class="btn ibtn" data-away="power" :aria-label="t('Power')" @click="showPower = !showPower">
         <Icon name="power" :size="22" :stroke="2.4" />
