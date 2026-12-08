@@ -27,10 +27,12 @@ const fileInput = ref(null);
 const context = ref(null);
 const contextEl = ref(null);
 async function showContext(event, item) {
+  // the menu is placed in the zoomed page (Interface size): window pixels are divided by the zoom, as in Files.vue
+  const z = window.__uiZoom || 1;
   context.value = {
     item,
-    x: Math.max(8, Math.min(event.clientX, innerWidth - 232)),
-    y: Math.max(8, Math.min(event.clientY, innerHeight - 290)),
+    x: Math.max(8, Math.min(event.clientX, innerWidth - 232 * z)) / z,
+    y: Math.max(8, Math.min(event.clientY, innerHeight - 290 * z)) / z,
   };
   await nextTick();
   contextEl.value?.querySelector('button')?.focus();

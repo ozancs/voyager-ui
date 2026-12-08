@@ -38,3 +38,15 @@ export function isOn(raw, when) {
   if (typeof a !== 'number' || typeof b !== 'number') return false;
   return op === '>' ? a > b : op === '<' ? a < b : op === '>=' ? a >= b : a <= b;
 }
+// a value typed into a slider's box: a comma works as the decimal point; kept inside min..max and on the step.
+// An empty or unreadable box gives null (the box goes back to the slider's value): Number('') is 0, which would
+// have sent the minimum
+export function typedValue(raw, lo, hi, st) {
+  const s = String(raw ?? '')
+    .trim()
+    .replace(',', '.');
+  const v = s === '' ? NaN : Number(s);
+  if (!isFinite(v)) return null;
+  const r = Math.min(hi, Math.max(lo, lo + Math.round((v - lo) / st) * st));
+  return Math.round(r * 1e6) / 1e6;
+}

@@ -82,6 +82,7 @@ const clampView = (span, ago) => {
   view.value = { span, ago };
 };
 function onWheel(e) {
+  if (!e.deltaY) return; // a sideways swipe on a trackpad is not a zoom
   e.preventDefault();
   const f = frac(e.clientX);
   const { span, ago } = view.value;

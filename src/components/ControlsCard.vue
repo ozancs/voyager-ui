@@ -11,7 +11,7 @@ import Rng from './Rng.vue';
 import { state, gcode, toast, APP } from '../store';
 import { perPrinterKey } from '../printers';
 import { badParamValue, withArgs } from '../macros';
-import { readState, isOn, selectedPosition } from '../controls';
+import { readState, isOn, selectedPosition, typedValue } from '../controls';
 import { t } from '../i18n';
 const props = defineProps({ id: String });
 const c = computed(() => state.settings.customCards?.[props.id] || { type: 'ctl', controls: [] });
@@ -51,10 +51,8 @@ function typed(ct, e) {
   const lo = num(ct.min, 0),
     hi = num(ct.max, 100),
     st = num(ct.step, 1) || 1;
-  let v = Number(String(e.target.value).replace(',', '.'));
-  if (!isFinite(v)) return (e.target.value = sliderVal(ct));
-  v = Math.min(hi, Math.max(lo, lo + Math.round((v - lo) / st) * st));
-  v = Math.round(v * 1e6) / 1e6;
+  const v = typedValue(e.target.value, lo, hi, st);
+  if (v === null) return (e.target.value = sliderVal(ct));
   e.target.value = v;
   slide(ct, v);
 }
