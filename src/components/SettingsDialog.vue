@@ -1606,6 +1606,24 @@ const consoleSample = (() => {
                   @update:model-value="(v) => (state.settings.topUpload = v)"
                 />
               </div>
+              <div v-if="state.power.length" class="rw">
+                <div class="k">
+                  <b>{{ t('Power button') }}</b
+                  ><span>{{
+                    t('On this screen. A power device switched from its own button, next to the power menu.')
+                  }}</span>
+                </div>
+                <select
+                  class="input"
+                  style="max-width: 260px"
+                  :aria-label="t('Power button')"
+                  :value="state.settings.topPower || ''"
+                  @change="state.settings.topPower = $event.target.value"
+                >
+                  <option value="">{{ t('None') }}</option>
+                  <option v-for="d in state.power" :key="d.device" :value="d.device">{{ prettyName(d.device) }}</option>
+                </select>
+              </div>
               <div class="rw">
                 <div class="k">
                   <b>{{ t('Lock button') }}</b

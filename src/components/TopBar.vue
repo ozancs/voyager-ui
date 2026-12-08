@@ -12,7 +12,7 @@ import { printerList, currentPrinter, selectPrinter, ownEntryId } from '../print
 import { listIconUrl } from '../printerIcon';
 import { heatEta, fmtEta } from '../heatEta';
 import PowerList from './PowerList.vue';
-import { powerAsk, flipPower } from '../power';
+import { powerAsk, flipPower, powerBusy } from '../power';
 import LockButton from './LockButton.vue';
 import JobMenu from './JobMenu.vue';
 import TopTabs from './TopTabs.vue';
@@ -87,6 +87,34 @@ const showSave = computed(() => {
   return m === 'always' ? !props.tabs || savePending.value : m === 'pending' && savePending.value;
 });
 const showUpload = computed(() => state.settings.topUpload !== false);
+// a power device picked in Settings, switched from its own button here instead of through the power menu
+const quickPower = computed(() => state.power.find((d) => d.device === state.settings.topPower) || null);
+// against accidental presses it switches only when held for a second (it fills up meanwhile); a short tap only says so
+const HOLD_MS = 1000;
+const qpHold = ref(false);
+let qpT = null;
+function qpDown(e) {
+  if (e.button > 0 || !quickPower.value) return;
+  qpHold.value = true;
+  clearTimeout(qpT);
+  qpT = setTimeout(() => {
+    qpHold.value = false;
+    qpT = null;
+    flipPower(quickPower.value, quickPower.value.status !== 'on');
+  }, HOLD_MS);
+}
+function qpUp() {
+  if (!qpT) return;
+  clearTimeout(qpT);
+  qpT = null;
+  qpHold.value = false;
+  toast(t('Hold the button for a second to switch {name}', { name: prettyName(quickPower.value.device) }), 'info');
+}
+function qpCancel() {
+  clearTimeout(qpT);
+  qpT = null;
+  qpHold.value = false;
+}
 const active = isPrinting; // the job itself is in the PrintBar band while it runs
 const here = location.host;
 const hostName = currentPrinter()?.host || here;
@@ -627,6 +655,27 @@ onBeforeUnmount(() => tbObs?.disconnect());
     <span class="grp" aria-hidden="true"></span>
     <!-- hidden in Settings, it still shows while locked: there is no other way to unlock -->
     <LockButton v-if="state.settings.topLock !== false || state.locked" />
+    <button
+      v-if="quickPower"
+      class="btn ibtn qpw"
+      :class="{ on: quickPower.status === 'on', hold: qpHold }"
+      :style="{ '--hold': HOLD_MS + 'ms' }"
+      :disabled="powerBusy === quickPower.device"
+      :aria-label="prettyName(quickPower.device)"
+      :aria-pressed="quickPower.status === 'on'"
+      :data-tip="
+        prettyName(quickPower.device) +
+        ': ' +
+        (quickPower.status === 'on' ? t('on, hold to turn off') : t('off, hold to turn on'))
+      "
+      @pointerdown="qpDown"
+      @pointerup="qpUp"
+      @pointerleave="qpCancel"
+      @pointercancel="qpCancel"
+      @contextmenu.prevent
+    >
+      <Icon name="plug" :size="22" :stroke="2.4" />
+    </button>
     <div class="rel pwr">
       <button class="btn ibtn" data-away="power" :aria-label="t('Power')" @click="showPower = !showPower">
         <Icon name="power" :size="22" :stroke="2.4" />
@@ -1278,6 +1327,31 @@ onBeforeUnmount(() => tbObs?.disconnect());
 /* the pages are in the bar itself: no menu button */
 .tb.tabs .menu {
   display: none;
+}
+/* the quick power button: lit while its device is on; held, it fills up from the bottom until it switches */
+.qpw {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.qpw.on {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 16%, var(--s2));
+}
+.qpw::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ac) 45%, transparent);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  pointer-events: none;
+}
+.qpw.hold::after {
+  transform: scaleY(1);
+  transition: transform var(--hold) linear;
 }
 /* an upload in progress: the percentage takes the place of the icon in the round button */
 .tb.tabs > .btn.upb.busy > :deep(svg) {
