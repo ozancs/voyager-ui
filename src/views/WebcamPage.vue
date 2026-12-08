@@ -96,14 +96,19 @@ const cgStyle = computed(() => {
 });
 const cam = computed(() => cams.value.find((w) => w.name === sel.value) || cams.value[0] || null);
 const wrap = ref(null);
+// older Safari on iPad and Mac has only the webkit-prefixed calls; an iPhone has none for a page element, so there
+// the Fullscreen button is not shown at all instead of doing nothing
+const canFull = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 function full() {
-  wrap.value?.requestFullscreen?.();
+  const el = wrap.value;
+  (el?.requestFullscreen || el?.webkitRequestFullscreen)?.call(el);
 }
 // in full screen the Fullscreen button has nothing left to do (Esc leaves it)
 const isFull = ref(false);
-const onFull = () => (isFull.value = !!document.fullscreenElement);
-onMounted(() => document.addEventListener('fullscreenchange', onFull));
-onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFull));
+const onFull = () => (isFull.value = !!(document.fullscreenElement || document.webkitFullscreenElement));
+const FS_EVENTS = ['fullscreenchange', 'webkitfullscreenchange'];
+onMounted(() => FS_EVENTS.forEach((e) => document.addEventListener(e, onFull)));
+onBeforeUnmount(() => FS_EVENTS.forEach((e) => document.removeEventListener(e, onFull)));
 // the print shown over the picture while one runs (button in the header turns it off, remembered)
 const info = computed(() => opts().camInfo !== false);
 const printing = computed(() => ['printing', 'paused'].includes(printState.value));
@@ -128,7 +133,7 @@ function snapshot(c) {
                     : cam?.name || t('Camera')
           }}
         </h2>
-        <div v-if="pip && !isFull" class="acts">
+        <div v-if="pip && !isFull && canFull" class="acts">
           <button class="btn" @click="full"><Icon name="ext" :size="16" :stroke="2.4" />{{ t('Fullscreen') }}</button>
         </div>
         <div v-else-if="!panel" class="acts">
@@ -142,7 +147,7 @@ function snapshot(c) {
             <Icon name="info" :size="16" :stroke="2.4" />{{ t('Print info') }}</button
           ><button v-if="!all" class="btn" :disabled="!cam" @click="snapshot(cam)">
             <Icon name="snap" :size="16" :stroke="2.4" />{{ t('Snapshot') }}</button
-          ><button v-if="!isFull" class="btn" @click="full">
+          ><button v-if="!isFull && canFull" class="btn" @click="full">
             <Icon name="ext" :size="16" :stroke="2.4" />{{ t('Fullscreen') }}
           </button>
         </div>

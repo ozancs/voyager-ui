@@ -59,7 +59,7 @@ async function start() {
       method: 'POST',
       body: pc.localDescription.sdp,
       headers: { 'Content-Type': 'text/plain' },
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout?.(6000), // missing before Safari 16: then no time limit, as elsewhere
     });
     if (!response.ok) throw Error('Could not start camera audio.');
     const sdp = await response.text();

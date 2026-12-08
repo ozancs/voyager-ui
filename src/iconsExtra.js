@@ -4,6 +4,17 @@ import { shallowRef } from 'vue';
 export const extra = shallowRef(null);
 let p = null;
 export function loadExtra() {
-  return (p ||= import('./icons-extra.js').then((m) => (extra.value = m.default)));
+  // a load that fails (a dropped connection) or comes back empty (main.js reloads for a replaced UI and stops
+  // the error) is tried again the next time an extra icon is needed, instead of failing for good
+  return (p ||= import('./icons-extra.js').then(
+    (m) => {
+      if (!m?.default) p = null;
+      return (extra.value = m?.default || extra.value);
+    },
+    () => {
+      p = null;
+      return extra.value;
+    },
+  ));
 }
 export const isExtra = (n) => typeof n === 'string' && n.startsWith('l:');

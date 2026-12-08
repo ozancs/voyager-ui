@@ -273,6 +273,33 @@ async function preheat(f) {
 // right-click menu on a file or folder (or Shift+F10 on the focused row): the row's own actions in one list
 const ctx = ref(null); // { f, dir, x, y }
 const ctxEl = ref(null);
+// iPhone and iPad fire no contextmenu on a long press (Android does): a touch held still opens the same menu, and
+// the click that follows the release is dropped so it does not also open the folder
+let lpT = null,
+  lpAt = null,
+  lpFired = false;
+function lpDown(e, f, dir = false) {
+  lpFired = false;
+  clearTimeout(lpT);
+  if (e.pointerType !== 'touch') return;
+  const { clientX, clientY, currentTarget } = e;
+  lpAt = [clientX, clientY];
+  lpT = setTimeout(() => {
+    lpFired = true;
+    showCtx({ clientX, clientY, currentTarget }, f, dir);
+  }, 550);
+}
+function lpMove(e) {
+  if (lpAt && Math.hypot(e.clientX - lpAt[0], e.clientY - lpAt[1]) > 10) clearTimeout(lpT);
+}
+const lpUp = () => clearTimeout(lpT);
+function lpClick(e) {
+  if (!lpFired) return;
+  lpFired = false;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}
+onBeforeUnmount(lpUp);
 async function showCtx(e, f, dir = false) {
   const r = e.currentTarget?.getBoundingClientRect?.();
   const x = e.clientX ?? r?.left ?? 0,
@@ -532,7 +559,7 @@ async function moveTo(dest) {
   <div class="split">
     <section
       class="card grow drop"
-      style="flex: 1 1 auto"
+      style="flex: 1 1 auto; min-width: 0"
       @dragenter="dEnter"
       @dragleave="dLeave"
       @dragover.prevent
@@ -646,6 +673,11 @@ async function moveTo(dest) {
           draggable="true"
           @click="open(d)"
           @contextmenu.prevent="showCtx($event, d, true)"
+          @pointerdown="lpDown($event, d, true)"
+          @pointermove="lpMove"
+          @pointerup="lpUp"
+          @pointercancel="lpUp"
+          @click.capture="lpClick"
           @dragstart="dragStart($event, d.dirname)"
           @dragover="dragOn($event, d.dirname)"
           @dragleave="dragOver = null"
@@ -660,6 +692,11 @@ async function moveTo(dest) {
           :class="{ selected: picked.has(f.filename) }"
           draggable="true"
           @contextmenu.prevent="showCtx($event, f)"
+          @pointerdown="lpDown($event, f)"
+          @pointermove="lpMove"
+          @pointerup="lpUp"
+          @pointercancel="lpUp"
+          @click.capture="lpClick"
           @dragstart="dragStart($event, f.filename)"
         >
           <div class="file-image">
@@ -703,7 +740,7 @@ async function moveTo(dest) {
           </div>
         </article>
       </div>
-      <div v-else style="overflow: auto; flex: 1">
+      <div v-else style="overflow: auto; flex: 1; min-width: 0">
         <table class="tbl">
           <thead>
             <tr>
@@ -750,6 +787,11 @@ async function moveTo(dest) {
               @drop="dropOn($event, d.dirname)"
               @keydown.enter.self="open(d)"
               @contextmenu.prevent="showCtx($event, d, true)"
+              @pointerdown="lpDown($event, d, true)"
+              @pointermove="lpMove"
+              @pointerup="lpUp"
+              @pointercancel="lpUp"
+              @click.capture="lpClick"
               @keydown.shift.f10.prevent="showCtx($event, d, true)"
             >
               <td></td>
@@ -776,6 +818,11 @@ async function moveTo(dest) {
               @click="sel = f.filename"
               @dblclick="!isPrinting && print(f)"
               @contextmenu.prevent="showCtx($event, f)"
+              @pointerdown="lpDown($event, f)"
+              @pointermove="lpMove"
+              @pointerup="lpUp"
+              @pointercancel="lpUp"
+              @click.capture="lpClick"
               @keydown.shift.f10.prevent="showCtx($event, f)"
             >
               <td @click.stop>
@@ -1303,5 +1350,10 @@ th.s:hover {
 }
 .hstats {
   margin-bottom: 20px;
+}
+/* a long press opens the row's menu (lpDown): no iOS link or image callout over it */
+tr.click,
+.file-tile {
+  -webkit-touch-callout: none;
 }
 </style>
