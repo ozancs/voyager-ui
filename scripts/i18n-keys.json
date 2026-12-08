@@ -2782,6 +2782,7 @@
   "Small",
   "Large",
   "Light button",
+  "This camera is set in Moonraker's config: its name, address, flips and rotation change there.",
   "Automatic",
   "macro",
   "Reset the Z offset?",

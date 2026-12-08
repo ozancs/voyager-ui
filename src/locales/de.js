@@ -2791,6 +2791,7 @@ export default {
   "Small": "Klein",
   "Large": "Groß",
   "Light button": "Licht-Taste",
+  "This camera is set in Moonraker's config: its name, address, flips and rotation change there.": "Diese Kamera ist in Moonrakers Konfiguration festgelegt: Name, Adresse, Spiegelung und Drehung werden dort geändert.",
   "Automatic": "Automatisch",
   "macro": "Makro",
   "Reset the Z offset?": "Z-Offset zurücksetzen?",

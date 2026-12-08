@@ -362,6 +362,9 @@ watch(
     if (v) Object.assign(pv, { flip_horizontal: v[0], flip_vertical: v[1], rotation: v[2] });
   },
 );
+// a camera from Moonraker's config ([webcam] sections): Moonraker will not change it ("Cannot overwrite webcam …
+// sourced from Moonraker configuration"), so its own fields are read-only here and Save keeps only Voyager's options
+const camFromConf = computed(() => !!cam.value?._old && cam.value.source === 'config');
 async function saveCam() {
   // `source` is read-only on Moonraker's side. An edited camera keeps its `uid`, which is how Moonraker finds it,
   // so Moonraker renames it in place. Deleting the old name first (as before) removed the camera, and the post
@@ -369,8 +372,9 @@ async function saveCam() {
   const { _old: old, _fps: showFps, _light: light, source, ...c } = cam.value;
   if (!c.name.trim()) return;
   if (!old) delete c.uid;
+  const conf = camFromConf.value;
   try {
-    await api.call('server.webcams.post_item', c);
+    if (!conf) await api.call('server.webcams.post_item', c);
     // a Moonraker without camera uids saved the new name as a new camera: remove the old one
     if (old && old !== c.name && !c.uid) await api.call('server.webcams.delete_item', { name: old }).catch(() => {});
     if (old && old !== c.name) {
@@ -390,7 +394,7 @@ async function saveCam() {
     if (light) lights[c.name] = light;
     else delete lights[c.name];
     state.settings.camLights = lights;
-    setCams((await api.call('server.webcams.list')).webcams);
+    if (!conf) setCams((await api.call('server.webcams.list')).webcams);
     cam.value = null;
   } catch (e) {
     toast(e.message, 'error');
@@ -1934,37 +1938,52 @@ const consoleSample = (() => {
   </Teleport>
 
   <Modal v-if="cam" :title="cam._old ? t('Edit camera') : t('Add camera')" width="560px" @close="cam = null">
+    <p v-if="camFromConf" class="mu" style="margin: 0; font-size: 12.5px; line-height: 1.45">
+      {{ t("This camera is set in Moonraker's config: its name, address, flips and rotation change there.") }}
+    </p>
     <label class="col" style="gap: 4px"
       ><span class="lbl">{{ t('Name') }}</span
-      ><input v-model="cam.name" class="input" :aria-label="t('Name')"
+      ><input v-model="cam.name" class="input" :disabled="camFromConf" :aria-label="t('Name')"
     /></label>
     <label class="col" style="gap: 4px"
       ><span class="lbl">{{ t('Service') }}</span
-      ><select v-model="cam.service" class="input" :aria-label="t('Service')">
+      ><select v-model="cam.service" class="input" :disabled="camFromConf" :aria-label="t('Service')">
         <option v-for="[k, l] in SERVICES" :key="k" :value="k">{{ l }}</option>
       </select></label
     >
     <label class="col" style="gap: 4px"
       ><span class="lbl">{{ t('Stream URL') }}</span
-      ><input v-model="cam.stream_url" class="input mono" spellcheck="false" :aria-label="t('Stream URL')"
+      ><input
+        v-model="cam.stream_url"
+        class="input mono"
+        :disabled="camFromConf"
+        spellcheck="false"
+        :aria-label="t('Stream URL')"
     /></label>
     <label class="col" style="gap: 4px"
       ><span class="lbl">{{ t('Snapshot URL') }}</span
-      ><input v-model="cam.snapshot_url" class="input mono" spellcheck="false" :aria-label="t('Snapshot URL')"
+      ><input
+        v-model="cam.snapshot_url"
+        class="input mono"
+        :disabled="camFromConf"
+        spellcheck="false"
+        :aria-label="t('Snapshot URL')"
     /></label>
     <div class="row" style="gap: 14px; flex-wrap: wrap">
       <label class="row" style="gap: 8px"
-        ><input v-model="cam.flip_horizontal" type="checkbox" />{{ t('Flip horizontally') }}</label
+        ><input v-model="cam.flip_horizontal" type="checkbox" :disabled="camFromConf" />{{
+          t('Flip horizontally')
+        }}</label
       >
       <label class="row" style="gap: 8px"
-        ><input v-model="cam.flip_vertical" type="checkbox" />{{ t('Flip vertically') }}</label
+        ><input v-model="cam.flip_vertical" type="checkbox" :disabled="camFromConf" />{{ t('Flip vertically') }}</label
       >
       <label class="row" style="gap: 8px"
         ><input v-model="cam._fps" type="checkbox" />{{ t('Frames per second') }}</label
       >
       <label class="row" style="gap: 8px"
         >{{ t('Rotation')
-        }}<select v-model.number="cam.rotation" class="input" style="height: 32px">
+        }}<select v-model.number="cam.rotation" class="input" :disabled="camFromConf" style="height: 32px">
           <option v-for="r in [0, 90, 180, 270]" :key="r" :value="r">{{ r }}°</option>
         </select></label
       >
@@ -2083,6 +2102,12 @@ const consoleSample = (() => {
 </template>
 
 <style scoped>
+/* a camera from Moonraker's config: its own fields can't be changed here */
+.input:disabled,
+input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .zstep button {
   flex: 0 0 auto;
 }
