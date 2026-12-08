@@ -131,6 +131,10 @@ export const DEFAULT_SETTINGS = () => ({
   bottomNavOrder: [], // pages of the phone's bottom bar (first four) and its More menu, in order; empty = default
   hiddenCardsPrint: [],
   collapsed: {}, // card id -> true while folded to its header
+  topSave: 'always', // the Save Config button in the top bar: always | pending (only when there is something to save) | off
+  topUpload: true, // the Upload & Print button in the top bar
+  topLock: true, // the Lock button in the top bar (always shown while locked, or the screen could not be unlocked)
+  topPower: '', // a power device ([power] section) with its own on/off button in the top bar, or none
   machineFold: {}, // Machine page card id -> true while folded to its header
   // alerts for print events: sounds, a system notification while the tab is in the background, spoken text
   sound: {
@@ -293,6 +297,10 @@ export const LAYOUT_KEYS = [
   'stripPhoneOrder',
   'bottomNavOrder',
   'collapsed',
+  'topSave',
+  'topUpload',
+  'topLock',
+  'topPower',
 ];
 // Moonraker lists cameras from moonraker.conf first, then the saved ones in database (uid) order, and moves a
 // camera to the end when it is renamed, so the same two cameras could come back in a different order and

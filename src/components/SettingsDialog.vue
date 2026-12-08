@@ -1578,6 +1578,67 @@ const consoleSample = (() => {
                   </button>
                 </div>
               </div>
+              <h3 class="sec">{{ t('Top bar') }}</h3>
+              <div class="rw">
+                <div class="k">
+                  <b>{{ t('Save Config button') }}</b
+                  ><span>{{ t('On this screen. Save Config stays in the search either way.') }}</span>
+                </div>
+                <div class="seg v">
+                  <button
+                    v-for="[k, l] in [
+                      ['always', 'Always'],
+                      ['pending', 'When there is something to save'],
+                      ['off', 'Hidden'],
+                    ]"
+                    :key="k"
+                    :class="{ on: (state.settings.topSave || 'always') === k }"
+                    @click="state.settings.topSave = k"
+                  >
+                    {{ t(l) }}
+                  </button>
+                </div>
+              </div>
+              <div class="rw">
+                <div class="k">
+                  <b>{{ t('Upload & Print button') }}</b
+                  ><span>{{ t('On this screen. Files can still be uploaded on the Files page.') }}</span>
+                </div>
+                <Toggle
+                  :model-value="state.settings.topUpload !== false"
+                  :label="t('Upload & Print button')"
+                  @update:model-value="(v) => (state.settings.topUpload = v)"
+                />
+              </div>
+              <div v-if="state.power.length" class="rw">
+                <div class="k">
+                  <b>{{ t('Power button') }}</b
+                  ><span>{{
+                    t('On this screen. A power device switched from its own button, next to the power menu.')
+                  }}</span>
+                </div>
+                <select
+                  class="input"
+                  style="max-width: 260px"
+                  :aria-label="t('Power button')"
+                  :value="state.settings.topPower || ''"
+                  @change="state.settings.topPower = $event.target.value"
+                >
+                  <option value="">{{ t('None') }}</option>
+                  <option v-for="d in state.power" :key="d.device" :value="d.device">{{ prettyName(d.device) }}</option>
+                </select>
+              </div>
+              <div class="rw">
+                <div class="k">
+                  <b>{{ t('Lock button') }}</b
+                  ><span>{{ t('On this screen. While the screen is locked it shows anyway, to unlock it.') }}</span>
+                </div>
+                <Toggle
+                  :model-value="state.settings.topLock !== false"
+                  :label="t('Lock button')"
+                  @update:model-value="(v) => (state.settings.topLock = v)"
+                />
+              </div>
               <div class="rw">
                 <div class="k">
                   <b>{{ t('Favorites bar') }}</b
