@@ -694,6 +694,7 @@ mark {
 }
 .in {
   flex: 1;
+  min-width: 0; /* on a 320 px phone the field gives way instead of pushing Send off the card */
   display: flex;
   align-items: center;
   gap: 8px;

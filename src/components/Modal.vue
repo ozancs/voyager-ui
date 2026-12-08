@@ -109,6 +109,8 @@ const { down: dragDown, style: dragStyle } = useDragBox(dialog);
 .md {
   max-width: 100%;
   max-height: min(calc(90vh / var(--zoom, 1)), calc(100vh / var(--zoom, 1) - var(--tb-bottom, 0px) - 24px));
+  /* on a phone 100vh is the height with the browser's bars hidden: the visible height keeps Save on the screen */
+  max-height: min(calc(90dvh / var(--zoom, 1)), calc(100dvh / var(--zoom, 1) - var(--tb-bottom, 0px) - 24px));
   overflow: auto;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }

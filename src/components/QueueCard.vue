@@ -140,7 +140,8 @@ const thumb = (fn, big = false) => {
       <p v-if="jobs.length" class="mu" style="margin: 0">
         {{ t('The queue controls upcoming jobs. Automatic transitions depend on Moonraker configuration.') }}
       </p>
-      <div v-if="jobs.length" class="row">
+      <!-- wraps: a long translation of the start button moves to its own line instead of widening the column -->
+      <div v-if="jobs.length" class="row" style="flex-wrap: wrap">
         <span
           class="mono mu grow"
           style="font-size: 12px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"
