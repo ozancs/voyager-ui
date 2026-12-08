@@ -8,6 +8,8 @@
 //   B=firefox node scripts/layout-sweep.mjs     another browser engine (chromium, firefox, webkit)
 //   D='iPhone 13,iPad (gen 7)' node scripts/layout-sweep.mjs   Playwright devices (size, touch, user agent) for W
 //   P=print,idle,host:bare.local node scripts/layout-sweep.mjs  host:x = one of the demo's test printers (mock.js)
+// WebKit measures elements inside a zoomed card (v-fit) in other units: its "spills" and "overlap" findings on fitted
+// dashboard cards are false; check those by eye or with document.elementFromPoint
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

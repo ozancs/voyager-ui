@@ -1191,8 +1191,9 @@ onBeforeUnmount(() => tbObs?.disconnect());
     width: 32px;
   }
 }
-/* a 320 px phone (iPhone SE): no room for Reprint beside the bell and the menu; the print card still has it */
-@media (max-width: 360px) {
+/* a phone under 390 px (iPhone SE, mini, 8; Android at 360): no room for Reprint beside the bell and the menu; the
+   print card still has it */
+@media (max-width: 385px) {
   .pill:not(.job) .pbtn {
     display: none;
   }

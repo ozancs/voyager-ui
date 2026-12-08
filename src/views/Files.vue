@@ -273,8 +273,11 @@ async function preheat(f) {
 // right-click menu on a file or folder (or Shift+F10 on the focused row): the row's own actions in one list
 const ctx = ref(null); // { f, dir, x, y }
 const ctxEl = ref(null);
-// iPhone and iPad fire no contextmenu on a long press (Android does): a touch held still opens the same menu, and
-// the click that follows the release is dropped so it does not also open the folder
+// iPhone and iPad fire no contextmenu on a long press (Android does): a touch held still opens the same menu. The
+// click that follows the release is stopped at the window, before anything else sees it: it would close the menu
+// again (v-away) and open the folder. On a touch screen the rows are not draggable, or iOS would lift the row for a
+// drag instead
+const canDrag = !window.matchMedia?.('(pointer: coarse)').matches;
 let lpT = null,
   lpAt = null,
   lpFired = false;
@@ -292,14 +295,18 @@ function lpDown(e, f, dir = false) {
 function lpMove(e) {
   if (lpAt && Math.hypot(e.clientX - lpAt[0], e.clientY - lpAt[1]) > 10) clearTimeout(lpT);
 }
-const lpUp = () => clearTimeout(lpT);
-function lpClick(e) {
+function lpUp() {
+  clearTimeout(lpT);
   if (!lpFired) return;
   lpFired = false;
-  e.preventDefault();
-  e.stopImmediatePropagation();
+  const stop = (e) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  window.addEventListener('click', stop, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener('click', stop, true), 700);
 }
-onBeforeUnmount(lpUp);
+onBeforeUnmount(() => clearTimeout(lpT));
 async function showCtx(e, f, dir = false) {
   const r = e.currentTarget?.getBoundingClientRect?.();
   const x = e.clientX ?? r?.left ?? 0,
@@ -670,14 +677,13 @@ async function moveTo(dest) {
           :key="d.dirname"
           class="btn file-tile"
           :class="{ dropto: dragOver === d.dirname }"
-          draggable="true"
+          :draggable="canDrag"
           @click="open(d)"
           @contextmenu.prevent="showCtx($event, d, true)"
           @pointerdown="lpDown($event, d, true)"
           @pointermove="lpMove"
           @pointerup="lpUp"
           @pointercancel="lpUp"
-          @click.capture="lpClick"
           @dragstart="dragStart($event, d.dirname)"
           @dragover="dragOn($event, d.dirname)"
           @dragleave="dragOver = null"
@@ -690,13 +696,12 @@ async function moveTo(dest) {
           :key="f.filename"
           class="file-tile"
           :class="{ selected: picked.has(f.filename) }"
-          draggable="true"
+          :draggable="canDrag"
           @contextmenu.prevent="showCtx($event, f)"
           @pointerdown="lpDown($event, f)"
           @pointermove="lpMove"
           @pointerup="lpUp"
           @pointercancel="lpUp"
-          @click.capture="lpClick"
           @dragstart="dragStart($event, f.filename)"
         >
           <div class="file-image">
@@ -779,7 +784,7 @@ async function moveTo(dest) {
               class="click"
               :class="{ dropto: dragOver === d.dirname }"
               tabindex="0"
-              draggable="true"
+              :draggable="canDrag"
               @click="open(d)"
               @dragstart="dragStart($event, d.dirname)"
               @dragover="dragOn($event, d.dirname)"
@@ -791,7 +796,6 @@ async function moveTo(dest) {
               @pointermove="lpMove"
               @pointerup="lpUp"
               @pointercancel="lpUp"
-              @click.capture="lpClick"
               @keydown.shift.f10.prevent="showCtx($event, d, true)"
             >
               <td></td>
@@ -813,7 +817,7 @@ async function moveTo(dest) {
               class="click"
               :class="{ sel: sel === f.filename || picked.has(f.filename) }"
               tabindex="0"
-              draggable="true"
+              :draggable="canDrag"
               @dragstart="dragStart($event, f.filename)"
               @click="sel = f.filename"
               @dblclick="!isPrinting && print(f)"
@@ -822,7 +826,6 @@ async function moveTo(dest) {
               @pointermove="lpMove"
               @pointerup="lpUp"
               @pointercancel="lpUp"
-              @click.capture="lpClick"
               @keydown.shift.f10.prevent="showCtx($event, f)"
             >
               <td @click.stop>

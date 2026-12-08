@@ -7,14 +7,7 @@
 - Top bar: per screen, the Save Config button can show always, only when there is something to save, or not at all; the Upload & Print and Lock buttons can be hidden; a power device can have its own button, switched by holding it for a second (thanks DubMonstaa, #60)
 - Health: an on/off switch for the heater alerts (thanks DubMonstaa, #61)
 - iPhone and iPad: a long press on a file or folder opens its menu (Rename, Pin, Move), as a right-click does on a computer
-- Camera page: the Fullscreen button works in older Safari on iPad and Mac, and is not shown on an iPhone, where a page cannot go full screen
-- Small phones (320 px, like the first iPhone SE): the console's Send button, the printer settings cards and the top bar fit the screen
-- Long translations: the queue's start button no longer pushes the Files page sideways
-- Dialogs on a phone keep their buttons on the screen when the browser's bars are shown
-- Interface size other than 100 %: the right-click menu on the Machine page opens at the pointer
-- Controls card: an emptied number box goes back to the slider's value instead of sending the minimum
-- Speed and flow chart: a sideways trackpad swipe no longer zooms in
-- Camera sound preview works in Safari before 16
+- Phones, tablets, Safari and Firefox: bug fixes and improvements (small phones, long translations, dialogs on a phone, menus with Interface size, the Fullscreen button where full screen is not possible)
 
 ## 0.38.78
 
