@@ -256,6 +256,8 @@ export default {
  "Heater": "Isıtıcı",
  "Heater Bed": "Tabla",
  "Heaters": "Isıtıcılar",
+ "Heater alerts": "Isıtıcı uyarıları",
+ "Warn when a heater needs more power or time than it used to": "Bir ısıtıcı eskisinden daha fazla güç veya zaman gerektirdiğinde uyar",
  "Heating or settling…": "Isınıyor ya da oturuyor…",
  "Heightmap": "Yükseklik haritası",
  "Hide card": "Kartı gizle",

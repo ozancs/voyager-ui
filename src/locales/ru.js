@@ -218,6 +218,8 @@ export default {
  "Heater": "Нагреватель",
  "Heater Bed": "Нагреватель стола",
  "Heaters": "Нагреватели",
+ "Heater alerts": "Предупреждения нагревателей",
+ "Warn when a heater needs more power or time than it used to": "Предупреждать, когда нагревателю нужно больше мощности или времени, чем раньше",
  "Heating or settling…": "Нагрев или стабилизация…",
  "Heightmap": "Карта высот",
  "Hide card": "Скрыть карточку",

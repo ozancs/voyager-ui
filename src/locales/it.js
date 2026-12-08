@@ -218,6 +218,8 @@ export default {
  "Heater": "Riscaldatore",
  "Heater Bed": "Piatto riscaldato",
  "Heaters": "Riscaldatori",
+ "Heater alerts": "Avvisi riscaldatori",
+ "Warn when a heater needs more power or time than it used to": "Avvisa quando un riscaldatore richiede più potenza o tempo di prima",
  "Heating or settling\u2026": "Riscaldamento o assestamento…",
  "Heightmap": "Mappa di altezza",
  "Hide card": "Nascondi scheda",

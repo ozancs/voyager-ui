@@ -218,6 +218,8 @@ export default {
  "Heater": "히터",
  "Heater Bed": "히터 베드",
  "Heaters": "히터",
+ "Heater alerts": "히터 알림",
+ "Warn when a heater needs more power or time than it used to": "히터가 이전보다 더 많은 전력이나 시간을 필요로 할 때 경고",
  "Heating or settling…": "가열 또는 안정화 중…",
  "Heightmap": "높이맵",
  "Hide card": "카드 숨기기",

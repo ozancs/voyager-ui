@@ -733,8 +733,9 @@ export const healthIssues = computed(() => {
         msg: t('{name}: driver flags {flags}', { name: o.split(' ').pop(), flags: bad.join(', ') }),
       });
   }
-  for (const [n, list] of Object.entries(heaterTrend))
-    for (const f of list) out.push({ area: 'heat', key: n + f.kind, level: 'warn', msg: heaterFindingText(n, f) });
+  if (state.settings.heaterAlerts !== false)
+    for (const [n, list] of Object.entries(heaterTrend))
+      for (const f of list) out.push({ area: 'heat', key: n + f.kind, level: 'warn', msg: heaterFindingText(n, f) });
   for (const mt of dueMaintenance.value)
     out.push({ area: 'maint', key: mt.id, level: 'info', msg: t('Maintenance due: {name}', { name: t(mt.name) }) });
   return out;

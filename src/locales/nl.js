@@ -218,6 +218,8 @@ export default {
  "Heater": "Verwarming",
  "Heater Bed": "Bed",
  "Heaters": "Verwarmingen",
+ "Heater alerts": "Verwarmingswaarschuwingen",
+ "Warn when a heater needs more power or time than it used to": "Waarschuwen als een verwarming meer vermogen of tijd nodig heeft dan vroeger",
  "Heating or settling…": "Verwarmt of stabiliseert…",
  "Heightmap": "Hoogtekaart",
  "Hide card": "Kaart verbergen",

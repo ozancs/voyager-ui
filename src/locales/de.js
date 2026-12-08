@@ -218,6 +218,8 @@ export default {
  "Heater": "Heizung",
  "Heater Bed": "Heizbett",
  "Heaters": "Heizungen",
+ "Heater alerts": "Heizungswarnungen",
+ "Warn when a heater needs more power or time than it used to": "Warnen, wenn eine Heizung mehr Leistung oder Zeit braucht als früher",
  "Heating or settling…": "Heizt auf oder pendelt sich ein…",
  "Heightmap": "Höhenkarte",
  "Hide card": "Karte ausblenden",

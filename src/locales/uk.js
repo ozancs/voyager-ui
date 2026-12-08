@@ -218,6 +218,8 @@ export default {
  "Heater": "Нагрівач",
  "Heater Bed": "Нагрівач стола",
  "Heaters": "Нагрівачі",
+ "Heater alerts": "Попередження нагрівачів",
+ "Warn when a heater needs more power or time than it used to": "Попереджати, коли нагрівачу потрібно більше потужності чи часу, ніж раніше",
  "Heating or settling…": "Нагрів або стабілізація…",
  "Heightmap": "Карта висот",
  "Hide card": "Приховати картку",

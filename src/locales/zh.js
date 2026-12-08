@@ -218,6 +218,8 @@ export default {
  "Heater": "加热器",
  "Heater Bed": "热床",
  "Heaters": "加热器",
+ "Heater alerts": "加热器警报",
+ "Warn when a heater needs more power or time than it used to": "当加热器需要比以前更多的功率或时间时发出警告",
  "Heating or settling…": "加热或稳定中…",
  "Heightmap": "高度图",
  "Hide card": "隐藏卡片",
