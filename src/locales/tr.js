@@ -215,7 +215,7 @@ export default {
  "Save Config button": "Save Config düğmesi",
  "Upload & Print button": "Yükle ve Yazdır düğmesi",
  "On this screen. Save Config stays in the search either way.": "Bu ekranda. Save Config her durumda aramada kalır.",
- "On this screen. Files can still be uploaded on the Files page.": "Bu ekranda. Dosyalar Dosyalar sayfasından yüklenmeye devam edebilir.",
+ "On this screen. Files can still be uploaded on the Files page.": "Bu ekranda. Dosyalar yine Dosyalar sayfasından yüklenebilir.",
  "Favorites, dashboard layout, cards, presets, theme and all other UI settings in one file.": "Favoriler, pano düzeni, kartlar, ön ayarlar, tema ve diğer tüm arayüz ayarları tek dosyada.",
  "Favorites, presets and card settings go back to defaults.": "Favoriler, ön ayarlar ve kart ayarları varsayılana döner.",
  "Feedrate (mm/s)": "Hız (mm/s)",

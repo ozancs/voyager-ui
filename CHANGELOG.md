@@ -2,6 +2,11 @@
 
 ## 0.38.79
 
+- Toolhead (compact): on a short card the steps move to a column on the right instead of covering the arrows, and the card can no longer be made smaller than its buttons need (thanks DubMonstaa, #58)
+- Cameras: a camera set in Moonraker's config can be edited for Voyager's own options (frames per second, light button); its name, address, flips and rotation are shown read-only, since Moonraker changes them only in its config (thanks DubMonstaa, #59)
+- Top bar: per screen, the Save Config button can show always, only when there is something to save, or not at all; the Upload & Print and Lock buttons can be hidden; a power device can have its own button, switched by holding it for a second (thanks DubMonstaa, #60)
+- Health: an on/off switch for the heater alerts (thanks DubMonstaa, #61)
+
 ## 0.38.78
 
 - Picture in picture: the frame takes the big camera's own shape, so a camera mounted on its side gives a portrait frame like a phone video, and the small picture keeps its camera's shape too (no black band under it in full screen) (thanks Raidy)
