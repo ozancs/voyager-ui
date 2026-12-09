@@ -1586,6 +1586,28 @@ const consoleSample = (() => {
               <h3 class="sec">{{ t('Top bar') }}</h3>
               <div class="rw">
                 <div class="k">
+                  <b>{{ t('Print in the top bar') }}</b
+                  ><span>{{
+                    t("On this screen, while printing: the state, file and progress in the top bar's free space.")
+                  }}</span>
+                </div>
+                <Toggle v-model="state.settings.topPrint" :label="t('Print in the top bar')" />
+              </div>
+              <div class="rw">
+                <div class="k">
+                  <b>{{ t('Speed and flow in the top bar') }}</b
+                  ><span>{{
+                    t('On this screen, while printing: the last minute of speed and flow drawn over the print.')
+                  }}</span>
+                </div>
+                <Toggle
+                  :model-value="state.settings.topSpark !== false"
+                  :label="t('Speed and flow in the top bar')"
+                  @update:model-value="(v) => (state.settings.topSpark = v)"
+                />
+              </div>
+              <div class="rw">
+                <div class="k">
                   <b>{{ t('Save Config button') }}</b
                   ><span>{{ t('On this screen. Save Config stays in the search either way.') }}</span>
                 </div>

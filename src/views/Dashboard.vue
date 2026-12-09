@@ -587,6 +587,9 @@ function reload() {
   printSeed = mode.value === 'print' && !state.settings.layoutPrint ? shape(layout.value) : null;
 }
 watch(mode, reload);
+// editing the printing layout: the print cards and the top bar show an example print (printPreview.js)
+watchEffect(() => (state.editPrintLayout = !!state.editDash && mode.value === 'print'));
+onBeforeUnmount(() => (state.editPrintLayout = false));
 watch(() => Object.keys(MODULES).filter(away).join(), reload);
 // a restored settings file (or a reset, or Go back) replaces the settings as a whole: show its cards at once, so the
 // old layout still on screen is never written back over the restored one
