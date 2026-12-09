@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.38.82
+
 ## 0.38.81
 
 - Dashboard: folding a card with the arrow on its header hid the whole card instead of leaving its title (since 0.38.77)
