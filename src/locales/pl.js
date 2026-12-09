@@ -2815,4 +2815,7 @@ export default {
   "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "Układ telefonu: zmiany tutaj dotyczą tylko telefonu. Układ komputera zostaje bez zmian.",
   "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "Układ telefonu wraca do domyślnego: kolejność kart oraz ukryte karty i kafelki. Układ komputera zostaje bez zmian.",
   "The screen stays on only when the page is opened over https.": "Ekran pozostaje włączony tylko wtedy, gdy strona jest otwarta przez https.",
+  "Updates": "Aktualizacje",
+  "No updates": "Brak aktualizacji",
+  "{n} updates": "Aktualizacje: {n}",
 }

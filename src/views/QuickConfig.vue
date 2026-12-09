@@ -2,6 +2,8 @@
 // Printer settings page: the config options the user picked (settings.quickConfig) as a form, read from the
 // live config. Saving finds each option in the config files, writes it (backup first) and can restart Klipper.
 import SearchSelect from '../components/SearchSelect.vue';
+import FoldCard from '../components/FoldCard.vue';
+import CardCollapse from '../components/CardCollapse.vue';
 import { ref, computed } from 'vue';
 import Icon from '../components/Icon.vue';
 import Modal from '../components/Modal.vue';
@@ -104,38 +106,41 @@ function addField() {
       </button>
     </div>
     <div class="grid3">
-      <section v-for="(fields, sec) in groups" :key="sec" class="card">
-        <div class="card-h">
-          <h2 class="mono" style="font-size: 14px">[{{ sec }}]</h2>
-        </div>
-        <div class="g2">
-          <label v-for="f in fields" :key="f.key" class="fld">
-            <span class="row" style="justify-content: space-between"
-              ><span class="k mono">{{ f.key }}</span
-              ><button
-                class="btn clear ibtn sm rm"
-                :aria-label="t('Remove {k}', { k: f.key })"
-                @click.prevent="removeField(f)"
-              >
-                <Icon name="x" :size="12" /></button
-            ></span>
-            <span class="ib" :class="{ ch: drafts[id(f)] !== undefined && drafts[id(f)] !== displayed(f) }">
-              <input
-                :value="drafts[id(f)] ?? displayed(f)"
-                :disabled="saving"
-                @input="drafts[id(f)] = $event.target.value"
-                :aria-label="f.key"
-                spellcheck="false"
-              />
-              <span v-if="f.unit" class="u">{{ f.unit }}</span>
-            </span>
-            <span v-if="pending(f)" class="was mono">{{ t('Active value: {value}', { value: current(f) }) }}</span>
-            <span v-if="drafts[id(f)] !== undefined && drafts[id(f)] !== displayed(f)" class="was mono">{{
-              t('was {v}', { v: current(f) })
-            }}</span>
-          </label>
-        </div>
-      </section>
+      <FoldCard v-for="(fields, sec) in groups" :key="sec" page="quickconfig" :id="sec" phone>
+        <section class="card">
+          <div class="card-h">
+            <h2 class="mono" style="font-size: 14px">[{{ sec }}]</h2>
+            <CardCollapse />
+          </div>
+          <div class="g2">
+            <label v-for="f in fields" :key="f.key" class="fld">
+              <span class="row" style="justify-content: space-between"
+                ><span class="k mono">{{ f.key }}</span
+                ><button
+                  class="btn clear ibtn sm rm"
+                  :aria-label="t('Remove {k}', { k: f.key })"
+                  @click.prevent="removeField(f)"
+                >
+                  <Icon name="x" :size="12" /></button
+              ></span>
+              <span class="ib" :class="{ ch: drafts[id(f)] !== undefined && drafts[id(f)] !== displayed(f) }">
+                <input
+                  :value="drafts[id(f)] ?? displayed(f)"
+                  :disabled="saving"
+                  @input="drafts[id(f)] = $event.target.value"
+                  :aria-label="f.key"
+                  spellcheck="false"
+                />
+                <span v-if="f.unit" class="u">{{ f.unit }}</span>
+              </span>
+              <span v-if="pending(f)" class="was mono">{{ t('Active value: {value}', { value: current(f) }) }}</span>
+              <span v-if="drafts[id(f)] !== undefined && drafts[id(f)] !== displayed(f)" class="was mono">{{
+                t('was {v}', { v: current(f) })
+              }}</span>
+            </label>
+          </div>
+        </section>
+      </FoldCard>
     </div>
     <div v-if="!Object.keys(groups).length" class="empty">
       {{ t('No fields match your config yet. Use “Add field”.') }}

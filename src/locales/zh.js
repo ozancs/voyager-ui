@@ -2815,4 +2815,7 @@ export default {
   "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "手机布局：此处的更改只应用于手机。电脑布局保持不变。",
   "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "手机布局恢复默认：卡片顺序以及隐藏的卡片和图块。电脑布局保持不变。",
   "The screen stays on only when the page is opened over https.": "只有通过 https 打开页面时，屏幕才会保持常亮。",
+  "Updates": "更新",
+  "No updates": "没有更新",
+  "{n} updates": "{n} 个更新",
 }

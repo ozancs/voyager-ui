@@ -2833,4 +2833,7 @@ export default {
   "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "Telefon düzeni: buradaki değişiklikler yalnızca telefona uygulanır. Bilgisayar düzeni olduğu gibi kalır.",
   "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "Telefon düzeni varsayılana döner: kart sırası, gizlenen kartlar ve kutucuklar. Bilgisayar düzeni olduğu gibi kalır.",
   "The screen stays on only when the page is opened over https.": "Ekran yalnızca sayfa https ile açıldığında açık kalır.",
+  "Updates": "Güncellemeler",
+  "No updates": "Güncelleme yok",
+  "{n} updates": "{n} güncelleme",
 }

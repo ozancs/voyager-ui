@@ -4,6 +4,8 @@
 // its parameters, follows its console output and shows the numbers that matter. Values Klipper keeps for
 // SAVE_CONFIG (PID, shaper) can be saved from here; the Shake&Tune tab is its own page (ShakeTune.vue).
 import { ref, computed, watchEffect, watch, defineAsyncComponent } from 'vue';
+import FoldCard from '../components/FoldCard.vue';
+import CardCollapse from '../components/CardCollapse.vue';
 import Icon from '../components/Icon.vue';
 import ShakeTune from './ShakeTune.vue';
 import ShaperGraphs from '../components/ShaperGraphs.vue';
@@ -163,93 +165,102 @@ function applyShaper(r) {
 
       <div class="side-col">
         <CalibSide part="status" />
-        <section v-if="item" class="card">
-          <div class="card-h">
-            <h2>{{ item.free ? item.name : t(item.name) }}</h2>
-          </div>
-          <div v-if="shown.length || item.free" class="params">
-            <label v-for="p in shown" :key="item.cmd + p.k" class="pr">
-              <span class="mono">{{ p.k }}<i v-if="p.req" class="mu">*</i></span>
-              <select v-if="p.opts && p.opts(ctx).length" v-model="v[p.k]" class="input mono" :aria-label="p.k">
-                <option v-if="!p.req" value="">{{ p.def || t('default') }}</option>
-                <option v-for="o in p.opts(ctx).filter(Boolean)" :key="o" :value="o">{{ o }}</option>
-              </select>
-              <input
-                v-else
-                v-model="v[p.k]"
-                class="input mono"
-                :placeholder="p.def || t('optional')"
-                spellcheck="false"
-                :aria-label="p.k"
-              />
-              <span class="mu sm">{{ p.hint }}</span>
-            </label>
-            <label v-if="item.free" class="pr wide">
-              <span class="mu sm">{{ t('Parameters') }}</span>
-              <input
-                v-model="extra[item.cmd]"
-                class="input mono"
-                placeholder="KEY=value"
-                spellcheck="false"
-                :aria-label="t('Parameters')"
-              />
-            </label>
-          </div>
-          <code class="cl">{{ cmdLine }}</code>
-          <div v-if="item.home && !homed" class="warnrow sm">
-            <span class="mu">{{ t('The printer is not homed.') }}</span>
-            <button class="btn" :disabled="isPrinting" @click="gcode('G28')">
-              <Icon name="home" :size="16" />{{ t('Home all') }}
-            </button>
-          </div>
-          <button
-            class="btn lg acc"
-            :disabled="isPrinting || run?.running || missing.length > 0 || invalid.length > 0"
-            @click="start"
-          >
-            <Icon :name="run?.running ? 'refresh' : 'play'" :class="{ spin: run?.running }" :size="18" />{{
-              run?.running ? t('Running…') : t('Run')
-            }}
-          </button>
-          <p v-if="invalid.length" class="mu sm" style="margin: 0; color: var(--dg)">
-            {{ t('Only letters, numbers, dot, minus and underscore: {list}', { list: invalid.join(', ') }) }}
-          </p>
-          <p v-if="missing.length" class="mu sm" style="margin: 0">
-            {{ t('Fill in: {list}', { list: missing.join(', ') }) }}
-          </p>
-        </section>
-
-        <section v-if="run" class="card">
-          <div class="card-h">
-            <h2>{{ t('Result') }}</h2>
-            <span class="mono mu sm">{{ run.cmd }}</span>
-          </div>
-          <ShaperResults v-if="result.fitted.length" :fitted="result.fitted" />
-          <div v-for="(r, i) in result.fitted.length ? [] : result.shapers" :key="'s' + i" class="rec">
-            <div class="grow">
-              <b class="mono">{{ r.axis.toUpperCase() }} · {{ r.type.toUpperCase() }} @ {{ r.freq }} Hz</b>
-              <span v-if="r.maxAccel" class="mu sm">max_accel ≤ {{ r.maxAccel }}</span>
+        <FoldCard page="calibrations" id="item" phone>
+          <section v-if="item" class="card">
+            <div class="card-h">
+              <h2>{{ item.free ? item.name : t(item.name) }}</h2>
+              <CardCollapse />
             </div>
-            <button class="btn" :data-tip="t('SET_INPUT_SHAPER, until Klipper restarts')" @click="applyShaper(r)">
-              {{ t('Apply') }}
+            <div v-if="shown.length || item.free" class="params">
+              <label v-for="p in shown" :key="item.cmd + p.k" class="pr">
+                <span class="mono">{{ p.k }}<i v-if="p.req" class="mu">*</i></span>
+                <select v-if="p.opts && p.opts(ctx).length" v-model="v[p.k]" class="input mono" :aria-label="p.k">
+                  <option v-if="!p.req" value="">{{ p.def || t('default') }}</option>
+                  <option v-for="o in p.opts(ctx).filter(Boolean)" :key="o" :value="o">{{ o }}</option>
+                </select>
+                <input
+                  v-else
+                  v-model="v[p.k]"
+                  class="input mono"
+                  :placeholder="p.def || t('optional')"
+                  spellcheck="false"
+                  :aria-label="p.k"
+                />
+                <span class="mu sm">{{ p.hint }}</span>
+              </label>
+              <label v-if="item.free" class="pr wide">
+                <span class="mu sm">{{ t('Parameters') }}</span>
+                <input
+                  v-model="extra[item.cmd]"
+                  class="input mono"
+                  placeholder="KEY=value"
+                  spellcheck="false"
+                  :aria-label="t('Parameters')"
+                />
+              </label>
+            </div>
+            <code class="cl">{{ cmdLine }}</code>
+            <div v-if="item.home && !homed" class="warnrow sm">
+              <span class="mu">{{ t('The printer is not homed.') }}</span>
+              <button class="btn" :disabled="isPrinting" @click="gcode('G28')">
+                <Icon name="home" :size="16" />{{ t('Home all') }}
+              </button>
+            </div>
+            <button
+              class="btn lg acc"
+              :disabled="isPrinting || run?.running || missing.length > 0 || invalid.length > 0"
+              @click="start"
+            >
+              <Icon :name="run?.running ? 'refresh' : 'play'" :class="{ spin: run?.running }" :size="18" />{{
+                run?.running ? t('Running…') : t('Run')
+              }}
             </button>
-          </div>
-          <table v-if="result.rows.length" class="rows">
-            <tr v-for="(r, i) in result.rows" :key="i">
-              <td class="mu">{{ r[0] }}</td>
-              <td class="mono">{{ r[1] }}</td>
-            </tr>
-          </table>
-          <pre class="log">{{ runLines.slice(-14).join('\n') || (run.running ? t('Waiting for output…') : '') }}</pre>
-        </section>
+            <p v-if="invalid.length" class="mu sm" style="margin: 0; color: var(--dg)">
+              {{ t('Only letters, numbers, dot, minus and underscore: {list}', { list: invalid.join(', ') }) }}
+            </p>
+            <p v-if="missing.length" class="mu sm" style="margin: 0">
+              {{ t('Fill in: {list}', { list: missing.join(', ') }) }}
+            </p>
+          </section>
+        </FoldCard>
 
-        <section v-if="lastShaper" class="card">
-          <div class="card-h">
-            <h2>{{ t('Last input shaper result') }}</h2>
-            <span class="mono mu sm">{{ fmtClock(lastShaper.time * 1000) }}</span>
-          </div>
-          <ShaperResults :fitted="lastShaper.fitted" />
-        </section>
+        <FoldCard page="calibrations" id="result" phone>
+          <section v-if="run" class="card">
+            <div class="card-h">
+              <h2>{{ t('Result') }}</h2>
+              <span class="mono mu sm">{{ run.cmd }}</span>
+              <CardCollapse />
+            </div>
+            <ShaperResults v-if="result.fitted.length" :fitted="result.fitted" />
+            <div v-for="(r, i) in result.fitted.length ? [] : result.shapers" :key="'s' + i" class="rec">
+              <div class="grow">
+                <b class="mono">{{ r.axis.toUpperCase() }} · {{ r.type.toUpperCase() }} @ {{ r.freq }} Hz</b>
+                <span v-if="r.maxAccel" class="mu sm">max_accel ≤ {{ r.maxAccel }}</span>
+              </div>
+              <button class="btn" :data-tip="t('SET_INPUT_SHAPER, until Klipper restarts')" @click="applyShaper(r)">
+                {{ t('Apply') }}
+              </button>
+            </div>
+            <table v-if="result.rows.length" class="rows">
+              <tr v-for="(r, i) in result.rows" :key="i">
+                <td class="mu">{{ r[0] }}</td>
+                <td class="mono">{{ r[1] }}</td>
+              </tr>
+            </table>
+            <pre class="log">{{ runLines.slice(-14).join('\n') || (run.running ? t('Waiting for output…') : '') }}</pre>
+          </section>
+        </FoldCard>
+
+        <FoldCard page="calibrations" id="shaper" phone>
+          <section v-if="lastShaper" class="card">
+            <div class="card-h">
+              <h2>{{ t('Last input shaper result') }}</h2>
+              <span class="mono mu sm">{{ fmtClock(lastShaper.time * 1000) }}</span>
+              <CardCollapse />
+            </div>
+            <ShaperResults :fitted="lastShaper.fitted" />
+          </section>
+        </FoldCard>
         <ShaperGraphs v-if="tab.key === 'shaper'" />
         <section v-if="savePending" class="card">
           <p class="sm" style="margin: 0">{{ t('Klipper has new values waiting for SAVE_CONFIG.') }}</p>

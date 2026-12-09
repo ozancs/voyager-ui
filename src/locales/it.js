@@ -2815,4 +2815,7 @@ export default {
   "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "Layout telefono: le modifiche qui valgono solo per il telefono. Il layout del computer resta com'è.",
   "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "Il layout del telefono torna predefinito: ordine delle schede, schede e riquadri nascosti. Il layout del computer resta com'è.",
   "The screen stays on only when the page is opened over https.": "Lo schermo resta acceso solo se la pagina è aperta in https.",
+  "Updates": "Aggiornamenti",
+  "No updates": "Nessun aggiornamento",
+  "{n} updates": "{n} aggiornamenti",
 }

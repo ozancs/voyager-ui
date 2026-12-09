@@ -2815,4 +2815,7 @@ export default {
   "Phone layout: changes here apply to the phone only. The computer layout stays as it is.": "휴대폰 레이아웃: 여기서 바꾼 내용은 휴대폰에만 적용됩니다. 컴퓨터 레이아웃은 그대로입니다.",
   "The phone layout goes back to default: card order, and the cards and tiles left out. The computer layout stays as it is.": "휴대폰 레이아웃이 기본값으로 돌아갑니다: 카드 순서, 숨긴 카드와 타일. 컴퓨터 레이아웃은 그대로입니다.",
   "The screen stays on only when the page is opened over https.": "페이지를 https로 열었을 때만 화면이 켜진 상태로 유지됩니다.",
+  "Updates": "업데이트",
+  "No updates": "업데이트 없음",
+  "{n} updates": "업데이트 {n}개",
 }

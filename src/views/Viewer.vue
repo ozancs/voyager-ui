@@ -5,6 +5,8 @@
 // position, the layer slider by layer. Following the running print draws it up to where the printer is, with the
 // nozzle at the toolhead position. Clicking an object of the running print picks it for exclusion.
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
+import FoldCard from '../components/FoldCard.vue';
+import CardCollapse from '../components/CardCollapse.vue';
 import { readGcodeText, is3mf, isGcodeFile } from '../gcode3mf';
 import Icon from '../components/Icon.vue';
 import ObjectMap from '../components/ObjectMap.vue';
@@ -773,119 +775,128 @@ onBeforeUnmount(() => {
       </template>
     </section>
     <div class="side-col">
-      <section class="card">
-        <div class="card-h">
-          <h2>{{ t('Current print') }}</h2>
-          <span class="chip" style="text-transform: capitalize"><i></i>{{ t(printState) }}</span>
-        </div>
-        <div class="row" style="align-items: baseline">
-          <b style="font-size: 32px">{{ layerInfo.labels.cur }}</b
-          ><span class="mono mu"
-            >/ {{ layerInfo.labels.total }} · Z {{ (S('gcode_move').gcode_position?.[2] ?? 0).toFixed(2) }}</span
-          >
-        </div>
-        <div v-if="active && file === curPrint" class="row" style="justify-content: space-between">
-          <span>{{ t('Follow print') }}</span
-          ><Toggle v-model="follow" :label="t('Follow print')" />
-        </div>
-        <div class="row" style="justify-content: space-between">
-          <span>{{ t('Show nozzle') }}</span
-          ><Toggle v-model="showNozzle" :label="t('Show nozzle')" />
-        </div>
-        <div class="row" style="justify-content: space-between">
-          <span>{{ t('Show travel moves') }}</span
-          ><Toggle v-model="travel" :label="t('Show travel')" />
-        </div>
-        <div class="col" style="gap: 6px">
-          <label class="row">
-            <span class="grow">{{ t('Visible layers') }}</span>
-            <select v-model.number="layerWindow" class="input">
-              <option :value="0">{{ t('All') }}</option>
-              <option :value="1">{{ t('Active layer only') }}</option>
-              <option :value="5">{{ t('Last five layers') }}</option>
-            </select>
-          </label>
-          <span>{{ t('Colour') }}</span>
-          <div class="seg">
-            <button :class="{ on: colorMode === 2 }" @click="colorMode = 2">{{ t('Feature') }}</button>
-            <button :class="{ on: colorMode === 1 }" @click="colorMode = 1">{{ t('Speed') }}</button>
-            <button :class="{ on: colorMode === 0 }" @click="colorMode = 0">{{ t('Extruder') }}</button>
+      <FoldCard page="viewer" id="current" phone>
+        <section class="card">
+          <div class="card-h">
+            <h2>{{ t('Current print') }}</h2>
+            <span class="chip" style="text-transform: capitalize"><i></i>{{ t(printState) }}</span>
+            <CardCollapse />
           </div>
-          <label class="row">
-            <span class="grow">{{ t('Render quality') }}</span>
-            <select v-model.number="quality" class="input">
-              <option v-for="[v, l] in QUALITIES" :key="v" :value="v">{{ t(l) }}</option>
-            </select>
-          </label>
+          <div class="row" style="align-items: baseline">
+            <b style="font-size: 32px">{{ layerInfo.labels.cur }}</b
+            ><span class="mono mu"
+              >/ {{ layerInfo.labels.total }} · Z {{ (S('gcode_move').gcode_position?.[2] ?? 0).toFixed(2) }}</span
+            >
+          </div>
+          <div v-if="active && file === curPrint" class="row" style="justify-content: space-between">
+            <span>{{ t('Follow print') }}</span
+            ><Toggle v-model="follow" :label="t('Follow print')" />
+          </div>
           <div class="row" style="justify-content: space-between">
-            <span>{{ t('Round extrusions (slower)') }}</span
-            ><Toggle v-model="hd" :label="t('Round extrusions (slower)')" />
+            <span>{{ t('Show nozzle') }}</span
+            ><Toggle v-model="showNozzle" :label="t('Show nozzle')" />
           </div>
-        </div>
-      </section>
-      <section class="card">
-        <div class="card-h">
-          <h2>{{ t('Objects') }}</h2>
-          <button class="btn out" :disabled="!eo.objects?.length || !active" @click="askExclude()">
-            <Icon name="excl" :size="16" />{{ t('Exclude…') }}
-          </button>
-        </div>
-        <div v-if="!eo.objects?.length" class="empty">{{ t('No object labels in this print.') }}</div>
-        <div v-for="o in eo.objects" :key="o.name" class="row" style="height: 32px">
-          <span
-            class="mono grow"
-            :style="{
-              fontSize: '12px',
-              color: eo.excluded_objects?.includes(o.name)
-                ? 'var(--mu)'
-                : o.name === eo.current_object
-                  ? 'var(--ac)'
-                  : 'var(--tx)',
-              textDecoration: eo.excluded_objects?.includes(o.name) ? 'line-through' : 'none',
-            }"
-            >{{ o.name }}</span
-          >
-        </div>
-      </section>
-      <section class="card fls">
-        <div class="card-h">
-          <h2>{{ t('G-code Files') }}</h2>
-        </div>
-        <input
-          v-model="fq"
-          class="input"
-          type="search"
-          :placeholder="t('Search files')"
-          :aria-label="t('Search files')"
-        />
-        <div class="fl">
-          <button
-            v-for="f in shownFiles"
-            :key="f.path"
-            class="fr"
-            :class="{ on: f.path === file }"
-            :aria-current="f.path === file || undefined"
-            @click="load(f.path)"
-          >
-            <span class="th"
-              ><img
-                v-if="thumbOf(f.path)"
-                v-zoom="thumbOf(f.path, true)"
-                :src="thumbOf(f.path)"
-                alt=""
-                loading="lazy" /><Icon v-else name="cube" :size="16"
-            /></span>
-            <span class="col" style="gap: 1px; min-width: 0">
-              <b class="ell">{{ f.path }}</b>
-              <span class="mono mu ell sm"
-                >{{ meta[f.path]?.estimated_time ? fmtTime(meta[f.path].estimated_time) + ' · ' : ''
-                }}{{ fmtDate(f.modified) }}</span
-              >
-            </span>
-          </button>
-          <div v-if="!shownFiles.length" class="empty">{{ t('No match') }}</div>
-        </div>
-      </section>
+          <div class="row" style="justify-content: space-between">
+            <span>{{ t('Show travel moves') }}</span
+            ><Toggle v-model="travel" :label="t('Show travel')" />
+          </div>
+          <div class="col" style="gap: 6px">
+            <label class="row">
+              <span class="grow">{{ t('Visible layers') }}</span>
+              <select v-model.number="layerWindow" class="input">
+                <option :value="0">{{ t('All') }}</option>
+                <option :value="1">{{ t('Active layer only') }}</option>
+                <option :value="5">{{ t('Last five layers') }}</option>
+              </select>
+            </label>
+            <span>{{ t('Colour') }}</span>
+            <div class="seg">
+              <button :class="{ on: colorMode === 2 }" @click="colorMode = 2">{{ t('Feature') }}</button>
+              <button :class="{ on: colorMode === 1 }" @click="colorMode = 1">{{ t('Speed') }}</button>
+              <button :class="{ on: colorMode === 0 }" @click="colorMode = 0">{{ t('Extruder') }}</button>
+            </div>
+            <label class="row">
+              <span class="grow">{{ t('Render quality') }}</span>
+              <select v-model.number="quality" class="input">
+                <option v-for="[v, l] in QUALITIES" :key="v" :value="v">{{ t(l) }}</option>
+              </select>
+            </label>
+            <div class="row" style="justify-content: space-between">
+              <span>{{ t('Round extrusions (slower)') }}</span
+              ><Toggle v-model="hd" :label="t('Round extrusions (slower)')" />
+            </div>
+          </div>
+        </section>
+      </FoldCard>
+      <FoldCard page="viewer" id="objects" phone>
+        <section class="card">
+          <div class="card-h">
+            <h2>{{ t('Objects') }}</h2>
+            <button class="btn out" :disabled="!eo.objects?.length || !active" @click="askExclude()">
+              <Icon name="excl" :size="16" />{{ t('Exclude…') }}
+            </button>
+            <CardCollapse />
+          </div>
+          <div v-if="!eo.objects?.length" class="empty">{{ t('No object labels in this print.') }}</div>
+          <div v-for="o in eo.objects" :key="o.name" class="row" style="height: 32px">
+            <span
+              class="mono grow"
+              :style="{
+                fontSize: '12px',
+                color: eo.excluded_objects?.includes(o.name)
+                  ? 'var(--mu)'
+                  : o.name === eo.current_object
+                    ? 'var(--ac)'
+                    : 'var(--tx)',
+                textDecoration: eo.excluded_objects?.includes(o.name) ? 'line-through' : 'none',
+              }"
+              >{{ o.name }}</span
+            >
+          </div>
+        </section>
+      </FoldCard>
+      <FoldCard page="viewer" id="files" phone>
+        <section class="card fls">
+          <div class="card-h">
+            <h2>{{ t('G-code Files') }}</h2>
+            <CardCollapse />
+          </div>
+          <input
+            v-model="fq"
+            class="input"
+            type="search"
+            :placeholder="t('Search files')"
+            :aria-label="t('Search files')"
+          />
+          <div class="fl">
+            <button
+              v-for="f in shownFiles"
+              :key="f.path"
+              class="fr"
+              :class="{ on: f.path === file }"
+              :aria-current="f.path === file || undefined"
+              @click="load(f.path)"
+            >
+              <span class="th"
+                ><img
+                  v-if="thumbOf(f.path)"
+                  v-zoom="thumbOf(f.path, true)"
+                  :src="thumbOf(f.path)"
+                  alt=""
+                  loading="lazy" /><Icon v-else name="cube" :size="16"
+              /></span>
+              <span class="col" style="gap: 1px; min-width: 0">
+                <b class="ell">{{ f.path }}</b>
+                <span class="mono mu ell sm"
+                  >{{ meta[f.path]?.estimated_time ? fmtTime(meta[f.path].estimated_time) + ' · ' : ''
+                  }}{{ fmtDate(f.modified) }}</span
+                >
+              </span>
+            </button>
+            <div v-if="!shownFiles.length" class="empty">{{ t('No match') }}</div>
+          </div>
+        </section>
+      </FoldCard>
     </div>
   </div>
 </template>

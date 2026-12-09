@@ -2,6 +2,9 @@
 
 ## 0.38.80
 
+- Phone: the cards on the Machine, Health, Heightmap, Camera, G-code Viewer, Shake&Tune, Calibrations and Printer settings pages fold to their header with the arrow on the right, so a card you do not need no longer has to be scrolled past (remembered per browser). On the Machine page the Config Files card folds too, on every screen
+- Dashboard: an Updates card, a small tile like the Phoenix one. It shows a tick and "No updates" when everything is current, otherwise how many and which. Update all asks first, and a tap on the tile opens the list to update one by one
+
 ## 0.38.79
 
 - Toolhead (compact): on a short card the steps move to a column on the right instead of covering the arrows, and the card can no longer be made smaller than its buttons need (thanks DubMonstaa, #58)

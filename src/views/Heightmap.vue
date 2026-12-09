@@ -2,6 +2,8 @@
 // Bed mesh page: 3D (Surface3D) or 2D view of the probed or interpolated mesh, statistics, profiles
 // (load, save, remove), calibrate, colour palette and range settings.
 import { computed, ref, watch } from 'vue';
+import FoldCard from '../components/FoldCard.vue';
+import CardCollapse from '../components/CardCollapse.vue';
 import Icon from '../components/Icon.vue';
 import Modal from '../components/Modal.vue';
 import { defineAsyncComponent } from 'vue';
@@ -202,144 +204,155 @@ async function removeProfile(p) {
       </div>
     </section>
     <div class="side-col">
-      <section class="card">
-        <div class="card-h">
-          <h2>{{ t('Mesh') }}</h2>
-        </div>
-        <div v-if="stats" class="st">
-          <div>
-            <span class="lbl">{{ t('Max') }}</span
-            ><b class="mono" style="color: var(--ac)">{{ stats.mx.toFixed(3) }}</b>
+      <FoldCard page="heightmap" id="mesh" phone>
+        <section class="card">
+          <div class="card-h">
+            <h2>{{ t('Mesh') }}</h2>
+            <CardCollapse />
           </div>
-          <div>
-            <span class="lbl">{{ t('Min') }}</span
-            ><b class="mono" style="color: var(--bl)">{{ stats.mn.toFixed(3) }}</b>
-          </div>
-          <div>
-            <span class="lbl">{{ t('Range') }}</span
-            ><b class="mono">{{ stats.range.toFixed(3) }}</b>
-          </div>
-          <div>
-            <span class="lbl">{{ t('Points') }}</span
-            ><b class="mono">{{ stats.cols }}×{{ stats.rows }}</b>
-          </div>
-        </div>
-        <div class="g2">
-          <button class="btn lg acc" :disabled="isPrinting" @click="gcode('BED_MESH_CALIBRATE')">
-            <Icon name="mesh" :stroke="2.4" />{{ t('Calibrate') }}
-          </button>
-          <button class="btn lg" :disabled="!bm.profile_name || isPrinting" @click="gcode('BED_MESH_CLEAR')">
-            <Icon name="x" :stroke="2.4" />{{ t('Clear') }}
-          </button>
-        </div>
-        <button v-if="level" class="btn lg lvl" :disabled="isPrinting" @click="runLevel">
-          <Icon name="tilt" :stroke="2.4" />{{ t(level.label)
-          }}<Icon v-if="level.applied" name="check" :size="14" :stroke="2.6" />
-        </button>
-      </section>
-      <section class="card">
-        <div class="card-h">
-          <h2>{{ t('Profiles') }}</h2>
-          <button class="btn" :disabled="!matrix" @click="showSave = true">
-            <Icon name="save" :size="16" />{{ t('Save as') }}
-          </button>
-        </div>
-        <div v-if="!profiles.length" class="empty">{{ t('No saved profiles') }}</div>
-        <div v-for="p in profiles" :key="p" class="pr">
-          <b class="grow">{{ p }}</b>
-          <span v-if="p === bm.profile_name" class="chip" style="color: var(--tx)"><i></i>{{ t('Active') }}</span>
-          <button v-else class="btn" :disabled="isPrinting" @click="gcode(`BED_MESH_PROFILE LOAD=&quot;${p}&quot;`)">
-            {{ t('Load') }}
-          </button>
-          <button class="btn clear ibtn sm" :aria-label="t('Remove')" @click="removeProfile(p)">
-            <Icon name="trash" :size="16" />
-          </button>
-        </div>
-        <span class="mu" style="font-size: 12px">{{
-          t('Removing or saving a profile needs SAVE_CONFIG to persist.')
-        }}</span>
-      </section>
-      <section class="card">
-        <div class="card-h">
-          <h2>{{ t('View') }}</h2>
-        </div>
-        <div class="vo">
-          <div class="row" style="justify-content: space-between">
-            <span>{{ t('Colour range') }}</span>
-            <div class="seg" style="width: 150px">
-              <button :class="{ on: hv.colorAuto }" @click="hv.colorAuto = true">{{ t('Auto') }}</button
-              ><button :class="{ on: !hv.colorAuto }" @click="hv.colorAuto = false">{{ t('Manual') }}</button>
+          <div v-if="stats" class="st">
+            <div>
+              <span class="lbl">{{ t('Max') }}</span
+              ><b class="mono" style="color: var(--ac)">{{ stats.mx.toFixed(3) }}</b>
+            </div>
+            <div>
+              <span class="lbl">{{ t('Min') }}</span
+              ><b class="mono" style="color: var(--bl)">{{ stats.mn.toFixed(3) }}</b>
+            </div>
+            <div>
+              <span class="lbl">{{ t('Range') }}</span
+              ><b class="mono">{{ stats.range.toFixed(3) }}</b>
+            </div>
+            <div>
+              <span class="lbl">{{ t('Points') }}</span
+              ><b class="mono">{{ stats.cols }}×{{ stats.rows }}</b>
             </div>
           </div>
-          <template v-if="!hv.colorAuto">
-            <NumField
-              v-model="hv.colorLim"
-              apply-on-blur
-              :label="t('Colour range ±')"
-              unit="mm"
-              :step="0.01"
-              :min="0.005"
-              :max="5"
-              :decimals="3"
-            />
-            <Rng
-              :value="Math.min(hv.colorLim, 1)"
-              :min="0.005"
-              :max="1"
-              :step="0.005"
-              :label="t('Colour range ±')"
-              @input="hv.colorLim = $event"
-            />
-          </template>
-          <div class="row" style="justify-content: space-between">
-            <span>{{ t('Colours') }}</span
-            ><select
-              class="input"
-              style="width: 170px; height: 36px"
-              :value="hv.palette || 'voyager'"
-              :aria-label="t('Colours')"
-              @change="hv.palette = $event.target.value"
-            >
-              <option v-for="(p, k) in PALETTES" :key="k" :value="k">{{ t(p.name) }}</option>
-            </select>
+          <div class="g2">
+            <button class="btn lg acc" :disabled="isPrinting" @click="gcode('BED_MESH_CALIBRATE')">
+              <Icon name="mesh" :stroke="2.4" />{{ t('Calibrate') }}
+            </button>
+            <button class="btn lg" :disabled="!bm.profile_name || isPrinting" @click="gcode('BED_MESH_CLEAR')">
+              <Icon name="x" :stroke="2.4" />{{ t('Clear') }}
+            </button>
           </div>
-          <div
-            class="pv"
-            :style="{ background: 'linear-gradient(90deg,' + PALETTES[hv.palette || 'voyager'].stops.join(',') + ')' }"
-          ></div>
-          <div class="row" style="justify-content: space-between">
-            <span>{{ t('Wireframe (3D)') }}</span
-            ><Toggle v-model="hv.wire" :label="t('Wireframe (3D)')" />
+          <button v-if="level" class="btn lg lvl" :disabled="isPrinting" @click="runLevel">
+            <Icon name="tilt" :stroke="2.4" />{{ t(level.label)
+            }}<Icon v-if="level.applied" name="check" :size="14" :stroke="2.6" />
+          </button>
+        </section>
+      </FoldCard>
+      <FoldCard page="heightmap" id="profiles" phone>
+        <section class="card">
+          <div class="card-h">
+            <h2>{{ t('Profiles') }}</h2>
+            <button class="btn" :disabled="!matrix" @click="showSave = true">
+              <Icon name="save" :size="16" />{{ t('Save as') }}
+            </button>
+            <CardCollapse />
           </div>
-          <div class="row" style="justify-content: space-between">
-            <span>{{ t('3D z axis') }}</span>
-            <div class="seg" style="width: 150px">
-              <button :class="{ on: hv.zAuto }" @click="hv.zAuto = true">{{ t('Auto') }}</button
-              ><button :class="{ on: !hv.zAuto }" @click="hv.zAuto = false">{{ t('Manual') }}</button>
+          <div v-if="!profiles.length" class="empty">{{ t('No saved profiles') }}</div>
+          <div v-for="p in profiles" :key="p" class="pr">
+            <b class="grow">{{ p }}</b>
+            <span v-if="p === bm.profile_name" class="chip" style="color: var(--tx)"><i></i>{{ t('Active') }}</span>
+            <button v-else class="btn" :disabled="isPrinting" @click="gcode(`BED_MESH_PROFILE LOAD=&quot;${p}&quot;`)">
+              {{ t('Load') }}
+            </button>
+            <button class="btn clear ibtn sm" :aria-label="t('Remove')" @click="removeProfile(p)">
+              <Icon name="trash" :size="16" />
+            </button>
+          </div>
+          <span class="mu" style="font-size: 12px">{{
+            t('Removing or saving a profile needs SAVE_CONFIG to persist.')
+          }}</span>
+        </section>
+      </FoldCard>
+      <FoldCard page="heightmap" id="view" phone>
+        <section class="card">
+          <div class="card-h">
+            <h2>{{ t('View') }}</h2>
+            <CardCollapse />
+          </div>
+          <div class="vo">
+            <div class="row" style="justify-content: space-between">
+              <span>{{ t('Colour range') }}</span>
+              <div class="seg" style="width: 150px">
+                <button :class="{ on: hv.colorAuto }" @click="hv.colorAuto = true">{{ t('Auto') }}</button
+                ><button :class="{ on: !hv.colorAuto }" @click="hv.colorAuto = false">{{ t('Manual') }}</button>
+              </div>
             </div>
+            <template v-if="!hv.colorAuto">
+              <NumField
+                v-model="hv.colorLim"
+                apply-on-blur
+                :label="t('Colour range ±')"
+                unit="mm"
+                :step="0.01"
+                :min="0.005"
+                :max="5"
+                :decimals="3"
+              />
+              <Rng
+                :value="Math.min(hv.colorLim, 1)"
+                :min="0.005"
+                :max="1"
+                :step="0.005"
+                :label="t('Colour range ±')"
+                @input="hv.colorLim = $event"
+              />
+            </template>
+            <div class="row" style="justify-content: space-between">
+              <span>{{ t('Colours') }}</span
+              ><select
+                class="input"
+                style="width: 170px; height: 36px"
+                :value="hv.palette || 'voyager'"
+                :aria-label="t('Colours')"
+                @change="hv.palette = $event.target.value"
+              >
+                <option v-for="(p, k) in PALETTES" :key="k" :value="k">{{ t(p.name) }}</option>
+              </select>
+            </div>
+            <div
+              class="pv"
+              :style="{
+                background: 'linear-gradient(90deg,' + PALETTES[hv.palette || 'voyager'].stops.join(',') + ')',
+              }"
+            ></div>
+            <div class="row" style="justify-content: space-between">
+              <span>{{ t('Wireframe (3D)') }}</span
+              ><Toggle v-model="hv.wire" :label="t('Wireframe (3D)')" />
+            </div>
+            <div class="row" style="justify-content: space-between">
+              <span>{{ t('3D z axis') }}</span>
+              <div class="seg" style="width: 150px">
+                <button :class="{ on: hv.zAuto }" @click="hv.zAuto = true">{{ t('Auto') }}</button
+                ><button :class="{ on: !hv.zAuto }" @click="hv.zAuto = false">{{ t('Manual') }}</button>
+              </div>
+            </div>
+            <template v-if="!hv.zAuto">
+              <NumField
+                v-model="hv.zMax"
+                apply-on-blur
+                :label="t('Z axis max ±')"
+                unit="mm"
+                :step="0.05"
+                :min="0.01"
+                :max="10"
+                :decimals="2"
+              />
+              <Rng
+                :value="Math.min(hv.zMax, 3)"
+                :min="0.05"
+                :max="3"
+                :step="0.05"
+                :label="t('Z axis max ±')"
+                @input="hv.zMax = $event"
+              />
+            </template>
           </div>
-          <template v-if="!hv.zAuto">
-            <NumField
-              v-model="hv.zMax"
-              apply-on-blur
-              :label="t('Z axis max ±')"
-              unit="mm"
-              :step="0.05"
-              :min="0.01"
-              :max="10"
-              :decimals="2"
-            />
-            <Rng
-              :value="Math.min(hv.zMax, 3)"
-              :min="0.05"
-              :max="3"
-              :step="0.05"
-              :label="t('Z axis max ±')"
-              @input="hv.zMax = $event"
-            />
-          </template>
-        </div>
-      </section>
+        </section>
+      </FoldCard>
     </div>
   </div>
   <Modal v-if="showSave" :title="t('Save mesh profile')" @close="showSave = false">

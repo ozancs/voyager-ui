@@ -49,6 +49,7 @@ import SpoolCard from '../components/SpoolCard.vue';
 import RetractionCard from '../components/RetractionCard.vue';
 import HealthCard from '../components/HealthCard.vue';
 import PhoenixCard from '../components/PhoenixCard.vue';
+import UpdatesCard from '../components/UpdatesCard.vue';
 import { hasPhoenix } from '../phoenix';
 import { t } from '../i18n';
 import { useEdgeAutoScroll } from '../autoscroll';
@@ -205,6 +206,14 @@ const MODULES = {
     need: () => hasPhoenix.value,
     away: () => objectsKnown() && !hasPhoenix.value,
   },
+  updates: {
+    c: UpdatesCard,
+    n: 'Updates',
+    min: [1, 3],
+    def: [2, 4],
+    scale: true,
+    away: () => state.components.length > 0 && !state.components.includes('update_manager'),
+  },
 };
 const isCustom = (i) => i.startsWith('c_');
 // Add card shows each module with an icon, so the list can be scanned without reading every name
@@ -241,6 +250,7 @@ const MODULE_ICON = {
   mmu: 'layers',
   timelapse: 'video',
   phoenix: 'restart',
+  updates: 'download',
 };
 // A card for a plugin (or a Klipper section) the printer does not have now stays in the saved layout but is not
 // shown, so removing a plugin takes its card away and putting it back brings the card back where it was. "Not

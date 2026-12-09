@@ -136,6 +136,7 @@ export const DEFAULT_SETTINGS = () => ({
   topLock: true, // the Lock button in the top bar (always shown while locked, or the screen could not be unlocked)
   topPower: '', // a power device ([power] section) with its own on/off button in the top bar, or none
   machineFold: {}, // Machine page card id -> true while folded to its header
+  pageFold: {}, // 'page:card' -> true while that card is folded to its header (other pages, phone only)
   // alerts for print events: sounds, a system notification while the tab is in the background, spoken text
   sound: {
     enabled: false,

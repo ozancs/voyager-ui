@@ -4,6 +4,7 @@
 // dragging onto a folder. Text files open in the config editor, images in ImageViewer.
 import { ref, computed, onMounted, nextTick, watch } from 'vue';
 import Icon from './Icon.vue';
+import CardCollapse from './CardCollapse.vue';
 import Modal from './Modal.vue';
 import ImageViewer from './ImageViewer.vue';
 import { state, fmtBytes, fmtDate, toast, useApiEvent } from '../store';
@@ -368,6 +369,7 @@ const TITLES = { newdir: 'New folder', newfile: 'New file', rename: 'Rename', de
     </div>
     <div class="card-h">
       <h2 class="row"><Icon name="folder" :size="18" />{{ t('Config Files') }}</h2>
+      <CardCollapse />
     </div>
     <div class="row" style="flex-wrap: wrap">
       <select

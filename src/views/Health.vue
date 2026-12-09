@@ -2,6 +2,8 @@
 // Health page: MCU and CAN connection errors, TMC driver flags, host throttling and power, heater
 // behaviour, maintenance reminders based on print hours. The checks themselves are in features.js.
 import { ref, computed, onMounted } from 'vue';
+import FoldCard from '../components/FoldCard.vue';
+import CardCollapse from '../components/CardCollapse.vue';
 import Icon from '../components/Icon.vue';
 import Modal from '../components/Modal.vue';
 import Toggle from '../components/Toggle.vue';
@@ -273,328 +275,343 @@ function measureAgain(h) {
 
     <div class="hg">
       <!-- MCU / CAN -->
-      <section id="h-mcu" class="card">
-        <div class="card-h">
-          <h2>{{ t('MCU & CAN links') }}</h2>
-          <Icon name="link" :size="18" style="color: var(--mu)" />
-        </div>
-        <div v-for="m in mcus" :key="m.id" class="mc">
-          <div class="row">
-            <span class="d" :style="{ background: LV[m.level] }"></span><b class="grow">{{ m.name }}</b
-            ><span class="mono mu sm">{{ m.chip }}</span>
+      <FoldCard page="health" id="mcu" phone>
+        <section id="h-mcu" class="card">
+          <div class="card-h">
+            <h2>{{ t('MCU & CAN links') }}</h2>
+            <Icon name="link" :size="18" style="color: var(--mu)" />
+            <CardCollapse />
           </div>
-          <div class="kv">
-            <div>
-              <span class="lbl">{{ t('MCU load') }}</span
-              ><b class="mono">{{ m.load != null ? m.load.toFixed(1) + '%' : '--' }}</b>
-            </div>
-            <div>
-              <span class="lbl">{{ t('Round trip') }}</span
-              ><b class="mono">{{ m.srtt != null ? (m.srtt * 1000).toFixed(1) + ' ms' : '--' }}</b>
-            </div>
-            <div>
-              <span class="lbl">{{ t('Retransmit') }}</span
-              ><b class="mono" :style="{ color: m.dRe ? 'var(--wn)' : '' }"
-                >{{ m.dRe }} <small class="mu">/ {{ m.mins || '–' }} min</small></b
-              >
-            </div>
-            <div>
-              <span class="lbl">{{ t('Invalid') }}</span
-              ><b class="mono" :style="{ color: m.dInv ? 'var(--dg)' : '' }">{{ m.dInv }}</b>
-            </div>
-          </div>
-          <svg class="sp" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
-            <polyline
-              :points="spark(m.inc)"
-              fill="none"
-              :stroke="m.dRe ? 'var(--wn)' : 'var(--sense)'"
-              stroke-width="1.6"
-              vector-effect="non-scaling-stroke"
-            />
-          </svg>
-          <div v-if="m.bus.bus_state" class="row mono mu sm" style="gap: 14px">
-            <span>CAN {{ m.bus.bus_state }}</span
-            ><span>{{ t('rx err {n}', { n: m.bus.rx_error }) }}</span
-            ><span>{{ t('tx err {n}', { n: m.bus.tx_error }) }}</span
-            ><span>{{ t('retries {n}', { n: m.bus.tx_retries }) }}</span>
-          </div>
-          <span class="mono mu sm">{{ m.ver }} · {{ t('total retransmit {n} bytes', { n: m.re }) }}</span>
-          <div v-if="m.fw != null && m.fw < 0" class="fw wn">
-            <Icon name="warn" :size="15" />
-            <span class="grow">{{
-              t(
-                'Firmware differs from the newer Klipper on the host ({host}). Check your board’s update instructions.',
-                {
-                  host: state.versions.klipper,
-                },
-              )
-            }}</span>
-            <button class="btn sm" @click="flashOpen = flashOpen === m.id ? null : m.id">
-              {{ flashOpen === m.id ? t('Hide') : t('Firmware guidance') }}
-            </button>
-          </div>
-          <div v-else-if="m.fw != null && m.fw > 0" class="fw">
-            <Icon name="info" :size="15" />
-            <span class="grow">{{
-              t('Firmware is newer than Klipper on the host ({host}): update Klipper in Machine > Update Manager.', {
-                host: state.versions.klipper,
-              })
-            }}</span>
-          </div>
-          <div v-if="flashOpen === m.id" class="firmware-help">
-            <p>
-              {{
-                t(
-                  'Use the instructions for your exact board and revision. The MCU name alone does not identify the bootloader, clock, connection or flash method.',
-                )
-              }}
-            </p>
-            <p>
-              {{
-                t(
-                  'Voyager does not generate flash commands or select firmware settings. Check the board manufacturer’s documentation before updating firmware.',
-                )
-              }}
-            </p>
-            <div class="row" style="gap: 12px; flex-wrap: wrap">
-              <a
-                href="https://www.klipper3d.org/Installation.html#building-and-flashing-the-micro-controller"
-                target="_blank"
-                rel="noopener"
-                >{{ t('Klipper firmware documentation') }} ↗</a
-              >
-              <a href="https://canbus.esoterical.online/" target="_blank" rel="noopener"
-                >{{ t('CAN / Katapult guide') }} ↗</a
-              >
-            </div>
-          </div>
-        </div>
-        <p class="mu sm" style="margin: 0">
-          {{
-            t(
-              'Retransmits that keep growing usually mean a loose cable, missing CAN termination or electrical noise. A few after a restart are normal.',
-            )
-          }}
-        </p>
-      </section>
-
-      <!-- heaters -->
-      <section id="h-heat" class="card">
-        <div class="card-h">
-          <h2>{{ t('Heaters') }}</h2>
-          <!-- the warnings when a heater needs more power or time than its learned baseline -->
-          <span class="mu sm" style="margin-left: auto">{{ t('Alerts') }}</span>
-          <Toggle
-            :model-value="state.settings.heaterAlerts !== false"
-            :label="t('Heater alerts')"
-            :data-tip="t('Warn when a heater needs more power or time than it used to')"
-            @update:model-value="(v) => (state.settings.heaterAlerts = v)"
-          />
-          <Icon name="flame" :size="18" style="color: var(--mu)" />
-        </div>
-        <div v-for="h in heaters" :key="h.n" class="hr">
-          <span class="d" :style="{ background: LV[h.level] }"></span>
-          <div class="col grow" style="gap: 1px; min-width: 0">
+          <div v-for="m in mcus" :key="m.id" class="mc">
             <div class="row">
-              <b>{{ h.name }}</b
-              ><span class="mono mu sm">{{ h.temp?.toFixed(1) }}° / {{ h.target || 0 }}°</span>
+              <span class="d" :style="{ background: LV[m.level] }"></span><b class="grow">{{ m.name }}</b
+              ><span class="mono mu sm">{{ m.chip }}</span>
             </div>
-            <div v-if="h.target" class="hb">
-              <div :style="{ width: Math.min(100, ((h.temp || 0) / h.target) * 100) + '%' }"></div>
+            <div class="kv">
+              <div>
+                <span class="lbl">{{ t('MCU load') }}</span
+                ><b class="mono">{{ m.load != null ? m.load.toFixed(1) + '%' : '--' }}</b>
+              </div>
+              <div>
+                <span class="lbl">{{ t('Round trip') }}</span
+                ><b class="mono">{{ m.srtt != null ? (m.srtt * 1000).toFixed(1) + ' ms' : '--' }}</b>
+              </div>
+              <div>
+                <span class="lbl">{{ t('Retransmit') }}</span
+                ><b class="mono" :style="{ color: m.dRe ? 'var(--wn)' : '' }"
+                  >{{ m.dRe }} <small class="mu">/ {{ m.mins || '–' }} min</small></b
+                >
+              </div>
+              <div>
+                <span class="lbl">{{ t('Invalid') }}</span
+                ><b class="mono" :style="{ color: m.dInv ? 'var(--dg)' : '' }">{{ m.dInv }}</b>
+              </div>
             </div>
-            <span class="mu sm">{{ h.note }}</span>
-            <span
-              v-for="f in state.settings.heaterAlerts !== false ? heaterTrend[h.n] || [] : []"
-              :key="f.kind"
-              class="sm trend"
-              >{{ heaterFindingText(h.n, f) }}</span
-            >
-            <span v-if="baseOf(h.n)" class="mu sm"
-              >{{ baseOf(h.n) }} <button class="lnk" @click="measureAgain(h)">{{ t('Measure again') }}</button></span
-            >
-          </div>
-          <button v-if="h.target && h.l.holding" class="btn sm2" @click="pidFor = h">{{ t('PID tune') }}</button>
-        </div>
-        <p class="mu sm" style="margin: 0">
-          {{
-            t(
-              'Heater output is the average share of full power needed to hold a temperature, not a health score. Voyager learns your heater’s normal behaviour and compares later measurements at the same target and fan speed. Measure again clears the old baseline after hardware changes.',
-            )
-          }}
-        </p>
-      </section>
-
-      <!-- drivers -->
-      <section id="h-tmc" class="card tint" style="--tint: var(--tn-slate)">
-        <div class="card-h">
-          <h2>{{ t('Stepper drivers') }}</h2>
-          <Icon name="motor" :size="18" style="color: var(--mu)" />
-        </div>
-        <div v-if="!drivers.length" class="empty">{{ t('No TMC drivers in the config.') }}</div>
-        <div v-else style="overflow: auto">
-          <table class="tbl">
-            <thead>
-              <tr>
-                <th></th>
-                <th>{{ t('Stepper') }}</th>
-                <th>{{ t('Driver') }}</th>
-                <th>{{ t('Current') }}</th>
-                <th>{{ t('Status') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="d in drivers" :key="d.id">
-                <td style="width: 14px"><span class="d" :style="{ background: LV[d.level] }"></span></td>
-                <td>
-                  <b>{{ d.stepper }}</b>
-                </td>
-                <td class="mono mu sm">{{ d.model }}</td>
-                <td class="mono sm">
-                  {{ d.cur != null ? d.cur.toFixed(2) + ' A' : '--'
-                  }}<span v-if="d.temp != null" class="mu"> · {{ d.temp.toFixed(0) }}°</span>
-                </td>
-                <td class="sm">
-                  <span v-if="!d.flags.length" class="mu">{{ t('OK') }}</span
-                  ><span
-                    v-for="f in d.flags"
-                    :key="f"
-                    class="chip"
-                    :style="{ marginRight: '4px', color: f === 'otpw' ? 'var(--mu)' : 'var(--dg)' }"
-                    >{{ t(FLAG_TXT[f]) }}</span
-                  >
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- host -->
-      <section id="h-host" class="card">
-        <div class="card-h">
-          <h2>{{ t('Host') }}</h2>
-          <button class="btn clear ibtn sm" :aria-label="t('Refresh')" @click="loadHost">
-            <Icon name="refresh" :size="16" />
-          </button>
-        </div>
-        <div class="host-metrics">
-          <div v-for="metric in hostMetrics" :key="metric.label" class="host-metric">
-            <span class="lbl">{{ t(metric.label) }}</span>
-            <svg viewBox="0 0 100 60" aria-hidden="true">
-              <path d="M 10 50 A 40 40 0 0 1 90 50" class="gauge-bg" />
-              <path
-                v-if="metric.value != null"
-                d="M 10 50 A 40 40 0 0 1 90 50"
-                class="gauge-fill"
-                pathLength="100"
-                :stroke-dasharray="Math.min(100, Math.max(0, metric.value)) + ' 100'"
+            <svg class="sp" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+              <polyline
+                :points="spark(m.inc)"
+                fill="none"
+                :stroke="m.dRe ? 'var(--wn)' : 'var(--sense)'"
+                stroke-width="1.6"
+                vector-effect="non-scaling-stroke"
               />
             </svg>
-            <b>{{ metric.value == null ? '—' : metric.value.toFixed(0) + metric.unit }}</b>
-            <span class="mu sm">{{
-              metric.unit === '°C' ? t('Temperature · 0–100°C scale') : t('Current usage')
-            }}</span>
+            <div v-if="m.bus.bus_state" class="row mono mu sm" style="gap: 14px">
+              <span>CAN {{ m.bus.bus_state }}</span
+              ><span>{{ t('rx err {n}', { n: m.bus.rx_error }) }}</span
+              ><span>{{ t('tx err {n}', { n: m.bus.tx_error }) }}</span
+              ><span>{{ t('retries {n}', { n: m.bus.tx_retries }) }}</span>
+            </div>
+            <span class="mono mu sm">{{ m.ver }} · {{ t('total retransmit {n} bytes', { n: m.re }) }}</span>
+            <div v-if="m.fw != null && m.fw < 0" class="fw wn">
+              <Icon name="warn" :size="15" />
+              <span class="grow">{{
+                t(
+                  'Firmware differs from the newer Klipper on the host ({host}). Check your board’s update instructions.',
+                  {
+                    host: state.versions.klipper,
+                  },
+                )
+              }}</span>
+              <button class="btn sm" @click="flashOpen = flashOpen === m.id ? null : m.id">
+                {{ flashOpen === m.id ? t('Hide') : t('Firmware guidance') }}
+              </button>
+            </div>
+            <div v-else-if="m.fw != null && m.fw > 0" class="fw">
+              <Icon name="info" :size="15" />
+              <span class="grow">{{
+                t('Firmware is newer than Klipper on the host ({host}): update Klipper in Machine > Update Manager.', {
+                  host: state.versions.klipper,
+                })
+              }}</span>
+            </div>
+            <div v-if="flashOpen === m.id" class="firmware-help">
+              <p>
+                {{
+                  t(
+                    'Use the instructions for your exact board and revision. The MCU name alone does not identify the bootloader, clock, connection or flash method.',
+                  )
+                }}
+              </p>
+              <p>
+                {{
+                  t(
+                    'Voyager does not generate flash commands or select firmware settings. Check the board manufacturer’s documentation before updating firmware.',
+                  )
+                }}
+              </p>
+              <div class="row" style="gap: 12px; flex-wrap: wrap">
+                <a
+                  href="https://www.klipper3d.org/Installation.html#building-and-flashing-the-micro-controller"
+                  target="_blank"
+                  rel="noopener"
+                  >{{ t('Klipper firmware documentation') }} ↗</a
+                >
+                <a href="https://canbus.esoterical.online/" target="_blank" rel="noopener"
+                  >{{ t('CAN / Katapult guide') }} ↗</a
+                >
+              </div>
+            </div>
           </div>
-          <div class="host-metric power-state">
-            <Icon name="power" :size="28" />
-            <span class="lbl">{{ t('Power / throttling') }}</span>
-            <b :style="{ color: thrUnknown ? 'var(--mu)' : throttled.length ? 'var(--wn)' : 'var(--ok)' }">{{
-              thrUnknown ? t('Not reported') : throttled.length ? t('throttled') : t('OK')
-            }}</b>
-            <span v-if="thrUnknown" class="mu sm">{{ t('This host does not report power flags.') }}</span>
+          <p class="mu sm" style="margin: 0">
+            {{
+              t(
+                'Retransmits that keep growing usually mean a loose cable, missing CAN termination or electrical noise. A few after a restart are normal.',
+              )
+            }}
+          </p>
+        </section>
+      </FoldCard>
+
+      <!-- heaters -->
+      <FoldCard page="health" id="heat" phone>
+        <section id="h-heat" class="card">
+          <div class="card-h">
+            <h2>{{ t('Heaters') }}</h2>
+            <!-- the warnings when a heater needs more power or time than its learned baseline -->
+            <span class="mu sm" style="margin-left: auto">{{ t('Alerts') }}</span>
+            <Toggle
+              :model-value="state.settings.heaterAlerts !== false"
+              :label="t('Heater alerts')"
+              :data-tip="t('Warn when a heater needs more power or time than it used to')"
+              @update:model-value="(v) => (state.settings.heaterAlerts = v)"
+            />
+            <Icon name="flame" :size="18" style="color: var(--mu)" />
+            <CardCollapse />
           </div>
-        </div>
-        <span v-for="f in throttled" :key="f" class="mu sm">{{ f }}</span>
-        <span v-if="thrPast.length" class="mu sm">{{ t('Since boot: {list}', { list: thrPast.join(', ') }) }}</span>
-      </section>
+          <div v-for="h in heaters" :key="h.n" class="hr">
+            <span class="d" :style="{ background: LV[h.level] }"></span>
+            <div class="col grow" style="gap: 1px; min-width: 0">
+              <div class="row">
+                <b>{{ h.name }}</b
+                ><span class="mono mu sm">{{ h.temp?.toFixed(1) }}° / {{ h.target || 0 }}°</span>
+              </div>
+              <div v-if="h.target" class="hb">
+                <div :style="{ width: Math.min(100, ((h.temp || 0) / h.target) * 100) + '%' }"></div>
+              </div>
+              <span class="mu sm">{{ h.note }}</span>
+              <span
+                v-for="f in state.settings.heaterAlerts !== false ? heaterTrend[h.n] || [] : []"
+                :key="f.kind"
+                class="sm trend"
+                >{{ heaterFindingText(h.n, f) }}</span
+              >
+              <span v-if="baseOf(h.n)" class="mu sm"
+                >{{ baseOf(h.n) }} <button class="lnk" @click="measureAgain(h)">{{ t('Measure again') }}</button></span
+              >
+            </div>
+            <button v-if="h.target && h.l.holding" class="btn sm2" @click="pidFor = h">{{ t('PID tune') }}</button>
+          </div>
+          <p class="mu sm" style="margin: 0">
+            {{
+              t(
+                'Heater output is the average share of full power needed to hold a temperature, not a health score. Voyager learns your heater’s normal behaviour and compares later measurements at the same target and fan speed. Measure again clears the old baseline after hardware changes.',
+              )
+            }}
+          </p>
+        </section>
+      </FoldCard>
+
+      <!-- drivers -->
+      <FoldCard page="health" id="tmc" phone>
+        <section id="h-tmc" class="card tint" style="--tint: var(--tn-slate)">
+          <div class="card-h">
+            <h2>{{ t('Stepper drivers') }}</h2>
+            <Icon name="motor" :size="18" style="color: var(--mu)" />
+            <CardCollapse />
+          </div>
+          <div v-if="!drivers.length" class="empty">{{ t('No TMC drivers in the config.') }}</div>
+          <div v-else style="overflow: auto">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>{{ t('Stepper') }}</th>
+                  <th>{{ t('Driver') }}</th>
+                  <th>{{ t('Current') }}</th>
+                  <th>{{ t('Status') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="d in drivers" :key="d.id">
+                  <td style="width: 14px"><span class="d" :style="{ background: LV[d.level] }"></span></td>
+                  <td>
+                    <b>{{ d.stepper }}</b>
+                  </td>
+                  <td class="mono mu sm">{{ d.model }}</td>
+                  <td class="mono sm">
+                    {{ d.cur != null ? d.cur.toFixed(2) + ' A' : '--'
+                    }}<span v-if="d.temp != null" class="mu"> · {{ d.temp.toFixed(0) }}°</span>
+                  </td>
+                  <td class="sm">
+                    <span v-if="!d.flags.length" class="mu">{{ t('OK') }}</span
+                    ><span
+                      v-for="f in d.flags"
+                      :key="f"
+                      class="chip"
+                      :style="{ marginRight: '4px', color: f === 'otpw' ? 'var(--mu)' : 'var(--dg)' }"
+                      >{{ t(FLAG_TXT[f]) }}</span
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </FoldCard>
+
+      <!-- host -->
+      <FoldCard page="health" id="host" phone>
+        <section id="h-host" class="card">
+          <div class="card-h">
+            <h2>{{ t('Host') }}</h2>
+            <button class="btn clear ibtn sm" :aria-label="t('Refresh')" @click="loadHost">
+              <Icon name="refresh" :size="16" />
+            </button>
+            <CardCollapse />
+          </div>
+          <div class="host-metrics">
+            <div v-for="metric in hostMetrics" :key="metric.label" class="host-metric">
+              <span class="lbl">{{ t(metric.label) }}</span>
+              <svg viewBox="0 0 100 60" aria-hidden="true">
+                <path d="M 10 50 A 40 40 0 0 1 90 50" class="gauge-bg" />
+                <path
+                  v-if="metric.value != null"
+                  d="M 10 50 A 40 40 0 0 1 90 50"
+                  class="gauge-fill"
+                  pathLength="100"
+                  :stroke-dasharray="Math.min(100, Math.max(0, metric.value)) + ' 100'"
+                />
+              </svg>
+              <b>{{ metric.value == null ? '—' : metric.value.toFixed(0) + metric.unit }}</b>
+              <span class="mu sm">{{
+                metric.unit === '°C' ? t('Temperature · 0–100°C scale') : t('Current usage')
+              }}</span>
+            </div>
+            <div class="host-metric power-state">
+              <Icon name="power" :size="28" />
+              <span class="lbl">{{ t('Power / throttling') }}</span>
+              <b :style="{ color: thrUnknown ? 'var(--mu)' : throttled.length ? 'var(--wn)' : 'var(--ok)' }">{{
+                thrUnknown ? t('Not reported') : throttled.length ? t('throttled') : t('OK')
+              }}</b>
+              <span v-if="thrUnknown" class="mu sm">{{ t('This host does not report power flags.') }}</span>
+            </div>
+          </div>
+          <span v-for="f in throttled" :key="f" class="mu sm">{{ f }}</span>
+          <span v-if="thrPast.length" class="mu sm">{{ t('Since boot: {list}', { list: thrPast.join(', ') }) }}</span>
+        </section>
+      </FoldCard>
     </div>
 
     <!-- maintenance -->
-    <section id="h-maint" class="card">
-      <div class="card-h">
-        <h2>{{ t('Maintenance') }}</h2>
-        <div class="acts">
-          <span class="mono mu sm"
-            >{{ printStats.totalHours != null ? t('{n} h printed', { n: printStats.totalHours.toFixed(0) }) : ''
-            }}<template v-if="printStats.hoursPerDay">
-              · {{ t('~{n} h/day lately', { n: printStats.hoursPerDay.toFixed(1) }) }}</template
-            ></span
-          >
-          <button class="btn" @click="addTask"><Icon name="plus" :size="16" />{{ t('Add task') }}</button>
-        </div>
-      </div>
-      <div class="mt">
-        <div v-for="tk in tasks" :key="tk.id" class="tk" :class="{ due: maintUsed(tk) >= tk.hours }">
-          <div class="row">
-            <Icon
-              name="wrench"
-              :size="18"
-              :style="{ color: maintUsed(tk) >= tk.hours ? 'var(--heat)' : 'var(--mu)' }"
-            /><b class="grow">{{ t(tk.name) }}</b
-            ><button
-              class="btn clear ibtn sm"
-              :aria-label="t('Edit {name}', { name: t(tk.name) })"
-              @click="editT = { ...tk }"
+    <FoldCard page="health" id="maint" phone>
+      <section id="h-maint" class="card">
+        <div class="card-h">
+          <h2>{{ t('Maintenance') }}</h2>
+          <div class="acts">
+            <span class="mono mu sm"
+              >{{ printStats.totalHours != null ? t('{n} h printed', { n: printStats.totalHours.toFixed(0) }) : ''
+              }}<template v-if="printStats.hoursPerDay">
+                · {{ t('~{n} h/day lately', { n: printStats.hoursPerDay.toFixed(1) }) }}</template
+              ></span
             >
-              <Icon name="pencil" :size="14" />
-            </button>
+            <button class="btn" @click="addTask"><Icon name="plus" :size="16" />{{ t('Add task') }}</button>
           </div>
-          <div class="row" style="gap: 14px">
-            <div
-              class="maintenance-progress"
-              role="progressbar"
-              :aria-label="t(tk.name)"
-              :aria-valuenow="Math.round(progress(tk) * 100)"
-              aria-valuemin="0"
-              aria-valuemax="100"
-            >
-              <svg class="ring" viewBox="0 0 52 52" aria-hidden="true">
-                <circle cx="26" cy="26" r="22" class="rt" />
-                <circle
-                  v-if="progress(tk) > 0"
-                  cx="26"
-                  cy="26"
-                  r="22"
-                  class="rv"
-                  :stroke="
-                    maintUsed(tk) >= tk.hours
-                      ? 'var(--heat)'
-                      : maintUsed(tk) / tk.hours > 0.8
-                        ? 'var(--wn)'
-                        : 'var(--ac)'
-                  "
-                  :stroke-dasharray="RING"
-                  :stroke-dashoffset="ringOff(tk)"
-                /></svg
-              ><span>{{ Math.round(progress(tk) * 100) }}%</span>
+          <CardCollapse />
+        </div>
+        <div class="mt">
+          <div v-for="tk in tasks" :key="tk.id" class="tk" :class="{ due: maintUsed(tk) >= tk.hours }">
+            <div class="row">
+              <Icon
+                name="wrench"
+                :size="18"
+                :style="{ color: maintUsed(tk) >= tk.hours ? 'var(--heat)' : 'var(--mu)' }"
+              /><b class="grow">{{ t(tk.name) }}</b
+              ><button
+                class="btn clear ibtn sm"
+                :aria-label="t('Edit {name}', { name: t(tk.name) })"
+                @click="editT = { ...tk }"
+              >
+                <Icon name="pencil" :size="14" />
+              </button>
             </div>
-            <div class="col" style="gap: 2px">
-              <b class="mono" style="font-size: 17px"
-                >{{ maintUsed(tk).toFixed(0)
-                }}<span class="mu" style="font-size: 12px; font-weight: 500">
-                  / {{ tk.hours }} {{ tk.unit === 'm' ? 'm' : 'h' }}</span
-                ></b
-              ><span class="sm" :style="{ color: maintUsed(tk) >= tk.hours ? 'var(--heat)' : 'var(--mu)' }">{{
-                dueTxt(tk)
-              }}</span>
+            <div class="row" style="gap: 14px">
+              <div
+                class="maintenance-progress"
+                role="progressbar"
+                :aria-label="t(tk.name)"
+                :aria-valuenow="Math.round(progress(tk) * 100)"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <svg class="ring" viewBox="0 0 52 52" aria-hidden="true">
+                  <circle cx="26" cy="26" r="22" class="rt" />
+                  <circle
+                    v-if="progress(tk) > 0"
+                    cx="26"
+                    cy="26"
+                    r="22"
+                    class="rv"
+                    :stroke="
+                      maintUsed(tk) >= tk.hours
+                        ? 'var(--heat)'
+                        : maintUsed(tk) / tk.hours > 0.8
+                          ? 'var(--wn)'
+                          : 'var(--ac)'
+                    "
+                    :stroke-dasharray="RING"
+                    :stroke-dashoffset="ringOff(tk)"
+                  /></svg
+                ><span>{{ Math.round(progress(tk) * 100) }}%</span>
+              </div>
+              <div class="col" style="gap: 2px">
+                <b class="mono" style="font-size: 17px"
+                  >{{ maintUsed(tk).toFixed(0)
+                  }}<span class="mu" style="font-size: 12px; font-weight: 500">
+                    / {{ tk.hours }} {{ tk.unit === 'm' ? 'm' : 'h' }}</span
+                  ></b
+                ><span class="sm" :style="{ color: maintUsed(tk) >= tk.hours ? 'var(--heat)' : 'var(--mu)' }">{{
+                  dueTxt(tk)
+                }}</span>
+              </div>
             </div>
-          </div>
-          <div class="row">
-            <span class="mu sm grow">{{ t('Last done {when}', { when: ago(tk.doneDate) }) }}</span
-            ><button class="btn" :class="{ acc: maintUsed(tk) >= tk.hours }" @click="done(tk)">
-              <Icon name="check" :size="16" :stroke="2.6" />{{ t('Done') }}
-            </button>
+            <div class="row">
+              <span class="mu sm grow">{{ t('Last done {when}', { when: ago(tk.doneDate) }) }}</span
+              ><button class="btn" :class="{ acc: maintUsed(tk) >= tk.hours }" @click="done(tk)">
+                <Icon name="check" :size="16" :stroke="2.6" />{{ t('Done') }}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-      <p class="mu sm" style="margin: 0">
-        {{
-          t(
-            "Counters use print time and filament from Moonraker's history. The due date is estimated from how much you printed in the last 30 days.",
-          )
-        }}
-      </p>
-    </section>
+        <p class="mu sm" style="margin: 0">
+          {{
+            t(
+              "Counters use print time and filament from Moonraker's history. The due date is estimated from how much you printed in the last 30 days.",
+            )
+          }}
+        </p>
+      </section>
+    </FoldCard>
   </div>
 
   <Modal v-if="editT" :title="editT.isNew ? t('New maintenance task') : t('Edit task')" @close="editT = null">

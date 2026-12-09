@@ -2,6 +2,8 @@
 // Webcam page: one camera large, or all of them side by side ("All cameras", the default when there is more than
 // one). Click a camera in the grid to open it on its own.
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import FoldCard from '../components/FoldCard.vue';
+import CardCollapse from '../components/CardCollapse.vue';
 import { bestGrid } from '../camGrid';
 import Icon from '../components/Icon.vue';
 import Toggle from '../components/Toggle.vue';
@@ -170,144 +172,156 @@ function snapshot(c) {
       </div>
     </section>
     <div class="side-col">
-      <section class="card">
-        <div class="card-h">
-          <h2>{{ t('Cameras') }}</h2>
-        </div>
-        <div v-if="!cams.length" class="empty">
-          {{ t('No webcams. Add one in Mainsail or moonraker.conf ([webcam] section).') }}
-        </div>
-        <button v-if="cams.length > 1" class="cm" :class="{ on: all }" @click="sel = ''">
-          <Icon name="grid" :size="18" />
-          <div class="col" style="gap: 2px">
-            <b>{{ t('All cameras') }}</b
-            ><span class="mono mu" style="font-size: 11px">{{ t('{n} side by side', { n: cams.length }) }}</span>
+      <FoldCard page="webcam" id="cams" phone>
+        <section class="card">
+          <div class="card-h">
+            <h2>{{ t('Cameras') }}</h2>
+            <CardCollapse />
           </div>
-        </button>
-        <button
-          v-for="w in cams"
-          :key="w.name"
-          class="cm"
-          :class="{ on: !all && !panel && w.name === cam?.name }"
-          @click="sel = w.name"
-        >
-          <Icon name="camera" :size="18" />
-          <div class="col" style="gap: 2px">
-            <b>{{ w.name }}</b
-            ><span class="mono mu" style="font-size: 11px">{{ w.service }} · {{ w.target_fps }} fps</span>
+          <div v-if="!cams.length" class="empty">
+            {{ t('No webcams. Add one in Mainsail or moonraker.conf ([webcam] section).') }}
           </div>
-        </button>
-        <button v-if="cams.length > 1" class="cm" :class="{ on: pip }" @click="sel = PIP">
-          <Icon name="pip" :size="18" />
-          <div class="col" style="gap: 2px">
-            <b>{{ t('Picture in picture') }}</b
-            ><span class="mono mu" style="font-size: 11px">{{ t('Two cameras in one picture') }}</span>
-          </div>
-        </button>
-        <button v-if="tl.has" class="cm" :class="{ on: lapse }" @click="sel = TL">
-          <Icon name="video" :size="18" />
-          <div class="col" style="gap: 2px">
-            <b>{{ t('Timelapse') }}</b
-            ><span class="mono mu" style="font-size: 11px">{{
-              tl.settings?.enabled
-                ? tl.frames
-                  ? t('{n} frames', { n: tl.frames })
-                  : t('recording the next print')
-                : t('off')
-            }}</span>
-          </div>
-        </button>
-        <button
-          v-if="shots.ids.length || state.settings.endShot !== false"
-          class="cm"
-          :class="{ on: shotsOn }"
-          @click="sel = SHOTS"
-        >
-          <Icon name="image" :size="18" />
-          <div class="col" style="gap: 2px">
-            <b>{{ t('Print pictures') }}</b
-            ><span class="mono mu" style="font-size: 11px">{{
-              shots.ids.length ? t('{n} pictures', { n: shots.ids.length }) : t('the end of each print')
-            }}</span>
-          </div>
-        </button>
-      </section>
-      <section v-if="pip" class="card">
-        <div class="card-h">
-          <h2>{{ t('Picture in picture') }}</h2>
-        </div>
-        <span class="lb">{{ t('Large picture') }}</span>
-        <div class="seg wrap">
-          <button v-for="w in cams" :key="w.name" :class="{ on: w.name === pipMain }" @click="pickMain(w.name)">
-            {{ w.name }}
+          <button v-if="cams.length > 1" class="cm" :class="{ on: all }" @click="sel = ''">
+            <Icon name="grid" :size="18" />
+            <div class="col" style="gap: 2px">
+              <b>{{ t('All cameras') }}</b
+              ><span class="mono mu" style="font-size: 11px">{{ t('{n} side by side', { n: cams.length }) }}</span>
+            </div>
           </button>
-        </div>
-        <span class="lb">{{ t('Small picture') }}</span>
-        <div class="seg wrap">
-          <button v-for="w in cams" :key="w.name" :class="{ on: w.name === pipSmall }" @click="pickSmall(w.name)">
-            {{ w.name }}
-          </button>
-        </div>
-        <span class="lb">{{ t('Corner') }}</span>
-        <div class="seg g2">
           <button
-            v-for="[k, n] in CORNERS"
-            :key="k"
-            :class="{ on: (pipConf.corner || 'tr') === k }"
-            @click="setPip('corner', k)"
+            v-for="w in cams"
+            :key="w.name"
+            class="cm"
+            :class="{ on: !all && !panel && w.name === cam?.name }"
+            @click="sel = w.name"
           >
-            {{ t(n) }}
+            <Icon name="camera" :size="18" />
+            <div class="col" style="gap: 2px">
+              <b>{{ w.name }}</b
+              ><span class="mono mu" style="font-size: 11px">{{ w.service }} · {{ w.target_fps }} fps</span>
+            </div>
           </button>
-        </div>
-        <span class="lb">{{ t('Size') }}</span>
-        <div class="seg">
+          <button v-if="cams.length > 1" class="cm" :class="{ on: pip }" @click="sel = PIP">
+            <Icon name="pip" :size="18" />
+            <div class="col" style="gap: 2px">
+              <b>{{ t('Picture in picture') }}</b
+              ><span class="mono mu" style="font-size: 11px">{{ t('Two cameras in one picture') }}</span>
+            </div>
+          </button>
+          <button v-if="tl.has" class="cm" :class="{ on: lapse }" @click="sel = TL">
+            <Icon name="video" :size="18" />
+            <div class="col" style="gap: 2px">
+              <b>{{ t('Timelapse') }}</b
+              ><span class="mono mu" style="font-size: 11px">{{
+                tl.settings?.enabled
+                  ? tl.frames
+                    ? t('{n} frames', { n: tl.frames })
+                    : t('recording the next print')
+                  : t('off')
+              }}</span>
+            </div>
+          </button>
           <button
-            v-for="[k, n] in SIZES"
-            :key="k"
-            :class="{ on: (pipConf.size || 'm') === k }"
-            @click="setPip('size', k)"
+            v-if="shots.ids.length || state.settings.endShot !== false"
+            class="cm"
+            :class="{ on: shotsOn }"
+            @click="sel = SHOTS"
           >
-            {{ t(n) }}
+            <Icon name="image" :size="18" />
+            <div class="col" style="gap: 2px">
+              <b>{{ t('Print pictures') }}</b
+              ><span class="mono mu" style="font-size: 11px">{{
+                shots.ids.length ? t('{n} pictures', { n: shots.ids.length }) : t('the end of each print')
+              }}</span>
+            </div>
           </button>
-        </div>
-        <label class="row tg"
-          ><span>{{ t('Print info') }}</span
-          ><Toggle
-            :model-value="pipConf.info !== false"
-            :label="t('Print info')"
-            @update:model-value="setPip('info', $event)"
-        /></label>
-        <span class="mu" style="font-size: 12px">{{
-          t(
-            'Progress, layer, speed, flow and temperatures over the picture while a print runs. Fullscreen hides the rest of the page, for recording or streaming.',
-          )
-        }}</span>
-      </section>
-      <section v-if="lapse" class="card">
-        <div class="card-h">
-          <h2>{{ t('Timelapse settings') }}</h2>
-        </div>
-        <TimelapseSettings />
-      </section>
-      <section v-if="cam && !all && !panel" class="card">
-        <div class="card-h">
-          <h2>{{ t('Stream') }}</h2>
-        </div>
-        <div class="kv">
-          <span class="mu">{{ t('Stream') }}</span
-          ><span class="mono">{{ cam.stream_url }}</span>
-        </div>
-        <div class="kv">
-          <span class="mu">{{ t('Snapshot') }}</span
-          ><span class="mono">{{ cam.snapshot_url }}</span>
-        </div>
-        <div class="kv">
-          <span class="mu">{{ t('Flip / rotate') }}</span
-          ><span class="mono"
-            >{{ cam.flip_horizontal ? 'H ' : '' }}{{ cam.flip_vertical ? 'V ' : '' }}{{ cam.rotation || 0 }}°</span
-          >
-        </div>
-      </section>
+        </section>
+      </FoldCard>
+      <FoldCard page="webcam" id="pip" phone>
+        <section v-if="pip" class="card">
+          <div class="card-h">
+            <h2>{{ t('Picture in picture') }}</h2>
+            <CardCollapse />
+          </div>
+          <span class="lb">{{ t('Large picture') }}</span>
+          <div class="seg wrap">
+            <button v-for="w in cams" :key="w.name" :class="{ on: w.name === pipMain }" @click="pickMain(w.name)">
+              {{ w.name }}
+            </button>
+          </div>
+          <span class="lb">{{ t('Small picture') }}</span>
+          <div class="seg wrap">
+            <button v-for="w in cams" :key="w.name" :class="{ on: w.name === pipSmall }" @click="pickSmall(w.name)">
+              {{ w.name }}
+            </button>
+          </div>
+          <span class="lb">{{ t('Corner') }}</span>
+          <div class="seg g2">
+            <button
+              v-for="[k, n] in CORNERS"
+              :key="k"
+              :class="{ on: (pipConf.corner || 'tr') === k }"
+              @click="setPip('corner', k)"
+            >
+              {{ t(n) }}
+            </button>
+          </div>
+          <span class="lb">{{ t('Size') }}</span>
+          <div class="seg">
+            <button
+              v-for="[k, n] in SIZES"
+              :key="k"
+              :class="{ on: (pipConf.size || 'm') === k }"
+              @click="setPip('size', k)"
+            >
+              {{ t(n) }}
+            </button>
+          </div>
+          <label class="row tg"
+            ><span>{{ t('Print info') }}</span
+            ><Toggle
+              :model-value="pipConf.info !== false"
+              :label="t('Print info')"
+              @update:model-value="setPip('info', $event)"
+          /></label>
+          <span class="mu" style="font-size: 12px">{{
+            t(
+              'Progress, layer, speed, flow and temperatures over the picture while a print runs. Fullscreen hides the rest of the page, for recording or streaming.',
+            )
+          }}</span>
+        </section>
+      </FoldCard>
+      <FoldCard page="webcam" id="lapse" phone>
+        <section v-if="lapse" class="card">
+          <div class="card-h">
+            <h2>{{ t('Timelapse settings') }}</h2>
+            <CardCollapse />
+          </div>
+          <TimelapseSettings />
+        </section>
+      </FoldCard>
+      <FoldCard page="webcam" id="stream" phone>
+        <section v-if="cam && !all && !panel" class="card">
+          <div class="card-h">
+            <h2>{{ t('Stream') }}</h2>
+            <CardCollapse />
+          </div>
+          <div class="kv">
+            <span class="mu">{{ t('Stream') }}</span
+            ><span class="mono">{{ cam.stream_url }}</span>
+          </div>
+          <div class="kv">
+            <span class="mu">{{ t('Snapshot') }}</span
+            ><span class="mono">{{ cam.snapshot_url }}</span>
+          </div>
+          <div class="kv">
+            <span class="mu">{{ t('Flip / rotate') }}</span
+            ><span class="mono"
+              >{{ cam.flip_horizontal ? 'H ' : '' }}{{ cam.flip_vertical ? 'V ' : '' }}{{ cam.rotation || 0 }}°</span
+            >
+          </div>
+        </section>
+      </FoldCard>
       <CrowsnestCard v-if="!panel" />
     </div>
   </div>

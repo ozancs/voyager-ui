@@ -1,20 +1,29 @@
 <script setup>
-// A card on the Machine page that folds to its header: the header's chevron (CardCollapse) toggles it, and the
-// folded cards are remembered per browser (settings.machineFold). Renders a box without a layout of its own
+// A page card that folds to its header: the header's chevron (CardCollapse) toggles it, and the folded cards are
+// remembered per browser (settings.machineFold for the Machine page, settings.pageFold as "page:id" for the
+// others). With phone set it folds only on a phone, where long pages of stacked cards mean a lot of scrolling;
+// on a wider screen the card stays as it is and gets no chevron. Renders a box without a layout of its own
 // (display: contents), so the page's column gap keeps working.
 import { provide, computed } from 'vue';
-import { state } from '../store';
-const props = defineProps({ id: { type: String, required: true } });
-const collapsed = computed(() => !!state.settings.machineFold?.[props.id]);
+import { state, isPhone } from '../store';
+const props = defineProps({
+  id: { type: String, required: true },
+  page: { type: String, default: 'machine' },
+  phone: Boolean,
+});
+const key = computed(() => (props.page === 'machine' ? 'machineFold' : 'pageFold'));
+const fid = computed(() => (props.page === 'machine' ? props.id : props.page + ':' + props.id));
+const can = computed(() => !props.phone || isPhone.value);
+const collapsed = computed(() => can.value && !!state.settings[key.value]?.[fid.value]);
 function toggle() {
-  const f = { ...(state.settings.machineFold || {}) };
-  if (f[props.id]) delete f[props.id];
-  else f[props.id] = true;
-  state.settings.machineFold = f;
+  const f = { ...(state.settings[key.value] || {}) };
+  if (f[fid.value]) delete f[fid.value];
+  else f[fid.value] = true;
+  state.settings[key.value] = f;
 }
 provide('cellCollapse', {
   collapsed,
-  can: computed(() => true),
+  can,
   toggle,
   edit: computed(() => ''),
   openEdit: () => {},

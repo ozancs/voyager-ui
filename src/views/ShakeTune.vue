@@ -4,6 +4,8 @@
 // recommended shaper right away (SET_INPUT_SHAPER) or write it into the config.
 // The recommendation is read from the console lines the test prints ("Recommended filters: ... MZV @ 48.2 Hz").
 import { ref, computed, watch, onMounted } from 'vue';
+import FoldCard from '../components/FoldCard.vue';
+import CardCollapse from '../components/CardCollapse.vue';
 import Icon from '../components/Icon.vue';
 import Modal from '../components/Modal.vue';
 import ImageViewer from '../components/ImageViewer.vue';
@@ -425,95 +427,103 @@ const shortName = (n) => n.replace(/\.png$/i, '');
 
     <div class="side-col">
       <CalibSide part="status" />
-      <section class="card">
-        <div class="card-h"><h2>Shake&amp;Tune</h2></div>
-        <div v-if="!installed" class="empty">
-          {{ t('Shake&Tune is not installed on this printer.') }}
-          <a href="https://github.com/Frix-x/klippain-shaketune" target="_blank" rel="noopener">GitHub</a>
-        </div>
-        <template v-else>
-          <select v-model="test" class="input" :aria-label="t('Test')">
-            <option v-for="x in TESTS" :key="x.cmd" :value="x">{{ t(x.name) }}</option>
-          </select>
-          <p class="mu sm" style="margin: 0">{{ t(test.desc) }}</p>
-          <div class="params">
-            <label v-for="[k, def, hint] in test.params" :key="test.cmd + k" class="pr">
-              <span class="mono">{{ k }}</span>
-              <input
-                v-model="vals[k]"
-                class="input mono"
-                :placeholder="def || t('optional')"
-                spellcheck="false"
-                :aria-label="k"
-              /><span class="mu sm">{{ hint }}</span>
-            </label>
+      <FoldCard page="shaketune" id="tool" phone>
+        <section class="card">
+          <div class="card-h">
+            <h2>Shake&amp;Tune</h2>
+            <CardCollapse />
           </div>
-          <code class="cl">{{ cmdLine }}</code>
-          <button class="btn lg acc" :disabled="isPrinting || run?.running || invalid.length > 0" @click="start">
-            <Icon :name="run?.running ? 'refresh' : 'play'" :class="{ spin: run?.running }" :size="18" />{{
-              run?.running ? t('Running…') : t('Run test')
-            }}
-          </button>
-          <p v-if="invalid.length" class="mu sm" style="margin: 0; color: var(--dg)">
-            {{ t('Only letters, numbers, dot, minus and underscore: {list}', { list: invalid.join(', ') }) }}
-          </p>
-          <p class="mu sm" style="margin: 0">{{ t('The toolhead moves and shakes. Keep the bed clear.') }}</p>
-        </template>
-      </section>
+          <div v-if="!installed" class="empty">
+            {{ t('Shake&Tune is not installed on this printer.') }}
+            <a href="https://github.com/Frix-x/klippain-shaketune" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <template v-else>
+            <select v-model="test" class="input" :aria-label="t('Test')">
+              <option v-for="x in TESTS" :key="x.cmd" :value="x">{{ t(x.name) }}</option>
+            </select>
+            <p class="mu sm" style="margin: 0">{{ t(test.desc) }}</p>
+            <div class="params">
+              <label v-for="[k, def, hint] in test.params" :key="test.cmd + k" class="pr">
+                <span class="mono">{{ k }}</span>
+                <input
+                  v-model="vals[k]"
+                  class="input mono"
+                  :placeholder="def || t('optional')"
+                  spellcheck="false"
+                  :aria-label="k"
+                /><span class="mu sm">{{ hint }}</span>
+              </label>
+            </div>
+            <code class="cl">{{ cmdLine }}</code>
+            <button class="btn lg acc" :disabled="isPrinting || run?.running || invalid.length > 0" @click="start">
+              <Icon :name="run?.running ? 'refresh' : 'play'" :class="{ spin: run?.running }" :size="18" />{{
+                run?.running ? t('Running…') : t('Run test')
+              }}
+            </button>
+            <p v-if="invalid.length" class="mu sm" style="margin: 0; color: var(--dg)">
+              {{ t('Only letters, numbers, dot, minus and underscore: {list}', { list: invalid.join(', ') }) }}
+            </p>
+            <p class="mu sm" style="margin: 0">{{ t('The toolhead moves and shakes. Keep the bed clear.') }}</p>
+          </template>
+        </section>
+      </FoldCard>
 
-      <section v-if="shown" class="card">
-        <div class="card-h">
-          <h2>{{ t('Result') }}</h2>
-          <span class="mono mu sm" :data-tip="fromGraph ? sel.split('/').pop() : null">{{
-            fromGraph ? shortName(sel.split('/').pop()) : shown.cmd
-          }}</span>
-        </div>
-        <template v-if="recs.length">
-          <div v-for="(r, i) in recs" :key="i" class="rec">
-            <div class="grow">
-              <b class="mono"
-                >{{ r.axis.toUpperCase() }} · {{ r.type.toUpperCase() }} @ {{ r.freq }} Hz<template v-if="r.zeta">
-                  · ζ {{ r.zeta }}</template
-                ></b
-              >
-              <span class="mu sm">{{ r.kind }}</span>
+      <FoldCard page="shaketune" id="result" phone>
+        <section v-if="shown" class="card">
+          <div class="card-h">
+            <h2>{{ t('Result') }}</h2>
+            <span class="mono mu sm" :data-tip="fromGraph ? sel.split('/').pop() : null">{{
+              fromGraph ? shortName(sel.split('/').pop()) : shown.cmd
+            }}</span>
+            <CardCollapse />
+          </div>
+          <template v-if="recs.length">
+            <div v-for="(r, i) in recs" :key="i" class="rec">
+              <div class="grow">
+                <b class="mono"
+                  >{{ r.axis.toUpperCase() }} · {{ r.type.toUpperCase() }} @ {{ r.freq }} Hz<template v-if="r.zeta">
+                    · ζ {{ r.zeta }}</template
+                  ></b
+                >
+                <span class="mu sm">{{ r.kind }}</span>
+              </div>
+              <button class="btn" :data-tip="t('SET_INPUT_SHAPER, until Klipper restarts')" @click="applyNow(r)">
+                {{ t('Apply') }}
+              </button>
+              <button class="btn" :disabled="isPrinting" @click="askSave(r)">{{ t('Save to config') }}</button>
             </div>
-            <button class="btn" :data-tip="t('SET_INPUT_SHAPER, until Klipper restarts')" @click="applyNow(r)">
-              {{ t('Apply') }}
-            </button>
-            <button class="btn" :disabled="isPrinting" @click="askSave(r)">{{ t('Save to config') }}</button>
-          </div>
-          <div v-if="both" class="rec bothr">
-            <div class="grow">
-              <b>{{ t('Both axes') }}</b>
-              <span class="mu sm"
-                >X {{ both[0].type.toUpperCase() }} {{ both[0].freq }} Hz · Y {{ both[1].type.toUpperCase() }}
-                {{ both[1].freq }} Hz</span
-              >
+            <div v-if="both" class="rec bothr">
+              <div class="grow">
+                <b>{{ t('Both axes') }}</b>
+                <span class="mu sm"
+                  >X {{ both[0].type.toUpperCase() }} {{ both[0].freq }} Hz · Y {{ both[1].type.toUpperCase() }}
+                  {{ both[1].freq }} Hz</span
+                >
+              </div>
+              <button class="btn" :data-tip="t('SET_INPUT_SHAPER, until Klipper restarts')" @click="applyBoth">
+                {{ t('Apply both') }}
+              </button>
+              <button class="btn acc" :disabled="isPrinting" @click="askSaveBoth">{{ t('Save both') }}</button>
             </div>
-            <button class="btn" :data-tip="t('SET_INPUT_SHAPER, until Klipper restarts')" @click="applyBoth">
-              {{ t('Apply both') }}
-            </button>
-            <button class="btn acc" :disabled="isPrinting" @click="askSaveBoth">{{ t('Save both') }}</button>
+            <p class="mu sm rhint">
+              {{
+                t(
+                  'Apply uses the shaper now, until Klipper restarts, to try it. Save writes it into [input_shaper] in the config; it stays after a restart.',
+                )
+              }}
+            </p>
+          </template>
+          <div v-if="axesMap" class="rec">
+            <div class="grow">
+              <b class="mono">axes_map: {{ axesMap }}</b
+              ><span class="mu sm">{{ t('Set it in your accelerometer section.') }}</span>
+            </div>
           </div>
-          <p class="mu sm rhint">
-            {{
-              t(
-                'Apply uses the shaper now, until Klipper restarts, to try it. Save writes it into [input_shaper] in the config; it stays after a restart.',
-              )
-            }}
-          </p>
-        </template>
-        <div v-if="axesMap" class="rec">
-          <div class="grow">
-            <b class="mono">axes_map: {{ axesMap }}</b
-            ><span class="mu sm">{{ t('Set it in your accelerometer section.') }}</span>
-          </div>
-        </div>
-        <pre v-if="!fromGraph" class="log">{{
-          run.lines.join('\n') || (run.running ? t('Waiting for output…') : '')
-        }}</pre>
-      </section>
+          <pre v-if="!fromGraph" class="log">{{
+            run.lines.join('\n') || (run.running ? t('Waiting for output…') : '')
+          }}</pre>
+        </section>
+      </FoldCard>
       <CalibSide part="cam" />
     </div>
   </div>
