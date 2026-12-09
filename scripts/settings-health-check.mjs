@@ -151,7 +151,7 @@ try {
   await page.waitForTimeout(1800);
   await page.locator('.host-metrics').waitFor();
   const healthRows = await page
-    .locator('.hg > section')
+    .locator('.hg > .fold > section')
     .evaluateAll((nodes) =>
       nodes
         .slice(0, 4)
