@@ -1206,6 +1206,8 @@ export default {
  "Shown sensors": "Показані датчики",
  "Line width": "Товщина ліній",
  "Compact cards": "Компактні картки",
+ "Card options in the title bar": "Параметри картки в заголовку",
+ "A card's options or edit button in its title bar at all times. Off: only while customizing.": "Кнопка параметрів або редагування картки завжди в її заголовку. Вимк.: лише під час налаштування.",
  "Less padding, a thinner title bar and smaller gaps, so more fits on the screen.": "Менше відступів, тонший заголовок і менші проміжки: на екран вміщується більше.",
  "{name} driver": "Драйвер {name}",
  "Problems": "Проблеми",

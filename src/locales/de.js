@@ -1206,6 +1206,8 @@ export default {
  "Shown sensors": "Angezeigte Sensoren",
  "Line width": "Linienstärke",
  "Compact cards": "Kompakte Karten",
+ "Card options in the title bar": "Kartenoptionen in der Titelleiste",
+ "A card's options or edit button in its title bar at all times. Off: only while customizing.": "Die Options- bzw. Bearbeiten-Schaltfläche einer Karte immer in ihrer Titelleiste. Aus: nur beim Anpassen.",
  "Less padding, a thinner title bar and smaller gaps, so more fits on the screen.": "Weniger Abstand, schmalere Titelleiste, kleinere Lücken: mehr passt auf den Bildschirm.",
  "{name} driver": "{name}-Treiber",
  "Problems": "Probleme",

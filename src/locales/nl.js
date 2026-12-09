@@ -1206,6 +1206,8 @@ export default {
  "Shown sensors": "Getoonde sensoren",
  "Line width": "Lijndikte",
  "Compact cards": "Compacte kaarten",
+ "Card options in the title bar": "Kaartopties in de titelbalk",
+ "A card's options or edit button in its title bar at all times. Off: only while customizing.": "De opties- of bewerkknop van een kaart altijd in de titelbalk. Uit: alleen tijdens aanpassen.",
  "Less padding, a thinner title bar and smaller gaps, so more fits on the screen.": "Minder ruimte, dunnere titelbalk en kleinere tussenruimtes: meer op het scherm.",
  "{name} driver": "{name}-driver",
  "Problems": "Problemen",

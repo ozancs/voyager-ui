@@ -1206,6 +1206,8 @@ export default {
  "Shown sensors": "Pokazywane czujniki",
  "Line width": "Grubość linii",
  "Compact cards": "Kompaktowe karty",
+ "Card options in the title bar": "Opcje karty na pasku tytułu",
+ "A card's options or edit button in its title bar at all times. Off: only while customizing.": "Przycisk opcji lub edycji karty zawsze na jej pasku tytułu. Wył.: tylko podczas dostosowywania.",
  "Less padding, a thinner title bar and smaller gaps, so more fits on the screen.": "Mniej odstępów, cieńszy pasek tytułu i mniejsze przerwy: więcej mieści się na ekranie.",
  "{name} driver": "Sterownik {name}",
  "Problems": "Problemy",

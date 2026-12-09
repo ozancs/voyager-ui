@@ -1206,6 +1206,8 @@ export default {
  "Shown sensors": "表示するセンサー",
  "Line width": "線の太さ",
  "Compact cards": "コンパクトカード",
+ "Card options in the title bar": "タイトルバーにカードのオプション",
+ "A card's options or edit button in its title bar at all times. Off: only while customizing.": "カードのオプション／編集ボタンを常にタイトルバーに表示。オフ：カスタマイズ中のみ。",
  "Less padding, a thinner title bar and smaller gaps, so more fits on the screen.": "余白を減らし、タイトルバーを細くして、画面により多く表示します。",
  "{name} driver": "{name} ドライバー",
  "Problems": "問題",

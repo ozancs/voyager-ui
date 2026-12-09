@@ -1508,6 +1508,15 @@ function detachCard(i) {
             <button v-if="isCustom(it.i)" class="btn ibtn sm" :aria-label="t('Edit')" @click="editCard(it.i)">
               <Icon name="pencil" :size="16" />
             </button>
+            <!-- a card's options, as the gear in the computer's Customize (the title bar button can be off) -->
+            <button
+              v-else-if="MODULES[it.i]?.opts"
+              class="btn ibtn sm"
+              :aria-label="t('Options {name}', { name: t(nameOf(it.i)) })"
+              @click="optsFor = it.i"
+            >
+              <Icon name="gear" :size="16" />
+            </button>
             <!-- takes the card off the phone only; the computer's grid keeps it, Add card brings it back -->
             <button class="btn clear ibtn sm" :aria-label="t('Take off the phone')" @click="togglePhoneCard(it.i)">
               <Icon name="x" :size="18" />

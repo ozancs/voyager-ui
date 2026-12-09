@@ -1206,6 +1206,8 @@ export default {
  "Shown sensors": "표시할 센서",
  "Line width": "선 두께",
  "Compact cards": "컴팩트 카드",
+ "Card options in the title bar": "제목 표시줄에 카드 옵션",
+ "A card's options or edit button in its title bar at all times. Off: only while customizing.": "카드의 옵션 또는 편집 버튼을 항상 제목 표시줄에 표시. 끄면: 사용자 지정 중에만.",
  "Less padding, a thinner title bar and smaller gaps, so more fits on the screen.": "여백을 줄이고 제목 표시줄을 얇게 해서 화면에 더 많이 표시합니다.",
  "{name} driver": "{name} 드라이버",
  "Problems": "문제",

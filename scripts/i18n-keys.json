@@ -1185,6 +1185,8 @@
   "Shown sensors",
   "Line width",
   "Compact cards",
+  "Card options in the title bar",
+  "A card's options or edit button in its title bar at all times. Off: only while customizing.",
   "Less padding, a thinner title bar and smaller gaps, so more fits on the screen.",
   "{name} driver",
   "Problems",

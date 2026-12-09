@@ -1244,6 +1244,8 @@ export default {
  "Shown sensors": "Gösterilen sensörler",
  "Line width": "Çizgi kalınlığı",
  "Compact cards": "Kompakt kartlar",
+ "Card options in the title bar": "Başlık çubuğunda kart seçenekleri",
+ "A card's options or edit button in its title bar at all times. Off: only while customizing.": "Bir kartın seçenekler veya düzenle düğmesi her zaman başlık çubuğunda. Kapalı: yalnızca özelleştirirken.",
  "Less padding, a thinner title bar and smaller gaps, so more fits on the screen.": "Daha az boşluk, daha ince başlık ve dar aralıklar; ekrana daha çok şey sığar.",
  "{name} driver": "{name} sürücüsü",
  "Problems": "Sorunlar",

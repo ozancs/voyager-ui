@@ -1206,6 +1206,8 @@ export default {
  "Shown sensors": "显示的传感器",
  "Line width": "线宽",
  "Compact cards": "紧凑卡片",
+ "Card options in the title bar": "标题栏中的卡片选项",
+ "A card's options or edit button in its title bar at all times. Off: only while customizing.": "卡片的选项或编辑按钮始终显示在标题栏中。关闭：仅在自定义时显示。",
  "Less padding, a thinner title bar and smaller gaps, so more fits on the screen.": "更少留白、更细的标题栏和更小的间距，屏幕上能放更多内容。",
  "{name} driver": "{name} 驱动",
  "Problems": "问题",
