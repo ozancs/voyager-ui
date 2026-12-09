@@ -44,6 +44,7 @@ import {
   printerName,
 } from '../store';
 import { api } from '../api/moonraker';
+import { validPattern, unusablePattern } from '../consoleFilters';
 import { playSound, speak, desktopPermission, askDesktop } from '../features';
 import { undoable } from '../undo';
 import { setTablet } from '../tablet';
@@ -367,6 +368,20 @@ watch(
 // a camera from Moonraker's config ([webcam] sections): Moonraker will not change it ("Cannot overwrite webcam …
 // sourced from Moonraker configuration"), so its own fields are read-only here and Save keeps only Voyager's options
 const camFromConf = computed(() => !!cam.value?._old && cam.value.source === 'config');
+// the console's own filters (consoleFilters.js): a name, its patterns one per line, on or off
+function addConsoleFilter() {
+  state.settings.consoleFilters = [
+    ...(state.settings.consoleFilters || []),
+    { id: Date.now().toString(36), name: '', rx: '', on: true },
+  ];
+}
+const patternLines = (f) =>
+  String(f.rx || '')
+    .split('\n')
+    .map((x) => x.trim())
+    .filter(Boolean);
+const badPatterns = (f) => patternLines(f).filter((x) => !validPattern(x) && !unusablePattern(x));
+const unusedPatterns = (f) => patternLines(f).filter((x) => unusablePattern(x));
 async function saveCam() {
   // `source` is read-only on Moonraker's side. An edited camera keeps its `uid`, which is how Moonraker finds it,
   // so Moonraker renames it in place. Deleting the old name first (as before) removed the camera, and the post
@@ -1211,6 +1226,61 @@ const consoleSample = (() => {
                 </div>
                 <Toggle v-model="state.settings.consoleHideTemps" :label="t('Hide temperature lines')" />
               </div>
+              <div class="rw">
+                <div class="k">
+                  <b>{{ t('Hide timelapse frames') }}</b
+                  ><span>{{ t('The timelapse macro called on every layer (TIMELAPSE_TAKE_FRAME).') }}</span>
+                </div>
+                <Toggle v-model="state.settings.consoleHideTimelapse" :label="t('Hide timelapse frames')" />
+              </div>
+              <h3 class="sec">{{ t('Filters') }}</h3>
+              <p class="mu" style="margin: 0 0 8px; font-size: 12.5px; line-height: 1.45">
+                {{
+                  t(
+                    'Lines matching a filter are left out of the console. One pattern per line: text or a regular expression, not case sensitive. Switch them on and off with the filter button on the console.',
+                  )
+                }}
+              </p>
+              <div v-for="(f, i) in state.settings.consoleFilters || []" :key="f.id" class="cflt">
+                <div class="row" style="gap: 8px">
+                  <input
+                    v-model="f.name"
+                    class="input"
+                    :aria-label="t('Name')"
+                    :placeholder="t('Name')"
+                    style="flex: 1"
+                  />
+                  <Toggle :model-value="f.on !== false" :label="t('On')" @update:model-value="(v) => (f.on = v)" />
+                  <button
+                    class="btn ibtn"
+                    :aria-label="t('Remove filter')"
+                    :data-tip="t('Remove filter')"
+                    @click="state.settings.consoleFilters.splice(i, 1)"
+                  >
+                    <Icon name="trash" :size="16" />
+                  </button>
+                </div>
+                <!-- applied when the box is left, so a half typed pattern never empties the console -->
+                <textarea
+                  v-model.lazy="f.rx"
+                  class="input mono"
+                  rows="3"
+                  spellcheck="false"
+                  :aria-label="t('Patterns')"
+                  :placeholder="t('One per line, e.g. SET_GCODE_VARIABLE MACRO=TIMELAPSE')"
+                ></textarea>
+                <span v-if="badPatterns(f).length" class="bad"
+                  >{{ t('Not a valid regular expression, matched as plain text:') }}
+                  <span class="mono">{{ badPatterns(f).join(', ') }}</span></span
+                >
+                <span v-if="unusedPatterns(f).length" class="bad"
+                  >{{ t('Not used, it would hide every line or could freeze the page:') }}
+                  <span class="mono">{{ unusedPatterns(f).join(', ') }}</span></span
+                >
+              </div>
+              <button class="btn" style="align-self: flex-start" @click="addConsoleFilter">
+                <Icon name="plus" :size="15" />{{ t('Add filter') }}
+              </button>
               <div class="rw">
                 <div class="k">
                   <b>{{ t('Group commands with their replies') }}</b
@@ -2173,6 +2243,26 @@ const consoleSample = (() => {
 input[type='checkbox']:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+/* one console filter: its name, switch and remove button, its patterns under them */
+.cflt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--bd);
+  background: var(--s1);
+}
+.cflt textarea {
+  resize: vertical;
+  min-height: 60px;
+  font-size: 12.5px;
+}
+.cflt .bad {
+  font-size: 12px;
+  color: var(--wn);
 }
 .zstep button {
   flex: 0 0 auto;

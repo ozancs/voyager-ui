@@ -82,6 +82,8 @@ export const DEFAULT_SETTINGS = () => ({
     { section: 'firmware_retraction', key: 'retract_speed', unit: 'mm/s' },
   ],
   consoleHideTemps: true,
+  consoleHideTimelapse: false, // moonraker-timelapse's frame macro lines (consoleFilters.js)
+  consoleFilters: [], // the user's own: { id, name, rx (patterns, one per line), on }
   consoleGroup: true, // a sent command and its replies as one block (ConsoleView)
   consoleTheme: 'default', // text colours of the console log
   consoleHelp: true, // what a command does, on hover over a sent command

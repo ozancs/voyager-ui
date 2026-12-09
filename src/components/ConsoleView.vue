@@ -19,6 +19,7 @@ import ExplainBox from './ExplainBox.vue';
 import { explain } from '../explain';
 import { describe } from '../gcodeHelp';
 import { consoleGroups } from '../consoleGroups';
+import { filteredOut } from '../consoleFilters';
 // search: only lines with this text (marked); errors: only error lines, each with the command sent before it
 const props = defineProps({
   limit: { type: Number, default: 400 },
@@ -32,7 +33,6 @@ const cmd = ref('');
 const hist = [];
 let hi = -1;
 const auto = ref(true);
-const TEMP_RE = /^(ok\s+)?(B|T\d*|C):\s*-?\d/;
 const lines = computed(() => {
   let l = props.sample || state.console;
   l = l.filter(
@@ -40,7 +40,8 @@ const lines = computed(() => {
       // action:prompt lines are the macro dialog protocol: the dialog shows them, the log does not need to
       !(x.type === 'command' && /NAME=_ui_|MSG="?action:/.test(x.message)) && !/^(\/\/ ?)?action:/.test(x.message),
   );
-  if (state.settings.consoleHideTemps) l = l.filter((x) => !TEMP_RE.test(x.message));
+  // temperature reports, timelapse frames and the user's own filters (consoleFilters.js); never an error line
+  l = l.filter((x) => isErr(x) || !filteredOut(x.message));
   if (props.errors) {
     const keep = new Set();
     l.forEach((x, i) => {
