@@ -3,6 +3,7 @@
 ## 0.38.81
 
 - Dashboard: folding a card with the arrow on its header hid the whole card instead of leaving its title (since 0.38.77)
+- Files on a phone: the row of buttons covered the file names. A phone now shows Print and a menu button (the same menu as a long press)
 
 ## 0.38.80
 

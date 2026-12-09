@@ -19,6 +19,7 @@ import {
   useApiEvent,
   setHeater,
   expectedTime,
+  isPhone,
 } from '../store';
 import { api } from '../api/moonraker';
 import { go } from '../router';
@@ -902,46 +903,58 @@ async function moveTo(dest) {
                   >
                     <Icon name="play" :size="16" :stroke="2.4" />
                   </button>
+                  <!-- a phone has no room for the whole row of buttons (they covered the file name): the rest is in
+                       the row's menu, the same one a right-click or a long press opens -->
                   <button
-                    v-if="state.queue.enabled"
+                    v-if="isPhone"
                     class="btn ibtn sm"
-                    :aria-label="t('Add to queue')"
-                    :title="t('Add to queue')"
-                    @click.stop="addQ([f])"
+                    :aria-label="t('More')"
+                    @click.stop="showCtx({ currentTarget: $event.currentTarget }, f)"
                   >
-                    <Icon name="queue" :size="16" />
+                    <span class="dots" aria-hidden="true">···</span>
                   </button>
-                  <button class="btn ibtn sm" :aria-label="t('Preheat')" @click.stop="preheat(f)">
-                    <Icon name="flame" :size="16" />
-                  </button>
-                  <button
-                    class="btn ibtn sm"
-                    :aria-label="t('Open in the G-code viewer')"
-                    :data-tip="t('Open in the G-code viewer')"
-                    @click.stop="view(f)"
-                  >
-                    <Icon name="cube" :size="16" />
-                  </button>
-                  <button
-                    class="btn ibtn sm"
-                    :aria-label="t('Edit')"
-                    :data-tip="editBlocked(f) || t('Edit')"
-                    :disabled="!!editBlocked(f)"
-                    @click.stop="editFile(f)"
-                  >
-                    <Icon name="pencil" :size="16" />
-                  </button>
-                  <a
-                    class="btn ibtn sm"
-                    :aria-label="t('Download')"
-                    :href="api.fileUrl(path.split('/')[0], path.split('/').slice(1).concat(f.filename).join('/'))"
-                    download
-                    @click.stop
-                    ><Icon name="download" :size="16"
-                  /></a>
-                  <button class="btn ibtn sm" :aria-label="t('Delete')" @click.stop="del = [f]">
-                    <Icon name="trash" :size="16" />
-                  </button>
+                  <template v-else>
+                    <button
+                      v-if="state.queue.enabled"
+                      class="btn ibtn sm"
+                      :aria-label="t('Add to queue')"
+                      :title="t('Add to queue')"
+                      @click.stop="addQ([f])"
+                    >
+                      <Icon name="queue" :size="16" />
+                    </button>
+                    <button class="btn ibtn sm" :aria-label="t('Preheat')" @click.stop="preheat(f)">
+                      <Icon name="flame" :size="16" />
+                    </button>
+                    <button
+                      class="btn ibtn sm"
+                      :aria-label="t('Open in the G-code viewer')"
+                      :data-tip="t('Open in the G-code viewer')"
+                      @click.stop="view(f)"
+                    >
+                      <Icon name="cube" :size="16" />
+                    </button>
+                    <button
+                      class="btn ibtn sm"
+                      :aria-label="t('Edit')"
+                      :data-tip="editBlocked(f) || t('Edit')"
+                      :disabled="!!editBlocked(f)"
+                      @click.stop="editFile(f)"
+                    >
+                      <Icon name="pencil" :size="16" />
+                    </button>
+                    <a
+                      class="btn ibtn sm"
+                      :aria-label="t('Download')"
+                      :href="api.fileUrl(path.split('/')[0], path.split('/').slice(1).concat(f.filename).join('/'))"
+                      download
+                      @click.stop
+                      ><Icon name="download" :size="16"
+                    /></a>
+                    <button class="btn ibtn sm" :aria-label="t('Delete')" @click.stop="del = [f]">
+                      <Icon name="trash" :size="16" />
+                    </button>
+                  </template>
                 </div>
               </td>
             </tr>
@@ -1358,5 +1371,11 @@ th.s:hover {
 tr.click,
 .file-tile {
   -webkit-touch-callout: none;
+}
+.dots {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1px;
 }
 </style>
