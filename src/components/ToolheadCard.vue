@@ -930,7 +930,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 /* a folded card shows its title and the fold button only */
-:global(.cell.collapsed) .thr > .toolhead-style {
+:global(.cell.collapsed .thr > .toolhead-style) {
   display: none;
 }
 .thr > .ths-flip {
