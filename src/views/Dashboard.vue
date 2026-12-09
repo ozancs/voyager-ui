@@ -22,6 +22,7 @@ import ConsoleCard from '../components/ConsoleCard.vue';
 import ToolheadCard from '../components/ToolheadCard.vue';
 import ToolheadStyle from '../components/ToolheadStyle.vue';
 import ExtruderCard from '../components/ExtruderCard.vue';
+import ExtruderCardCustom from '../components/ExtruderCardCustom.vue';
 import LimitsCard from '../components/LimitsCard.vue';
 import PrintCard from '../components/PrintCard.vue';
 import MmuCard from '../components/MmuCard.vue';
@@ -39,6 +40,8 @@ import LedEffectsCard from '../components/LedEffectsCard.vue';
 import LightspeedCard from '../components/LightspeedCard.vue';
 import { hasLightspeed } from '../lightspeed';
 import DevicesCard from '../components/DevicesCard.vue';
+import DevicesCardCustom from '../components/DevicesCardCustom.vue';
+import { devOrder } from '../devOrder';
 import RecentFilesCard from '../components/RecentFilesCard.vue';
 import TimelapseCard from '../components/TimelapseCard.vue';
 import MorePrintControlsCard from '../components/MorePrintControlsCard.vue';
@@ -72,6 +75,8 @@ import {
   fmtClock,
   deviceLayout,
   isPhone,
+  devices,
+  prettyName,
 } from '../store';
 import IconPicker from '../components/IconPicker.vue';
 import LiveZCard from '../components/LiveZCard.vue';
@@ -104,6 +109,14 @@ const MODULES = {
   favorites: { c: FavoritesCard, n: 'Favorites', min: [2, 2], def: [6, 3] },
   livez: { c: LiveZCard, n: 'Live Z (position and Z offset)', min: [2, 2], def: [3, 4], scale: true },
   extruder: { c: ExtruderCard, n: 'Extruder', min: [2, 3], def: [6, 10], scale: true },
+  extruderx: {
+    c: ExtruderCardCustom,
+    n: 'Extruder Customizable',
+    min: [2, 3],
+    def: [6, 10],
+    scale: true,
+    opts: true,
+  },
   limits: { c: LimitsCard, n: 'Machine Limits', min: [2, 3], def: [6, 7], scale: true },
   printctl: {
     c: PrintControlsCard,
@@ -147,6 +160,14 @@ const MODULES = {
   queue: { c: QueueCard, n: 'Job Queue', min: [2, 3], def: [4, 6] },
   macros: { c: MacrosCard, n: 'Macros', min: [2, 3], def: [6, 4], opts: true },
   devices: { c: DevicesCard, n: 'Devices (fans, pins, LEDs)', min: [2, 3], def: [6, 7], scale: true },
+  devicesx: {
+    c: DevicesCardCustom,
+    n: 'Devices Customizable',
+    min: [2, 3],
+    def: [6, 7],
+    scale: true,
+    opts: true,
+  },
   files: { c: RecentFilesCard, n: 'Recent files', min: [2, 3], def: [6, 7] },
   jobs: { c: RecentJobsCard, n: 'Recent prints', min: [2, 3], def: [6, 7] },
   spool: {
@@ -998,6 +1019,29 @@ const mo = computed(() => {
   const o = state.settings.cardOpts || (state.settings.cardOpts = {});
   return o.macros || (o.macros = { scroll: true, showHidden: false, hidden: [] });
 });
+// Devices Customizable: every device (not Spoolman) in the card's order, each shown unless switched off
+const dxo = computed(() => {
+  const o = state.settings.cardOpts || (state.settings.cardOpts = {});
+  // created here the first time, then read back from the store, so it is the tracked object (not the plain one)
+  if (!o.devicesx) o.devicesx = { order: [], off: [] };
+  return o.devicesx;
+});
+const dxList = computed(() =>
+  devOrder(
+    devices.value.filter((d) => d.kind !== 'spoolman'),
+    dxo.value,
+  ),
+);
+function dxToggle(id, on) {
+  const off = dxo.value.off || [];
+  dxo.value.off = on ? off.filter((x) => x !== id) : [...off, id];
+}
+// Extruder Customizable: the flow slider and the firmware retraction values can be left out
+const exo = computed(() => {
+  const o = state.settings.cardOpts || (state.settings.cardOpts = {});
+  if (!o.extruderx) o.extruderx = { flow: true, retraction: true };
+  return o.extruderx;
+});
 const pco = computed(() => {
   const o = state.settings.cardOpts || (state.settings.cardOpts = {});
   return o.printctl || (o.printctl = { stack: false });
@@ -1642,6 +1686,65 @@ function detachCard(i) {
     </div>
   </Modal>
 
+  <Modal v-if="optsFor === 'devicesx'" :title="t('Devices Customizable')" width="440px" @close="optsFor = null">
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Title row') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t("The card's title at its top. Off: no title row, for instance in a tabs card where the tab names it.")
+        }}</span>
+      </div>
+      <Toggle :model-value="dxo.title !== false" :label="t('Title row')" @update:model-value="dxo.title = $event" />
+    </div>
+    <span class="mu" style="font-size: 12.5px">{{
+      t('The devices this card lists, in the order it lists them: drag to reorder, switch off to leave one out.')
+    }}</span>
+    <SortList class="dxl" :model-value="dxList.map((d) => d.id)" @update:model-value="dxo.order = $event">
+      <template #default="{ item: id }">
+        <span class="grow">{{ prettyName(id) }}</span>
+        <Toggle
+          :model-value="!(dxo.off || []).includes(id)"
+          :label="prettyName(id)"
+          @update:model-value="dxToggle(id, $event)"
+        />
+      </template>
+    </SortList>
+  </Modal>
+  <Modal v-if="optsFor === 'extruderx'" :title="t('Extruder Customizable')" width="440px" @close="optsFor = null">
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Title row') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t(
+            "The card's title and temperature at its top. Off: no title row, for instance in a tabs card where the tab names it.",
+          )
+        }}</span>
+      </div>
+      <Toggle :model-value="exo.title !== false" :label="t('Title row')" @update:model-value="exo.title = $event" />
+    </div>
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Flow') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t('The flow slider (not shown anyway when a Print controls card is on the dashboard).')
+        }}</span>
+      </div>
+      <Toggle :model-value="exo.flow !== false" :label="t('Flow')" @update:model-value="exo.flow = $event" />
+    </div>
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Firmware retraction') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t('Retract length and speed, unretract extra and speed (when Klipper has firmware retraction).')
+        }}</span>
+      </div>
+      <Toggle
+        :model-value="exo.retraction !== false"
+        :label="t('Firmware retraction')"
+        @update:model-value="exo.retraction = $event"
+      />
+    </div>
+  </Modal>
   <Modal v-if="optsFor === 'printplus'" :title="t('More print controls')" width="460px" @close="optsFor = null">
     <div class="row" style="justify-content: space-between">
       <div class="col" style="gap: 2px">
@@ -1915,6 +2018,18 @@ function detachCard(i) {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+/* the Devices Customizable options: a row per device, dragged by its handle */
+.dxl {
+  gap: 4px;
+}
+.dxl :deep(.sr) {
+  gap: 6px;
+  padding: 4px 8px 4px 2px;
+  background: var(--s1);
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13.5px;
 }
 /* phone Customize: the cards as a list, dragged by the grip into their order */
 .mlist {
