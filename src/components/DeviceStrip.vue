@@ -788,6 +788,30 @@ function sensorExtra(id) {
 .dc.edit .hd {
   padding-right: 54px;
 }
+/* phone: three tiles in a row leave no room beside the value, so the edit buttons get a row of their own under
+   the tile instead of covering the value, the switch or the colour */
+@media (max-width: 700px) {
+  .ds.editing .dc.edit {
+    height: auto;
+    min-height: 78px;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  .ds.editing .etools {
+    position: static;
+    order: 99;
+    margin-top: auto;
+    gap: 4px;
+  }
+  .ds.editing .etools .btn {
+    flex: 1;
+    width: auto;
+    height: 24px;
+  }
+  .ds.editing .dc.edit .hd {
+    padding-right: 0;
+  }
+}
 .eta {
   margin-left: auto;
   flex-shrink: 0;

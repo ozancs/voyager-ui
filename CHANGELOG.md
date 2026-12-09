@@ -4,6 +4,7 @@
 
 - Dashboard: folding a card with the arrow on its header hid the whole card instead of leaving its title (since 0.38.77)
 - Files on a phone: the row of buttons covered the file names. A phone now shows Print and a menu button (the same menu as a long press)
+- Customize on a phone: the rename and hide buttons of the tiles above the dashboard sit in a row under each tile instead of covering its value
 
 ## 0.38.80
 
