@@ -162,6 +162,8 @@ export default {
  "Export CSV": "CSV 내보내기",
  "Extrude": "압출",
  "Extruder": "익스트루더",
+ "Live Z or extruder by print state": "출력 상태에 따라 Live Z 또는 익스트루더",
+ "Live Z while printing, the extruder when paused, cancelled or idle, in the same place. Off: both.": "출력 중에는 Live Z, 일시정지·취소·대기 중에는 익스트루더를 같은 자리에 표시. 끄면 둘 다 표시.",
  "Fan speed is 0-100%": "팬 속도는 0-100%입니다",
  "Favorites bar": "즐겨찾기 바",
  "Hold the button for a second to switch {name}": "{name}을(를) 전환하려면 버튼을 1초 동안 누르세요",

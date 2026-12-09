@@ -162,6 +162,8 @@ export default {
  "Export CSV": "Eksportuj CSV",
  "Extrude": "Wytłacz",
  "Extruder": "Ekstruder",
+ "Live Z or extruder by print state": "Live Z lub ekstruder zależnie od stanu",
+ "Live Z while printing, the extruder when paused, cancelled or idle, in the same place. Off: both.": "Live Z podczas druku, ekstruder przy pauzie, anulowaniu lub bezczynności, w tym samym miejscu. Wył.: oba.",
  "Fan speed is 0-100%": "Prędkość wentylatora to 0-100%",
  "Favorites bar": "Pasek ulubionych",
  "Hold the button for a second to switch {name}": "Przytrzymaj przycisk przez sekundę, by przełączyć {name}",

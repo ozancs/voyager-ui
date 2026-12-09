@@ -84,6 +84,8 @@ import ButtonParams from '../components/ButtonParams.vue';
 import ControlEditor from '../components/ControlEditor.vue';
 import PhoneDesigner from '../components/PhoneDesigner.vue';
 
+// More print controls shows Live Z or the extruder by the print state (its option, on unless turned off)
+const printplusByState = () => state.settings.cardOpts?.printplus?.byState !== false;
 const MODULES = {
   console: { c: ConsoleCard, n: 'Console', min: [4, 4], def: [12, 7], fixed: true }, // fixed: keeps its height in one column
   temps: { c: TempsCard, n: 'Temperatures', min: [2, 3], def: [6, 8], scale: true },
@@ -116,7 +118,10 @@ const MODULES = {
   printplus: {
     c: MorePrintControlsCard,
     n: 'More print controls (speed, flow, Live Z, extrude)',
-    min: [3, 4],
+    // by the print state its narrow layout fits from about 230 px (how many columns that is depends on the screen)
+    // in five rows; without it the card keeps the size it always had
+    min: () => (printplusByState() ? [1, 5] : [3, 4]),
+    minPx: () => (printplusByState() ? [230, 5] : null),
     def: [4, 6],
     scale: true,
     opts: true,
@@ -360,8 +365,13 @@ const minOf = (i) =>
     : isCustom(i)
       ? { btn: [1, 2], cam: [3, 4], tabs: [3, 4], ctl: [3, 3] }[state.settings.customCards?.[i]?.type] || [2, 3]
       : minPxOf(i) && gridPx.value
-        ? [Math.max(MODULES[i].min[0], colsFor(minPxOf(i)[0])), Math.max(MODULES[i].min[1], minPxOf(i)[1])]
-        : MODULES[i]?.min || [2, 2];
+        ? [Math.max(minBase(i)[0], colsFor(minPxOf(i)[0])), Math.max(minBase(i)[1], minPxOf(i)[1])]
+        : minBase(i);
+// a module's min, [columns, rows] (a function when it depends on an option)
+function minBase(i) {
+  const m = MODULES[i]?.min;
+  return (typeof m === 'function' ? m() : m) || [2, 2];
+}
 // a module's minPx: its narrowest in pixels, or [pixels, rows] (a function when it depends on a setting), or none
 function minPxOf(i) {
   const m = MODULES[i]?.minPx;
@@ -1676,6 +1686,19 @@ function detachCard(i) {
         }}</span>
       </div>
       <Toggle :model-value="ppo.extrude !== false" :label="t('Extruder')" @update:model-value="ppo.extrude = $event" />
+    </div>
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Live Z or extruder by print state') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t('Live Z while printing, the extruder when paused, cancelled or idle, in the same place. Off: both.')
+        }}</span>
+      </div>
+      <Toggle
+        :model-value="ppo.byState !== false"
+        :label="t('Live Z or extruder by print state')"
+        @update:model-value="ppo.byState = $event"
+      />
     </div>
   </Modal>
 

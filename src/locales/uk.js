@@ -162,6 +162,8 @@ export default {
  "Export CSV": "Експорт CSV",
  "Extrude": "Екструзія",
  "Extruder": "Екструдер",
+ "Live Z or extruder by print state": "Live Z або екструдер за станом друку",
+ "Live Z while printing, the extruder when paused, cancelled or idle, in the same place. Off: both.": "Live Z під час друку, екструдер на паузі, після скасування чи в простої, на тому ж місці. Вимк.: обидва.",
  "Fan speed is 0-100%": "Швидкість вентилятора від 0 до 100%",
  "Favorites bar": "Панель обраного",
  "Hold the button for a second to switch {name}": "Утримуйте кнопку секунду, щоб перемкнути {name}",
