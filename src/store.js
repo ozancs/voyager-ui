@@ -467,6 +467,7 @@ export const state = reactive({
   uiUpdate: null, // { name, version, remote } when Moonraker's update manager has a newer Voyager UI
   cache: {},
   editDash: false,
+  editPrintLayout: false, // Customize is on the printing layout (the print cards show an example print, printPreview.js)
   printerName: '',
   showExclude: false,
   excludePick: null, // object name picked in the viewer, asked at once by ExcludeModal
