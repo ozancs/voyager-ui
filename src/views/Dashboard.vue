@@ -1974,6 +1974,38 @@ function detachCard(i) {
 @media (max-width: 700px) {
   .dbar.on {
     position: static;
+    gap: 8px 4px;
+    padding: 10px;
+  }
+  /* phone: the title on its own line, then all the buttons side by side in one row, smaller so they fit */
+  .dbar.on > .grow {
+    flex-basis: 100%;
+    height: 0;
+  }
+  .dbar.on > .btn,
+  .dbar.on > .rel {
+    flex: 1 1 auto; /* each as wide as its label, the spare room shared; a long translation shrinks to "…" */
+    min-width: 0;
+  }
+  .dbar.on > .rel > .btn {
+    width: 100%;
+  }
+  .dbar.on > .btn,
+  .dbar.on > .rel > .btn {
+    height: 34px;
+    padding: 0 4px;
+    gap: 4px;
+    justify-content: center;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dbar.on > .btn :deep(svg),
+  .dbar.on > .rel > .btn :deep(svg) {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
   }
 }
 .mu {
