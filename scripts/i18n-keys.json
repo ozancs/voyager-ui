@@ -2827,5 +2827,6 @@
   "Turns the correction off until the next restart.",
   "Swaps the profile with the previous one; run it again to go back.",
   "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.",
-  "Clear pause"
+  "Clear pause",
+  "Help"
 ]

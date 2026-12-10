@@ -2855,4 +2855,5 @@ export default {
   "Open panel": "Paneli aç",
   "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.": "Yazıcı, yazdırma olmadan duraklatılmış. Duraklatma temizlenene kadar phase correction komutlarını reddeder.",
   "Clear pause": "Duraklatmayı temizle",
+  "Help": "Yardım",
 }

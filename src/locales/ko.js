@@ -2837,4 +2837,5 @@ export default {
   "Open panel": "패널 열기",
   "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.": "출력 없이 프린터가 일시 정지 상태입니다. 일시 정지를 해제할 때까지 Phase correction이 명령을 거부합니다.",
   "Clear pause": "일시 정지 해제",
+  "Help": "도움말",
 }

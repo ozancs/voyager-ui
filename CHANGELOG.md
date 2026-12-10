@@ -2,6 +2,8 @@
 
 ## 0.38.83
 
+- Calibrations: one box with a menu on the left (guided calibrations, the calibration commands by kind, Problem Solver) instead of the guided tiles, the Problem Solver and the command tabs stacked on one page. The Phase correction panel grows with its content, so the page has one scroll bar
+
 ## 0.38.82
 
 - Phase correction: a dashboard card (on or off with a switch, the newest verified change per motor, a running calibration with its progress and Stop) and a Phase correction tab on the Calibrations page with the plugin's own panel and the camera floating over it, when the printer has Klipper phase correction. A pause left over without a print (a filament runout during a macro) blocks its commands; both show it with a Clear pause button

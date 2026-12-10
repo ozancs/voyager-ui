@@ -2837,4 +2837,5 @@ export default {
   "Open panel": "パネルを開く",
   "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.": "印刷していないのにプリンターが一時停止状態です。一時停止を解除するまで Phase correction はコマンドを拒否します。",
   "Clear pause": "一時停止を解除",
+  "Help": "ヘルプ",
 }

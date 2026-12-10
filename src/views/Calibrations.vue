@@ -23,27 +23,11 @@ import {
 } from '../calibrations';
 import ShaperResults from '../components/ShaperResults.vue';
 import { route, go } from '../router';
-import { pcStuckPause, pcClearPause, hasPhaseCorrection } from '../phaseCorrection';
+import { pcStuckPause, pcClearPause, hasPhaseCorrection, panelUrl, panelServed } from '../phaseCorrection';
 import PhaseCorrectionPage from './PhaseCorrectionPage.vue';
 import { t } from '../i18n';
 
 const ProblemSolver = defineAsyncComponent(() => import('../components/ProblemSolver.vue'));
-const solverOpen = ref(false);
-const solverLoaded = ref(false);
-watch(
-  () => route.arg,
-  (arg) => {
-    if (arg === 'solver' || arg.startsWith('solver/')) {
-      solverOpen.value = true;
-      solverLoaded.value = true;
-    }
-  },
-  { immediate: true },
-);
-function toggleSolver(e) {
-  solverOpen.value = e.target.open;
-  if (solverOpen.value) solverLoaded.value = true;
-}
 
 // the demo printer's PA Sensei commands stay out of the calibration tabs (they are shown elsewhere)
 // PA Sensei and Phase correction first. The Phase correction tab also shows before Klipper's command list has
@@ -54,7 +38,27 @@ const groups = computed(() => {
   if (hasPhaseCorrection.value && !g.some((x) => x.key === 'phase')) g.push(GROUPS.find((x) => x.key === 'phase'));
   return [...FIRST.map((k) => g.find((x) => x.key === k)).filter(Boolean), ...g.filter((x) => !FIRST.includes(x.key))];
 });
-const tab = computed(() => groups.value.find((g) => g.key === route.arg) || groups.value[0] || null);
+// one row of tabs for the whole page: the guided calibrations, each kind of calibration command the printer has,
+// and the Problem Solver (its own links are calibrations/solver/...)
+const GUIDED = { key: 'guided', name: 'Guided calibrations', icon: 'sparkle' };
+const SOLVER = { key: 'solver', name: 'Problem Solver', icon: 'l:scan-search' };
+const tabs = computed(() => [GUIDED, ...groups.value, SOLVER]);
+const navItems = computed(() => [
+  GUIDED,
+  ...(groups.value.length ? [{ key: '§cmd', sec: 'Calibration commands' }, ...groups.value] : []),
+  { key: '§help', sec: 'Help' },
+  SOLVER,
+]);
+const tab = computed(() => {
+  const arg = route.arg || '';
+  if (arg === 'solver' || arg.startsWith('solver/')) return SOLVER;
+  return tabs.value.find((g) => g.key === arg) || GUIDED;
+});
+const isTool = computed(() => !['guided', 'solver', 'phase', 'shaketune'].includes(tab.value.key));
+// the panel's own address, for opening it in a tab of its own
+const pcHref = computed(
+  () => panelUrl() + '?theme=' + (state.themeTick, document.documentElement.dataset.theme || 'dark'),
+);
 const setTab = (k) => go('calibrations', k);
 // the camera floats over the panel while the tab is open, unless one already floats; it goes when the tab closes
 watch(
@@ -78,7 +82,7 @@ watchEffect(() => {
 const chosen = ref({});
 const item = computed(() => {
   const g = tab.value;
-  if (!g || !g.items.length) return null;
+  if (!g?.items?.length) return null;
   return g.items.find((i) => i.cmd === chosen.value[g.key]) || g.items[0];
 });
 const vals = ref({});
@@ -138,34 +142,33 @@ function applyShaper(r) {
 
 <template>
   <div class="cal">
-    <CalibPath />
-    <details class="card solver-panel" :open="solverOpen" @toggle="toggleSolver">
-      <summary>
-        <Icon name="l:scan-search" :size="18" />
-        <h2>{{ t('Problem Solver') }}</h2>
-        <Icon class="solver-chevron" name="chev" :size="16" />
-      </summary>
-      <div class="solver-body"><ProblemSolver v-if="solverLoaded" embedded /></div>
-    </details>
-    <!-- under the guided calibrations: every calibration command the printer has, by kind -->
-    <div v-if="groups.length" class="cmdh">
-      <h2>{{ t('Calibration commands') }}</h2>
-      <span class="mu">{{ t('Every calibration command on this printer, with its parameters.') }}</span>
-    </div>
-    <div v-if="groups.length" class="tabbox">
-      <div class="tabstrip" role="tablist">
-        <button
-          v-for="g in groups"
-          :key="g.key"
-          role="tab"
-          :aria-selected="tab?.key === g.key"
-          :class="{ on: tab?.key === g.key }"
-          @click="setTab(g.key)"
+    <div class="tabbox">
+      <!-- left: what to do (guided), the printer's calibration commands by kind, then help when something is off -->
+      <nav class="tabstrip" role="tablist">
+        <template v-for="g in navItems" :key="g.key">
+          <span v-if="g.sec" class="sec">{{ t(g.sec) }}</span>
+          <button
+            v-else
+            role="tab"
+            :aria-selected="tab.key === g.key"
+            :class="{ on: tab.key === g.key }"
+            @click="setTab(g.key)"
+          >
+            <Icon :name="g.icon" :size="17" /><span class="lb">{{ t(g.name) }}</span>
+          </button>
+        </template>
+        <a
+          v-if="tab.key === 'phase' && panelServed !== false"
+          class="btn sm ext"
+          :href="pcHref"
+          target="_blank"
+          rel="noopener"
+          ><Icon name="ext" :size="14" />{{ t('Open in a new tab') }}</a
         >
-          <Icon :name="g.icon" :size="17" />{{ t(g.name) }}
-        </button>
-      </div>
-      <div class="tabbody">
+      </nav>
+      <div class="tabbody" :class="{ flush: tab.key === 'phase' }">
+        <CalibPath v-if="tab.key === 'guided'" />
+        <ProblemSolver v-if="tab.key === 'solver'" embedded />
         <!-- phase correction: the plugin's own panel (speeds, live charts, reports) with the camera floating over it -->
         <div v-if="pcSeen" v-show="tab?.key === 'phase'" class="pcwrap">
           <div v-if="pcStuckPause()" class="pcrow wn">
@@ -177,12 +180,12 @@ function applyShaper(r) {
             }}</span>
             <button class="btn sm" @click="pcClearPause">{{ t('Clear pause') }}</button>
           </div>
-          <PhaseCorrectionPage embedded />
+          <PhaseCorrectionPage embedded bare />
         </div>
 
         <ShakeTune v-if="tab?.key === 'shaketune'" />
 
-        <div v-else-if="tab && tab.key !== 'phase'" class="split">
+        <div v-else-if="isTool" class="split">
           <section class="card grow">
             <div class="card-h">
               <h2>{{ t(tab.name) }}</h2>
@@ -314,7 +317,6 @@ function applyShaper(r) {
         </div>
       </div>
     </div>
-    <div v-else class="card empty">{{ t('No calibration commands found on this printer.') }}</div>
   </div>
 </template>
 
@@ -324,57 +326,55 @@ function applyShaper(r) {
   flex-direction: column;
   gap: 14px;
 }
-.cmdh {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin: 10px 2px -4px;
-}
-.cmdh h2 {
-  font-size: 16px;
-  margin: 0;
-}
-.cmdh .mu {
-  font-size: 13px;
-}
-/* the kinds of calibration as tabs of one box: the chosen tab opens into the box that holds its content */
+/* one box: a menu on the left (guided calibrations, the commands by kind, help) and the chosen part on the right */
 .tabbox {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 212px minmax(0, 1fr);
   border: 1px solid var(--bd);
   border-radius: var(--r);
   background: color-mix(in srgb, var(--s1) 40%, var(--bg));
   overflow: clip;
+  min-height: 480px;
 }
 .tabstrip {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 2px;
-  padding: 6px 6px 0;
+  padding: 10px 8px;
   background: var(--s1);
-  border-bottom: 1px solid var(--bd);
+  border-right: 1px solid var(--bd);
+}
+.tabstrip .sec {
+  margin: 14px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mu);
 }
 .tabstrip button {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px;
-  margin-bottom: -1px;
-  border: 1px solid transparent;
-  border-bottom: 0;
-  border-radius: 10px 10px 0 0;
+  gap: 10px;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
   background: none;
   color: var(--mu);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
+  text-align: left;
   white-space: nowrap;
   cursor: pointer;
   transition:
     color 0.15s,
     background 0.15s;
+}
+.tabstrip button .lb {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .tabstrip button:hover {
   color: var(--tx);
@@ -382,28 +382,55 @@ function applyShaper(r) {
 }
 .tabstrip button.on {
   color: var(--tx);
-  background: color-mix(in srgb, var(--s1) 40%, var(--bg));
-  border-color: var(--bd);
-  box-shadow: inset 0 2px 0 var(--ac);
+  background: color-mix(in srgb, var(--ac) 14%, var(--s2));
+  box-shadow: inset 3px 0 0 var(--ac);
 }
 .tabstrip button.on :deep(svg) {
   color: var(--ac);
 }
-/* a phone: one row that scrolls sideways instead of a pile of tabs */
-@media (max-width: 700px) {
+.tabstrip .ext {
+  margin: auto 4px 0;
+  justify-content: center;
+}
+/* narrow screens: the menu becomes one row above the content that scrolls sideways */
+@media (max-width: 1000px) {
+  .tabbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .tabstrip {
-    flex-wrap: nowrap;
+    flex-direction: row;
     overflow-x: auto;
     scrollbar-width: none;
+    padding: 6px;
+    border-right: 0;
+    border-bottom: 1px solid var(--bd);
+  }
+  .tabstrip .sec {
+    display: none;
   }
   .tabstrip button {
-    height: 38px;
-    padding: 0 12px;
+    flex: none;
+    height: 36px;
     font-size: 13px;
   }
-  .tabbody {
-    padding: 10px;
+  .tabstrip button.on {
+    box-shadow: inset 0 -2px 0 var(--ac);
   }
+  .tabstrip .ext {
+    margin: 0 0 0 auto;
+    flex: none;
+  }
+}
+/* the guided calibrations' own title repeats the menu */
+.tabbody :deep(.cp > .card-h h2) {
+  display: none;
+}
+/* the plugin's panel fills the box edge to edge, its own header is the only one */
+.tabbody.flush {
+  padding: 0;
+}
+.tabbody.flush .pcrow {
+  margin: 10px 10px 0;
 }
 .tabbody {
   display: flex;
@@ -411,10 +438,6 @@ function applyShaper(r) {
   gap: 14px;
   padding: 14px;
   min-width: 0;
-}
-.empty {
-  padding: 24px;
-  color: var(--mu);
 }
 .pcwrap {
   display: flex;
@@ -542,38 +565,5 @@ function applyShaper(r) {
 }
 .sm {
   font-size: 12px;
-}
-</style>
-
-<style scoped>
-.solver-panel {
-  display: block;
-}
-.solver-panel summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  list-style: none;
-}
-.solver-panel summary::-webkit-details-marker {
-  display: none;
-}
-.solver-panel summary h2 {
-  margin: 0;
-  font-size: 14px;
-  flex: 1;
-}
-.solver-chevron {
-  transition: transform 0.15s;
-}
-.solver-panel[open] .solver-chevron {
-  transform: rotate(90deg);
-}
-.solver-body {
-  margin-top: 16px;
-}
-.solver-panel:not([open]) .solver-body {
-  display: none;
 }
 </style>

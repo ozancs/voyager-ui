@@ -2837,4 +2837,5 @@ export default {
   "Open panel": "Открыть панель",
   "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.": "Принтер на паузе без печати. Phase correction отклоняет свои команды, пока пауза не будет снята.",
   "Clear pause": "Снять паузу",
+  "Help": "Помощь",
 }

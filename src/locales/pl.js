@@ -2837,4 +2837,5 @@ export default {
   "Open panel": "Otwórz panel",
   "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.": "Drukarka jest wstrzymana bez wydruku. Phase correction odrzuca swoje polecenia, dopóki pauza nie zostanie wyczyszczona.",
   "Clear pause": "Wyczyść pauzę",
+  "Help": "Pomoc",
 }
