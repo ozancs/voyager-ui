@@ -8,7 +8,10 @@ import WebcamView from './WebcamView.vue';
 import { state } from '../store';
 import { t } from '../i18n';
 
-const KEY = 'voyager-ui-pip';
+// a camera a page floats by itself (state.pip.page) keeps its own place and size, small by default: one made big
+// from a card elsewhere must not cover the page it opens over
+const page = state.pip?.page;
+const KEY = 'voyager-ui-pip' + (page ? '-' + page : '');
 const cam = computed(() => state.webcams.find((w) => w.name === state.pip?.cam) || null);
 const load = () => {
   try {
@@ -17,7 +20,7 @@ const load = () => {
     return null;
   }
 };
-const box = ref({ x: null, y: null, w: 360, ...(load() || {}) });
+const box = ref({ x: null, y: null, w: page ? 300 : 360, ...(load() || {}) });
 const vw = () => window.innerWidth / (state.uiZoom || 1),
   vh = () => window.innerHeight / (state.uiZoom || 1);
 const H = () => Math.round((box.value.w * 9) / 16) + 34;

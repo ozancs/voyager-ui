@@ -363,7 +363,7 @@ startIssues();
       </div></Transition
     >
     <Tooltip />
-    <FloatingCam v-if="state.pip" />
+    <FloatingCam v-if="state.pip" :key="state.pip.page || 'card'" />
     <PhoenixWizard v-if="state.phoenixOpen && hasPhoenix" />
     <PhoenixSetup v-if="state.phoenixSetupOpen && hasPhoenix" />
     <LockScreen v-if="state.locked" />
