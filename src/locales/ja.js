@@ -2838,4 +2838,6 @@ export default {
   "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.": "印刷していないのにプリンターが一時停止状態です。一時停止を解除するまで Phase correction はコマンドを拒否します。",
   "Clear pause": "一時停止を解除",
   "Help": "ヘルプ",
+  "asked": "クリック時に入力",
+  "Values marked ? are asked when clicked": "? の値はクリック時に入力します",
 }

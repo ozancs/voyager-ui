@@ -2838,4 +2838,6 @@ export default {
   "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.": "Принтер на паузе без печати. Phase correction отклоняет свои команды, пока пауза не будет снята.",
   "Clear pause": "Снять паузу",
   "Help": "Помощь",
+  "asked": "спросить",
+  "Values marked ? are asked when clicked": "Значения, отмеченные ?, спрашиваются при нажатии",
 }

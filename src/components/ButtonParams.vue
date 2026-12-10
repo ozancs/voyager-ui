@@ -1,16 +1,18 @@
 <script setup>
 // Parameter fields for a button whose command runs a macro with parameters (MY_MACRO VALUE=50): each field edits that
 // value in the command, and "Ask when clicked" opens the fields before the macro runs instead of using them as is.
-// A command over several lines gets the fields of each macro line in it.
+// A command over several lines gets the fields of each macro line in it. A value written as ? (ADVANCE=?) is asked on
+// every click, on any command: its field stays empty, and emptying a field keeps the ? there.
 import { computed } from 'vue';
 import Toggle from './Toggle.vue';
-import { askLines, withLineArgs, badParamValue } from '../macros';
+import { askLines, withLineArgs, badParamValue, hasAskMarks } from '../macros';
 import { t } from '../i18n';
 const props = defineProps({ b: Object });
 const groups = computed(() => askLines(props.b.gcode));
-function set(g, name, v) {
-  props.b.gcode = withLineArgs(props.b.gcode, g.i, { [name]: v });
+function set(g, p, v) {
+  props.b.gcode = withLineArgs(props.b.gcode, g.i, { [p.name]: v === '' && p.ph ? '?' : v });
 }
+const marked = computed(() => hasAskMarks(props.b.gcode));
 </script>
 <template>
   <div v-if="groups.length" class="bp">
@@ -22,12 +24,13 @@ function set(g, name, v) {
           class="input code"
           :class="{ bad: badParamValue(g.args[p.name]) }"
           :value="g.args[p.name] ?? ''"
-          :placeholder="p.def || t('default')"
-          @change="set(g, p.name, $event.target.value.trim())"
+          :placeholder="p.ph ? t('asked') : p.def || t('default')"
+          @change="set(g, p, $event.target.value.trim())"
           @keydown.enter="$event.target.blur()"
       /></label>
     </template>
-    <label class="ak"
+    <span v-if="marked" class="ak mk">{{ t('Values marked ? are asked when clicked') }}</span>
+    <label v-else class="ak"
       ><Toggle v-model="b.ask" :label="t('Ask when clicked')" /><span>{{ t('Ask when clicked') }}</span></label
     >
   </div>
@@ -54,6 +57,9 @@ function set(g, name, v) {
 }
 .pf input.bad {
   border-color: var(--dg);
+}
+.mk {
+  color: var(--mu);
 }
 .ak {
   display: flex;

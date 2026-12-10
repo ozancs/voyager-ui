@@ -28,3 +28,20 @@ describe('withLineArgs', () => {
     );
   });
 });
+
+describe('ask marks', () => {
+  it('asks a value written as ? or left empty, on any command', async () => {
+    const { hasAskMarks } = await import('../src/macros.js');
+    expect(askLines('SET_PRESSURE_ADVANCE ADVANCE=?')).toEqual([
+      { i: 0, word: 'SET_PRESSURE_ADVANCE', params: [{ name: 'ADVANCE', def: '', ph: true }], args: { ADVANCE: '' } },
+    ]);
+    expect(askLines('SET_PRESSURE_ADVANCE ADVANCE= SMOOTH_TIME=0.04')[0].params.map((p) => p.name)).toEqual([
+      'ADVANCE',
+    ]);
+    expect(hasAskMarks('M104 S0\nSET_PRESSURE_ADVANCE ADVANCE=?')).toBe(true);
+    expect(hasAskMarks('SET_PRESSURE_ADVANCE ADVANCE=0.04')).toBe(false);
+    expect(withLineArgs('SET_PRESSURE_ADVANCE ADVANCE=?', 0, { ADVANCE: '0.035' })).toBe(
+      'SET_PRESSURE_ADVANCE ADVANCE=0.035',
+    );
+  });
+});

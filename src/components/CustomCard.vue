@@ -10,7 +10,7 @@ import MacroParamsDialog from './MacroParamsDialog.vue';
 import TabsCard from './TabsCard.vue';
 import ControlsCard from './ControlsCard.vue';
 import { state, gcode } from '../store';
-import { askLines } from '../macros';
+import { askLines, hasAskMarks } from '../macros';
 import { t } from '../i18n';
 const props = defineProps({ id: String });
 const emit = defineEmits(['edit']);
@@ -22,7 +22,7 @@ const label = (b) => (b.name || '').trim() || (b.gcode || '').trim().split(/\s/)
 const ask = ref(null); // { groups, cmd, k }
 function press(b, k, e) {
   if (state.editDash || !b.gcode) return;
-  if (b.ask) {
+  if (b.ask || hasAskMarks(b.gcode)) {
     const groups = askLines(b.gcode);
     if (groups.length) return (ask.value = { groups, cmd: b.gcode, k, el: e?.currentTarget });
   }
@@ -75,7 +75,7 @@ async function run(g, k) {
           :stroke="2.4"
           :style="b.color && !b.highlight ? { color: b.color } : null"
         /><span>{{ label(b) }}</span
-        ><Icon v-if="b.ask" name="chev" :size="12" class="ak" />
+        ><Icon v-if="b.ask || hasAskMarks(b.gcode)" name="chev" :size="12" class="ak" />
       </button>
       <div v-if="!(c.buttons || []).length" class="mu" style="font-size: 13px">
         {{ t('No buttons yet. Edit this card to add some.') }}

@@ -126,19 +126,30 @@ export function withArgs(line, updates) {
   return [...tokens.map((t) => t.raw), tail].filter(Boolean).join(' ');
 }
 
-// The lines of a command that call a macro with parameters, for "ask when clicked": a button can run several lines
-// ("M104 S0" then "_NOZZLE_COOL_WAIT MAX=60") and only the macro lines have values to ask for.
+// The lines of a command that have values to ask for, for "ask when clicked": a button can run several lines
+// ("M104 S0" then "_NOZZLE_COOL_WAIT MAX=60") and only the macro lines have values to ask for. A value written as ?
+// or left empty (SET_PRESSURE_ADVANCE ADVANCE=?) is always asked, on any command, macro or not: the user marks what
+// to ask instead of Voyager having to know the command's parameters. Such a parameter has ph: true and an empty
+// value in args.
+const isPh = (v) => v === '?' || v === '';
 export function askLines(text) {
   const out = [];
   String(text || '')
     .split(/\r?\n/)
     .forEach((line, i) => {
       const c = parseCmd(line);
-      const params = c.word ? macroParams(c.word) : [];
-      if (params.length) out.push({ i, word: c.word, params, args: c.args });
+      if (!c.word) return;
+      const ph = Object.keys(c.args).filter((k) => isPh(c.args[k]));
+      const params = macroParams(c.word).map((p) => (ph.includes(p.name) ? { ...p, ph: true } : p));
+      for (const k of ph) if (!params.some((p) => p.name === k)) params.push({ name: k, def: '', ph: true });
+      const args = ph.length ? { ...c.args, ...Object.fromEntries(ph.map((k) => [k, ''])) } : c.args;
+      if (params.length) out.push({ i, word: c.word, params, args });
     });
   return out;
 }
+// a command with a value marked to be asked (?): it asks on every click, even without "ask when clicked", so the
+// ? itself is never sent
+export const hasAskMarks = (text) => askLines(text).some((g) => g.params.some((p) => p.ph));
 // the command with the parameters of line i changed, the other lines as they were
 export function withLineArgs(text, i, updates) {
   const lines = String(text || '').split(/\r?\n/);

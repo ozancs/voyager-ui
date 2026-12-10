@@ -2838,4 +2838,6 @@ export default {
   "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.": "Der Drucker ist ohne Druck pausiert. Phase correction lehnt seine Befehle ab, bis die Pause aufgehoben ist.",
   "Clear pause": "Pause aufheben",
   "Help": "Hilfe",
+  "asked": "wird gefragt",
+  "Values marked ? are asked when clicked": "Mit ? markierte Werte werden beim Klicken abgefragt",
 }

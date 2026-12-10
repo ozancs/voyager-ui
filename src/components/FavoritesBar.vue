@@ -12,7 +12,7 @@ const locked = (g) => isPrinting.value && !!dangerIn(g);
 import IconPicker from './IconPicker.vue';
 import ButtonParams from './ButtonParams.vue';
 import MacroParamsDialog from './MacroParamsDialog.vue';
-import { askLines } from '../macros';
+import { askLines, hasAskMarks } from '../macros';
 import { t } from '../i18n';
 
 defineProps({ card: Boolean }); // card: the same buttons as a dashboard card instead of the bar
@@ -33,7 +33,7 @@ async function run(f, e) {
     edit(f);
     return;
   }
-  if (f.ask) {
+  if (f.ask || hasAskMarks(f.gcode)) {
     const groups = askLines(f.gcode);
     if (groups.length) return (ask.value = { f, groups, el: e?.currentTarget });
   }
@@ -156,7 +156,7 @@ function dragEnter(i) {
         <Icon v-if="state.favEdit" name="grip" :size="14" :stroke="3" class="gr" />
         <Icon :name="f.icon" :size="isz(17)" :stroke="2.3" class="fi" :style="f.color ? { color: f.color } : null" />
         <span>{{ f.name }}</span
-        ><Icon v-if="f.ask && !state.favEdit" name="chev" :size="isz(12)" class="ak" />
+        ><Icon v-if="(f.ask || hasAskMarks(f.gcode)) && !state.favEdit" name="chev" :size="isz(12)" class="ak" />
         <Icon v-if="state.favEdit" name="pencil" :size="11" class="pe" />
       </button>
       <div v-if="!favs.length" key="hint" class="hint">

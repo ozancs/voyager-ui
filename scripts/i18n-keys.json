@@ -2828,5 +2828,7 @@
   "Swaps the profile with the previous one; run it again to go back.",
   "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.",
   "Clear pause",
-  "Help"
+  "Help",
+  "asked",
+  "Values marked ? are asked when clicked"
 ]
