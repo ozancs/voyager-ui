@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.38.84
+
 ## 0.38.83
 
 - Calibrations: one box with a menu on the left (guided calibrations, the calibration commands by kind, Problem Solver) instead of the guided tiles, the Problem Solver and the command tabs stacked on one page. The Phase correction panel grows with its content, so the page has one scroll bar
