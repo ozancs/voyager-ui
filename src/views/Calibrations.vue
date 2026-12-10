@@ -22,7 +22,7 @@ import {
 } from '../calibrations';
 import ShaperResults from '../components/ShaperResults.vue';
 import { route, go } from '../router';
-import { pcStatus, pcState, pcResults, loadPcResults, pcStop } from '../phaseCorrection';
+import { pcStatus, pcState, pcResults, loadPcResults, pcStop, pcStuckPause, pcClearPause } from '../phaseCorrection';
 import { t } from '../i18n';
 
 const ProblemSolver = defineAsyncComponent(() => import('../components/ProblemSolver.vue'));
@@ -167,6 +167,15 @@ function applyShaper(r) {
           <button v-if="pcStatus().progress" class="btn sm" @click="pcStop">
             <Icon name="stop" :size="14" />{{ t('Stop') }}
           </button>
+        </div>
+        <div v-if="tab.key === 'phase' && pcStuckPause()" class="pcrow wn">
+          <Icon name="pause" :size="16" />
+          <span class="sm grow wrap">{{
+            t(
+              'The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.',
+            )
+          }}</span>
+          <button class="btn sm" @click="pcClearPause">{{ t('Clear pause') }}</button>
         </div>
         <div class="items">
           <button
@@ -351,6 +360,9 @@ function applyShaper(r) {
 }
 .pcrow.ac {
   --tone: var(--ac);
+}
+.pcrow .grow.wrap {
+  white-space: normal;
 }
 .pcrow .grow {
   flex: 1;

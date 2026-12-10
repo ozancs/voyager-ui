@@ -66,8 +66,15 @@ export const fmtEta = (sec) => {
 // a change as the plugin's panel shows it: −85 % is 85 % less motor vibration
 export const fmtPct = (x) => (Number.isFinite(x) ? `${x >= 0 ? '+' : '−'}${Math.abs(100 * x).toFixed(0)} %` : '–');
 
+// a PAUSE outside a print (a filament runout seen while a macro moved the extruder) leaves [pause_resume] paused
+// with nothing printing. The plugin counts that as printing and refuses every command; CLEAR_PAUSE moves nothing.
+export const pcStuckPause = () =>
+  !!state.status.pause_resume?.is_paused && !['printing', 'paused'].includes(state.status.print_stats?.state);
+export const pcClearPause = () => gcode('CLEAR_PAUSE');
+
 // ENABLE refuses without tables, and both wait for the motion queue, so not while printing or measuring
-export const pcCanToggle = (s, printing) => !s.broken && !s.progress && !printing && (s.enabled || !!s.saved);
+export const pcCanToggle = (s, printing) =>
+  !s.broken && !s.progress && !printing && !pcStuckPause() && (s.enabled || !!s.saved);
 export const pcToggle = (on) => gcode(on ? 'PHASE_CORRECTION_ENABLE' : 'PHASE_CORRECTION_DISABLE');
 // a running calibration holds the G-code queue: the stop goes through the plugin's own endpoint
 export async function pcStop() {

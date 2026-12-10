@@ -2825,5 +2825,7 @@
   "State, tables, speed range and what each motor supports. Nothing moves.",
   "Turns the correction on (needs a calibration).",
   "Turns the correction off until the next restart.",
-  "Swaps the profile with the previous one; run it again to go back."
+  "Swaps the profile with the previous one; run it again to go back.",
+  "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.",
+  "Clear pause"
 ]

@@ -2,7 +2,7 @@
 
 ## 0.38.82
 
-- Phase correction: a dashboard card (on or off with a switch, the newest verified change per motor, a running calibration with its progress and Stop) and a Phase correction tab on the Calibrations page with its commands, when the printer has Klipper phase correction
+- Phase correction: a dashboard card (on or off with a switch, the newest verified change per motor, a running calibration with its progress and Stop) and a Phase correction tab on the Calibrations page with its commands, when the printer has Klipper phase correction. A pause left over without a print (a filament runout during a macro) blocks its commands; both show it with a Clear pause button
 
 ## 0.38.81
 

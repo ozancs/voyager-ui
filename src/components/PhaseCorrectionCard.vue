@@ -9,7 +9,17 @@ import CardTitle from './CardTitle.vue';
 import CardCollapse from './CardCollapse.vue';
 import { isPrinting } from '../store';
 import { go } from '../router';
-import { pcStatus, pcState, pcResults, loadPcResults, pcCanToggle, pcToggle, pcStop } from '../phaseCorrection';
+import {
+  pcStatus,
+  pcState,
+  pcResults,
+  loadPcResults,
+  pcCanToggle,
+  pcToggle,
+  pcStop,
+  pcStuckPause,
+  pcClearPause,
+} from '../phaseCorrection';
 import { t } from '../i18n';
 
 const s = computed(pcStatus);
@@ -38,6 +48,16 @@ watch(() => s.value.last_report, loadPcResults);
       </div>
       <button v-if="s.progress" class="btn sm dgb" @click="pcStop">
         <Icon name="stop" :size="14" />{{ t('Stop') }}
+      </button>
+      <button
+        v-else-if="pcStuckPause()"
+        class="btn sm wnb"
+        :data-tip="
+          t('The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.')
+        "
+        @click="pcClearPause"
+      >
+        <Icon name="pause" :size="14" />{{ t('Clear pause') }}
       </button>
       <label v-else-if="canToggle" class="sw">
         <span class="mu">{{ t('Correction') }}</span>
@@ -137,6 +157,9 @@ watch(() => s.value.last_report, loadPcResults);
 }
 .dgb {
   color: var(--dg);
+}
+.wnb {
+  color: var(--wn);
 }
 .sw {
   display: flex;

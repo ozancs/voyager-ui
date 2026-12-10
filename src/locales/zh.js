@@ -2835,4 +2835,6 @@ export default {
   "Correction": "校正",
   "Stops after this point": "将在此点之后停止",
   "Open panel": "打开面板",
+  "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.": "打印机在没有打印时处于暂停状态。在清除暂停之前,Phase correction 会拒绝其命令。",
+  "Clear pause": "清除暂停",
 }

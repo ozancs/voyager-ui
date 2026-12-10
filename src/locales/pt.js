@@ -2835,4 +2835,6 @@ export default {
   "Correction": "Correção",
   "Stops after this point": "Para após este ponto",
   "Open panel": "Abrir painel",
+  "The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.": "A impressora está pausada sem impressão. O Phase correction recusa seus comandos até a pausa ser limpa.",
+  "Clear pause": "Limpar pausa",
 }
