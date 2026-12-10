@@ -3,6 +3,7 @@
 ## 0.38.82
 
 - Phase correction: a dashboard card (on or off with a switch, the newest verified change per motor, a running calibration with its progress and Stop) and a Phase correction tab on the Calibrations page with the plugin's own panel and the camera floating over it, when the printer has Klipper phase correction. A pause left over without a print (a filament runout during a macro) blocks its commands; both show it with a Clear pause button
+- Calibrations: the calibration kinds are bigger tabs of one box that holds their content, PA Sensei and Phase correction first. The Phase correction panel starts loading at once and stays loaded when you switch tabs
 - Floating camera: dragging it over a page with an embedded panel no longer loses the pointer
 - Phase correction page: opens the panel at its current address (/server/phase-correction/), and at the old one on installs that only have that
 
