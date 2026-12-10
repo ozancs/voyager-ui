@@ -1,8 +1,9 @@
 // Klipper phase correction (github.com/tetsu97/klipper-phase-correction): step-timing correction of the stepper
 // motors' periodic error, calibrated with the accelerometer. Its web panel (calibrate, verify, reports) is a page
-// that its installer serves at /phase-correction/ next to Mainsail or Fluidd. Voyager shows it on a page of its own
-// when the printer has the plugin ([phase_correction] in the config). The installer only adds the page to the
-// Mainsail and Fluidd nginx sites: on Voyager's own address it needs the same line, which the page explains when
+// that its installer serves at /server/phase-correction/ next to Mainsail or Fluidd (/phase-correction/ before it
+// moved: on https a PWA service worker answered that path with the interface's own page). Voyager shows it on a page
+// of its own when the printer has the plugin ([phase_correction] in the config). The installer only adds the page to
+// the Mainsail and Fluidd nginx sites: on Voyager's own address it needs the same line, which the page explains when
 // it is missing there.
 import { ref, computed } from 'vue';
 import { state, gcode, toast } from './store';
@@ -10,22 +11,31 @@ import { t } from './i18n';
 import { api } from './api/moonraker';
 
 export const hasPhaseCorrection = computed(() => state.objects.includes('phase_correction'));
-// the panel's address on the selected printer, in Voyager's light or dark (it follows Mainsail's otherwise)
-export const panelUrl = () => api.url('/phase-correction/');
+const PATHS = ['/server/phase-correction/', '/phase-correction/'];
+const panelPath = ref(PATHS[0]);
+// the panel's address on the selected printer. nginx serves it, not Moonraker: the web address without the login
+// token, also when Voyager talks to Moonraker's own port
+export const panelUrl = () => api.webBase + panelPath.value;
 
 // served: true / false when it could be checked (the same address as this page), null when not (another printer
-// selected: its pages cannot be read from here, the frame shows whatever is there)
+// selected: its pages cannot be read from here, the frame shows the current path). An older install has only the
+// old path.
 export const panelServed = ref(null);
 export async function checkPanel() {
-  const url = panelUrl();
   panelServed.value = null;
-  if (new URL(url, location.href).origin !== location.origin) return;
-  try {
-    const r = await fetch(url, { cache: 'no-store' });
-    panelServed.value = r.ok && /phase correction/i.test(await r.text());
-  } catch {
-    panelServed.value = false;
+  panelPath.value = PATHS[0];
+  if (new URL(panelUrl(), location.href).origin !== location.origin) return;
+  for (const p of PATHS) {
+    try {
+      const r = await fetch(api.webBase + p, { cache: 'no-store' });
+      if (r.ok && /phase correction/i.test(await r.text())) {
+        panelPath.value = p;
+        panelServed.value = true;
+        return;
+      }
+    } catch {}
   }
+  panelServed.value = false;
 }
 
 // ---- the dashboard card and the Calibrations tab: the plugin's status object (docs/status.md in its repository)
