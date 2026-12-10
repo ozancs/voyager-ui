@@ -5,7 +5,8 @@
 // Mainsail and Fluidd nginx sites: on Voyager's own address it needs the same line, which the page explains when
 // it is missing there.
 import { ref, computed } from 'vue';
-import { state } from './store';
+import { state, gcode, toast } from './store';
+import { t } from './i18n';
 import { api } from './api/moonraker';
 
 export const hasPhaseCorrection = computed(() => state.objects.includes('phase_correction'));
@@ -25,4 +26,94 @@ export async function checkPanel() {
   } catch {
     panelServed.value = false;
   }
+}
+
+// ---- the dashboard card and the Calibrations tab: the plugin's status object (docs/status.md in its repository)
+
+export const pcStatus = () => state.status.phase_correction || {};
+
+// what the correction is doing, in one line: tone, icon, title, and the small line under it
+export function pcState(s, results = {}) {
+  const p = s.progress;
+  const steppers = s.steppers || [];
+  const active = steppers.filter((n) => s.active?.[n]).length;
+  if (s.broken) return { tone: 'dg', icon: 'warn', title: 'Error', sub: s.broken };
+  if (p) {
+    const eta = p.eta == null ? '' : ' · ' + fmtEta(p.eta);
+    return {
+      tone: 'ac',
+      icon: 'refresh',
+      title: p.mode === 'verification' ? 'Verifying…' : p.mode === 'calibration' ? 'Calibrating…' : 'Measuring…',
+      sub: `${p.stepper || ''} ${p.index ?? ''}/${p.total ?? ''}${eta}`.trim(),
+      pct: p.total ? (100 * Math.max(0, (p.index || 1) - 1)) / p.total : 0,
+    };
+  }
+  const res = steppers
+    .filter((n) => Number.isFinite(results[n]))
+    .map((n) => `${n.replace(/^stepper_/, '').toUpperCase()} ${fmtPct(results[n])}`)
+    .join(' · ');
+  if (s.enabled)
+    return { tone: 'ok', icon: 'check', title: 'On', sub: res || `${active}/${steppers.length}`, motors: true };
+  if (Object.keys(s.profile_problems || {}).length)
+    return { tone: 'wn', icon: 'warn', title: 'Profile mismatch', sub: Object.keys(s.profile_problems).join(', ') };
+  if (!s.saved) return { tone: 'mu', icon: 'motor', title: 'Not calibrated', sub: '' };
+  return { tone: 'mu', icon: 'motor', title: 'Off', sub: res };
+}
+export const fmtEta = (sec) => {
+  const v = Math.max(0, Math.round(sec));
+  return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`;
+};
+// a change as the plugin's panel shows it: −85 % is 85 % less motor vibration
+export const fmtPct = (x) => (Number.isFinite(x) ? `${x >= 0 ? '+' : '−'}${Math.abs(100 * x).toFixed(0)} %` : '–');
+
+// ENABLE refuses without tables, and both wait for the motion queue, so not while printing or measuring
+export const pcCanToggle = (s, printing) => !s.broken && !s.progress && !printing && (s.enabled || !!s.saved);
+export const pcToggle = (on) => gcode(on ? 'PHASE_CORRECTION_ENABLE' : 'PHASE_CORRECTION_DISABLE');
+// a running calibration holds the G-code queue: the stop goes through the plugin's own endpoint
+export async function pcStop() {
+  try {
+    await api.call('printer.phase_correction.stop', {});
+    toast(t('Stops after this point'));
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+// the newest verified change per motor (the headline "total" of the newest verify report that has it), from the
+// reports in the plugin's results folder, as the plugin's Mainsail panel reads them. { stepper_x: -0.85, ... }
+export const pcResults = ref({});
+const VERIFY_SCHEMA = 3;
+let loading = null;
+export function loadPcResults() {
+  return (loading ||= readResults().finally(() => (loading = null)));
+}
+async function readResults() {
+  const s = pcStatus();
+  if (!s.results_root) return;
+  const dir = !s.results_path || s.results_path === '.' ? s.results_root : `${s.results_root}/${s.results_path}`;
+  const wanted = s.steppers || [];
+  const found = {};
+  try {
+    const r = await api.call('server.files.get_directory', { path: dir, extended: false });
+    const files = (r.files || [])
+      .filter((f) => /^verify-.*\.json$/.test(f.filename))
+      .sort((a, b) => b.modified - a.modified)
+      .slice(0, 8);
+    for (const f of files) {
+      if (wanted.length && wanted.every((n) => n in found)) break;
+      const res = await api.fetch(`/server/files/${dir}/${encodeURIComponent(f.filename)}`);
+      if (!res.ok) continue;
+      const d = await res.json();
+      if (d?.type !== 'verify' || d?.schema !== VERIFY_SCHEMA) continue;
+      // the first compared arm against the reference (off/on by default)
+      const sum = d.by_arm?.[d.arms?.[1]] || {};
+      for (const [n, m] of Object.entries(sum)) {
+        const c = m?.disp_harm?.total?.change;
+        if (!(n in found) && Number.isFinite(c)) found[n] = c;
+      }
+    }
+  } catch {
+    return;
+  }
+  pcResults.value = found;
 }

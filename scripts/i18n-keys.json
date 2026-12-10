@@ -2808,5 +2808,22 @@
   "The screen stays on only when the page is opened over https.",
   "Updates",
   "{n} updates",
-  "No updates"
+  "No updates",
+  "Progress",
+  "Stop",
+  "Correction",
+  "Stops after this point",
+  "Open panel",
+  "Verifying…",
+  "Calibrating…",
+  "Profile mismatch",
+  "Not calibrated",
+  "Verify",
+  "Previous profile",
+  "Measures each motor with the accelerometer and saves the correction. About 6 min per motor.",
+  "Measures the motors with the correction off and on and reports the change. About 5 min per motor.",
+  "State, tables, speed range and what each motor supports. Nothing moves.",
+  "Turns the correction on (needs a calibration).",
+  "Turns the correction off until the next restart.",
+  "Swaps the profile with the previous one; run it again to go back."
 ]

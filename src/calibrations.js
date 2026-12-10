@@ -14,6 +14,8 @@ const named = (re) => (ctx) =>
 // PID_CALIBRATE HEATER= takes the short name: "heater_generic chamber" is HEATER=chamber
 const heaters = (ctx) => (ctx.status.heaters?.available_heaters || []).map((n) => n.split(' ').pop());
 const tmcSteppers = named(/^tmc\w+ (.+)$/);
+// the motors phase correction is set up for ([phase_correction] steppers:)
+const pcStepper = { k: 'STEPPER', def: '', hint: '', opts: (ctx) => ctx.status.phase_correction?.steppers || [] };
 const eddyChips = named(/^probe_eddy_current (.+)$/);
 const tempProbes = named(/^temperature_probe (.+)$/);
 // PA Sensei commands take SENSOR= only when there is more than one sensor ([pa_sensei hotend]; modules from
@@ -344,6 +346,41 @@ export const GROUPS = [
       },
       { cmd: 'BED_TILT_CALIBRATE', name: 'Bed tilt', desc: 'Measures the bed tilt.', home: true },
       { cmd: 'DELTA_CALIBRATE', name: 'Delta calibration', desc: 'Calibrates a delta printer.', home: true },
+    ],
+  },
+  // Klipper phase correction (github.com/tetsu97/klipper-phase-correction). Its own panel (the Phase correction
+  // page) has the speed choice, live charts and reports; these are its commands as they are.
+  {
+    key: 'phase',
+    name: 'Phase correction',
+    icon: 'l:activity',
+    items: [
+      {
+        cmd: 'PHASE_CORRECTION_CALIBRATE',
+        name: 'Calibrate',
+        desc: 'Measures each motor with the accelerometer and saves the correction. About 6 min per motor.',
+        home: true,
+        params: [pcStepper, { k: 'MAX_SPEED', def: '', hint: 'mm/s' }],
+      },
+      {
+        cmd: 'PHASE_CORRECTION_VERIFY',
+        name: 'Verify',
+        desc: 'Measures the motors with the correction off and on and reports the change. About 5 min per motor.',
+        home: true,
+        params: [pcStepper, { k: 'REPEATS', def: '3', hint: '2-10' }, { k: 'MAX_SPEED', def: '', hint: 'mm/s' }],
+      },
+      {
+        cmd: 'PHASE_CORRECTION_STATUS',
+        name: 'Status',
+        desc: 'State, tables, speed range and what each motor supports. Nothing moves.',
+      },
+      { cmd: 'PHASE_CORRECTION_ENABLE', name: 'Turn on', desc: 'Turns the correction on (needs a calibration).' },
+      { cmd: 'PHASE_CORRECTION_DISABLE', name: 'Turn off', desc: 'Turns the correction off until the next restart.' },
+      {
+        cmd: 'PHASE_CORRECTION_RESTORE',
+        name: 'Previous profile',
+        desc: 'Swaps the profile with the previous one; run it again to go back.',
+      },
     ],
   },
   {

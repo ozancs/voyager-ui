@@ -1,6 +1,7 @@
 // Browser-side fake Moonraker for the live demo (npm run build:demo). Replaces WebSocket and fetch so the UI runs
 // without a printer. Everything is in memory: settings reset on reload, g-code is only echoed to the console card.
 import { PHOENIX_FIXTURES } from './phoenixFixtures';
+import { pcFixture, pcReport, pcDemoCmd, pcStopDemo, PC_HELP, PC_DIR, PC_REPORT } from './phaseCorrectionDemo';
 import { currentHost, savePrinters, perPrinterKey } from '../printers';
 import { api } from '../api/moonraker';
 import benchyUrl from './benchy/3dbenchy_PETG_57m14s.gcode?url';
@@ -1791,6 +1792,13 @@ if (PHOENIX_FIXTURES[phoenixDemo] || phoenixDemo === 'unknown') {
     status.print_stats.filename = 'example.gcode';
   }
 }
+// Klipper phase correction: not part of the public demo either (localStorage voyager-ui-phase-demo = 1)
+try {
+  if (localStorage.getItem('voyager-ui-phase-demo') === '1') {
+    objects.push('phase_correction');
+    status.phase_correction = pcFixture();
+  }
+} catch {}
 // Lightspeed (LED effects plugin): not part of the public demo either. Set localStorage voyager-ui-lightspeed-demo
 // to 1 to get its status object: the hotend neopixel and the chamber light on Lightspeed, plus a WLED shelf strip
 // and an ESP32 node that have no Klipper object
@@ -1913,11 +1921,17 @@ function demoHelp(base) {
   for (const k of Object.keys(h))
     if ((PROFILE.helpRemove && PROFILE.helpRemove.test(k)) || (PROFILE.helpKeep && !PROFILE.helpKeep.test(k)))
       delete h[k];
+  if (status.phase_correction) Object.assign(h, PC_HELP);
   return Object.assign(h, PROFILE.help || {});
 }
 
 // a test printer can answer some requests its own way (PROFILE.answers: a value, or (params, base) => value)
 function handle(m) {
+  if (status.phase_correction) {
+    if (m.method === 'printer.phase_correction.stop') return pcStopDemo();
+    if (m.method === 'server.files.get_directory' && m.params?.path === PC_DIR)
+      return { dirs: [], files: [{ filename: PC_REPORT, modified: Date.now() / 1000 - 3600, size: 2000 }] };
+  }
   const own = PROFILE.answers?.[m.method];
   if (own) return typeof own === 'function' ? own(m.params || {}, () => baseHandle(m)) : own;
   return baseHandle(m);
@@ -2979,6 +2993,7 @@ gcodeScript = function (sc) {
     );
   }
   if (/^_?PHOENIX_/.test(S) && status.phoenix) return phoenixCmd(S);
+  if (/^PHASE_CORRECTION_/.test(S) && status.phase_correction) return pcDemoCmd(S, status, { pushStatus, emitLines });
   if ((m = S.match(/^ACTIVATE_EXTRUDER EXTRUDER=(\S+)/)) && status[m[1].toLowerCase()]) {
     pushStatus({ toolhead: { extruder: m[1].toLowerCase() } });
     emitLines([`// Activating extruder ${m[1].toLowerCase()}`]);
@@ -3484,6 +3499,10 @@ function fakeFetch(input, init) {
       new Response(body, { headers: { 'content-type': 'text/plain', 'Content-Length': String(body.length) } }),
     );
   }
+  if (p === `/server/files/${PC_DIR}/${PC_REPORT}`)
+    return Promise.resolve(
+      new Response(JSON.stringify(pcReport()), { headers: { 'content-type': 'application/json' } }),
+    );
   if (p.startsWith('/server/files/config/')) {
     const n = decodeURIComponent(p.slice(21));
     const body =

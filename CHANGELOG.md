@@ -2,6 +2,8 @@
 
 ## 0.38.82
 
+- Phase correction: a dashboard card (on or off with a switch, the newest verified change per motor, a running calibration with its progress and Stop) and a Phase correction tab on the Calibrations page with its commands, when the printer has Klipper phase correction
+
 ## 0.38.81
 
 - Dashboard: folding a card with the arrow on its header hid the whole card instead of leaving its title (since 0.38.77)

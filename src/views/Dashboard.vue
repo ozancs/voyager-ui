@@ -49,6 +49,8 @@ import SpoolCard from '../components/SpoolCard.vue';
 import RetractionCard from '../components/RetractionCard.vue';
 import HealthCard from '../components/HealthCard.vue';
 import PhoenixCard from '../components/PhoenixCard.vue';
+import PhaseCorrectionCard from '../components/PhaseCorrectionCard.vue';
+import { hasPhaseCorrection } from '../phaseCorrection';
 import UpdatesCard from '../components/UpdatesCard.vue';
 import { hasPhoenix } from '../phoenix';
 import { t } from '../i18n';
@@ -206,6 +208,16 @@ const MODULES = {
     need: () => hasPhoenix.value,
     away: () => objectsKnown() && !hasPhoenix.value,
   },
+  phasecorr: {
+    c: PhaseCorrectionCard,
+    n: 'Phase correction',
+    min: [1, 3],
+    def: [3, 4],
+    scale: true,
+    plugin: true,
+    need: () => hasPhaseCorrection.value,
+    away: () => objectsKnown() && !hasPhaseCorrection.value,
+  },
   updates: {
     c: UpdatesCard,
     n: 'Updates',
@@ -250,6 +262,7 @@ const MODULE_ICON = {
   mmu: 'layers',
   timelapse: 'video',
   phoenix: 'restart',
+  phasecorr: 'l:activity',
   updates: 'download',
 };
 // A card for a plugin (or a Klipper section) the printer does not have now stays in the saved layout but is not

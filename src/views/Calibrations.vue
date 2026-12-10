@@ -22,6 +22,7 @@ import {
 } from '../calibrations';
 import ShaperResults from '../components/ShaperResults.vue';
 import { route, go } from '../router';
+import { pcStatus, pcState, pcResults, loadPcResults, pcStop } from '../phaseCorrection';
 import { t } from '../i18n';
 
 const ProblemSolver = defineAsyncComponent(() => import('../components/ProblemSolver.vue'));
@@ -48,6 +49,13 @@ const groups = computed(() =>
 );
 const tab = computed(() => groups.value.find((g) => g.key === route.arg) || groups.value[0] || null);
 const setTab = (k) => go('calibrations', k);
+// the Phase correction tab shows the plugin's state and its newest verified change per motor
+const pc = computed(() => pcState(pcStatus(), pcResults.value));
+watch(
+  () => tab.value?.key === 'phase' && pcStatus().last_report,
+  (on) => on !== false && loadPcResults(),
+  { immediate: true },
+);
 
 // the chosen command per tab, and the typed values per command
 const chosen = ref({});
@@ -147,6 +155,18 @@ function applyShaper(r) {
       <section class="card grow">
         <div class="card-h">
           <h2>{{ t(tab.name) }}</h2>
+          <button v-if="tab.key === 'phase'" class="btn sm" @click="go('phasecorrection')">
+            <Icon name="l:activity" :size="14" />{{ t('Open panel') }}
+          </button>
+        </div>
+        <!-- phase correction: its state, and Stop for a measurement that holds the G-code queue -->
+        <div v-if="tab.key === 'phase'" class="pcrow" :class="pc.tone">
+          <Icon :name="pc.icon" :size="16" :class="{ spin: pc.icon === 'refresh' }" />
+          <b>{{ t(pc.title) }}</b>
+          <span class="mono mu sm grow">{{ pc.sub }}</span>
+          <button v-if="pcStatus().progress" class="btn sm" @click="pcStop">
+            <Icon name="stop" :size="14" />{{ t('Stop') }}
+          </button>
         </div>
         <div class="items">
           <button
@@ -306,6 +326,38 @@ function applyShaper(r) {
 .empty {
   padding: 24px;
   color: var(--mu);
+}
+.pcrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--s2);
+  --tone: var(--mu);
+}
+.pcrow > :first-child {
+  color: var(--tone);
+}
+.pcrow.ok {
+  --tone: var(--ok);
+}
+.pcrow.wn {
+  --tone: var(--wn);
+}
+.pcrow.dg {
+  --tone: var(--dg);
+}
+.pcrow.ac {
+  --tone: var(--ac);
+}
+.pcrow .grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .items {
   display: flex;
