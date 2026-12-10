@@ -3,7 +3,7 @@
 // bed leveling, motors, other). The command lists are in calibrations.js. A tab runs the chosen command with
 // its parameters, follows its console output and shows the numbers that matter. Values Klipper keeps for
 // SAVE_CONFIG (PID, shaper) can be saved from here; the Shake&Tune tab is its own page (ShakeTune.vue).
-import { ref, computed, watchEffect, watch, defineAsyncComponent } from 'vue';
+import { ref, computed, watchEffect, watch, onBeforeUnmount, defineAsyncComponent } from 'vue';
 import FoldCard from '../components/FoldCard.vue';
 import CardCollapse from '../components/CardCollapse.vue';
 import Icon from '../components/Icon.vue';
@@ -22,7 +22,8 @@ import {
 } from '../calibrations';
 import ShaperResults from '../components/ShaperResults.vue';
 import { route, go } from '../router';
-import { pcStatus, pcState, pcResults, loadPcResults, pcStop, pcStuckPause, pcClearPause } from '../phaseCorrection';
+import { pcStuckPause, pcClearPause } from '../phaseCorrection';
+import PhaseCorrectionPage from './PhaseCorrectionPage.vue';
 import { t } from '../i18n';
 
 const ProblemSolver = defineAsyncComponent(() => import('../components/ProblemSolver.vue'));
@@ -49,13 +50,18 @@ const groups = computed(() =>
 );
 const tab = computed(() => groups.value.find((g) => g.key === route.arg) || groups.value[0] || null);
 const setTab = (k) => go('calibrations', k);
-// the Phase correction tab shows the plugin's state and its newest verified change per motor
-const pc = computed(() => pcState(pcStatus(), pcResults.value));
+// the camera floats over the panel while the tab is open, unless one already floats; it goes when the tab closes
 watch(
-  () => tab.value?.key === 'phase' && pcStatus().last_report,
-  (on) => on !== false && loadPcResults(),
+  () => tab.value?.key === 'phase',
+  (on) => {
+    if (on && !state.pip && state.webcams.length) state.pip = { cam: state.webcams[0].name, page: 'phase' };
+    else if (!on && state.pip?.page === 'phase') state.pip = null;
+  },
   { immediate: true },
 );
+onBeforeUnmount(() => {
+  if (state.pip?.page === 'phase') state.pip = null;
+});
 
 // the chosen command per tab, and the typed values per command
 const chosen = ref({});
@@ -151,31 +157,22 @@ function applyShaper(r) {
 
     <ShakeTune v-if="tab?.key === 'shaketune'" />
 
+    <!-- phase correction: the plugin's own panel (speeds, live charts, reports) with the camera floating over it -->
+    <div v-else-if="tab?.key === 'phase'" class="pcwrap">
+      <div v-if="pcStuckPause()" class="pcrow wn">
+        <Icon name="pause" :size="16" />
+        <span class="sm grow wrap">{{
+          t('The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.')
+        }}</span>
+        <button class="btn sm" @click="pcClearPause">{{ t('Clear pause') }}</button>
+      </div>
+      <PhaseCorrectionPage embedded />
+    </div>
+
     <div v-else-if="tab" class="split">
       <section class="card grow">
         <div class="card-h">
           <h2>{{ t(tab.name) }}</h2>
-          <button v-if="tab.key === 'phase'" class="btn sm pcopen" @click="go('phasecorrection')">
-            <Icon name="l:activity" :size="14" />{{ t('Open panel') }}
-          </button>
-        </div>
-        <!-- phase correction: its state, and Stop for a measurement that holds the G-code queue -->
-        <div v-if="tab.key === 'phase'" class="pcrow" :class="pc.tone">
-          <Icon :name="pc.icon" :size="16" :class="{ spin: pc.icon === 'refresh' }" />
-          <b>{{ t(pc.title) }}</b>
-          <span class="mono mu sm grow">{{ pc.sub }}</span>
-          <button v-if="pcStatus().progress" class="btn sm" @click="pcStop">
-            <Icon name="stop" :size="14" />{{ t('Stop') }}
-          </button>
-        </div>
-        <div v-if="tab.key === 'phase' && pcStuckPause()" class="pcrow wn">
-          <Icon name="pause" :size="16" />
-          <span class="sm grow wrap">{{
-            t(
-              'The printer is paused without a print. Phase correction refuses its commands until the pause is cleared.',
-            )
-          }}</span>
-          <button class="btn sm" @click="pcClearPause">{{ t('Clear pause') }}</button>
         </div>
         <div class="items">
           <button
@@ -336,15 +333,10 @@ function applyShaper(r) {
   padding: 24px;
   color: var(--mu);
 }
-/* the plugin's own panel has the speed choice, charts and reports: the way in stands out from the plain commands */
-.btn.pcopen {
-  background: color-mix(in srgb, var(--ac) 18%, var(--s2));
-  color: color-mix(in srgb, var(--ac) 55%, var(--tx));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) 40%, transparent);
-  font-weight: 600;
-}
-.btn.pcopen:hover {
-  background: color-mix(in srgb, var(--ac) 28%, var(--s2));
+.pcwrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .pcrow {
   display: flex;

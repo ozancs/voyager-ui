@@ -6,6 +6,9 @@ import { panelUrl, panelServed, checkPanel } from '../phaseCorrection';
 import { state } from '../store';
 import Icon from '../components/Icon.vue';
 import { t } from '../i18n';
+
+// embedded: inside the Calibrations page's Phase correction tab, at a fixed height instead of filling a page
+defineProps({ embedded: Boolean });
 // the panel in Voyager's light or dark (on its own it follows Mainsail's)
 const src = computed(
   () => panelUrl() + '?theme=' + (state.themeTick, document.documentElement.dataset.theme || 'dark'),
@@ -20,7 +23,7 @@ const cmd =
   'NGINX_SITE=${S:-/etc/nginx/sites-available/voyager-ui} NO_NAVI=1 ~/klipper-phase-correction/web/install-panel.sh';
 </script>
 <template>
-  <div class="pcp">
+  <div class="pcp" :class="{ embedded }">
     <div class="tbar">
       <span class="grow"></span>
       <a v-if="panelServed !== false" class="btn sm" :href="src" target="_blank" rel="noopener"
@@ -51,6 +54,10 @@ const cmd =
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.pcp.embedded {
+  flex: none;
+  height: max(560px, calc(100vh - 220px));
 }
 .tbar {
   flex: none;

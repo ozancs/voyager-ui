@@ -41,6 +41,8 @@ function down(e, kind) {
   e.preventDefault();
   const z = state.uiZoom || 1;
   drag = { kind, sx: e.clientX / z, sy: e.clientY / z, ...box.value };
+  // an iframe under the pointer (a plugin's panel) would take the moves and the release
+  document.documentElement.classList.add('fc-drag');
   window.addEventListener('pointermove', move);
   window.addEventListener('pointerup', up, { once: true });
 }
@@ -55,6 +57,7 @@ function move(e) {
 }
 function up() {
   drag = null;
+  document.documentElement.classList.remove('fc-drag');
   window.removeEventListener('pointermove', move);
   save();
 }
@@ -76,6 +79,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize);
   window.removeEventListener('pointermove', move);
+  document.documentElement.classList.remove('fc-drag');
 });
 </script>
 <template>
@@ -97,8 +101,8 @@ onBeforeUnmount(() => {
       <b class="grow">{{ cam.name }}</b>
       <button
         class="btn clear ibtn sm"
-        :aria-label="t('Back to the card')"
-        :data-tip="t('Back to the card')"
+        :aria-label="state.pip?.card ? t('Back to the card') : t('Close')"
+        :data-tip="state.pip?.card ? t('Back to the card') : t('Close')"
         @pointerdown.stop
         @click="state.pip = null"
       >
@@ -110,6 +114,9 @@ onBeforeUnmount(() => {
   </div>
 </template>
 <style scoped>
+:global(.fc-drag iframe) {
+  pointer-events: none;
+}
 .fc {
   position: fixed;
   z-index: 95; /* over the pages and the side menu, under dialogs and pop-ups */
