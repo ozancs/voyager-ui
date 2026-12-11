@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.87
+
+- Camera on an iPhone: the Fullscreen button is there too and fills the screen with the camera (Safari has no full screen for a page part there), so a tall camera is no longer small
+
 ## 0.38.86
 
 - Phoenix recovery: Clean and prime is a numbered list done in order (heat, prime, retract, nozzle cleaned); Next opens only when all four are done. A printer with homing_override answers once whether its G28 X Y homes only X and Y (two buttons in Lift and park); the answer is saved on the printer

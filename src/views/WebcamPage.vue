@@ -98,19 +98,29 @@ const cgStyle = computed(() => {
 });
 const cam = computed(() => cams.value.find((w) => w.name === sel.value) || cams.value[0] || null);
 const wrap = ref(null);
-// older Safari on iPad and Mac has only the webkit-prefixed calls; an iPhone has none for a page element, so there
-// the Fullscreen button is not shown at all instead of doing nothing
+// older Safari on iPad and Mac has only the webkit-prefixed calls. An iPhone has none for a page element, so there the
+// camera fills the screen inside the page instead (fixed over everything, with its own Close button): a phone held
+// sideways then shows it as big as the screen allows, and a tall camera fills a phone held upright.
 const canFull = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const pageFull = ref(false);
 function full() {
   const el = wrap.value;
-  (el?.requestFullscreen || el?.webkitRequestFullscreen)?.call(el);
+  if (canFull) (el?.requestFullscreen || el?.webkitRequestFullscreen)?.call(el);
+  else pageFull.value = true;
 }
 // in full screen the Fullscreen button has nothing left to do (Esc leaves it)
 const isFull = ref(false);
 const onFull = () => (isFull.value = !!(document.fullscreenElement || document.webkitFullscreenElement));
 const FS_EVENTS = ['fullscreenchange', 'webkitfullscreenchange'];
-onMounted(() => FS_EVENTS.forEach((e) => document.addEventListener(e, onFull)));
-onBeforeUnmount(() => FS_EVENTS.forEach((e) => document.removeEventListener(e, onFull)));
+const onKey = (e) => e.key === 'Escape' && pageFull.value && (pageFull.value = false);
+onMounted(() => {
+  FS_EVENTS.forEach((e) => document.addEventListener(e, onFull));
+  window.addEventListener('keydown', onKey);
+});
+onBeforeUnmount(() => {
+  FS_EVENTS.forEach((e) => document.removeEventListener(e, onFull));
+  window.removeEventListener('keydown', onKey);
+});
 // the print shown over the picture while one runs (button in the header turns it off, remembered)
 const info = computed(() => opts().camInfo !== false);
 const printing = computed(() => ['printing', 'paused'].includes(printState.value));
@@ -120,7 +130,7 @@ function snapshot(c) {
 </script>
 <template>
   <div class="split" style="min-height: calc(var(--main-h, 100vh) - 105px)">
-    <section class="card grow" ref="wrap">
+    <section class="card grow" :class="{ pagefull: pageFull }" ref="wrap">
       <div class="card-h">
         <h2>
           {{
@@ -135,7 +145,12 @@ function snapshot(c) {
                     : cam?.name || t('Camera')
           }}
         </h2>
-        <div v-if="pip && !isFull && canFull" class="acts">
+        <div v-if="pageFull" class="acts">
+          <button class="btn" @click="pageFull = false">
+            <Icon name="x" :size="16" :stroke="2.4" />{{ t('Close') }}
+          </button>
+        </div>
+        <div v-else-if="pip && !isFull" class="acts">
           <button class="btn" @click="full"><Icon name="ext" :size="16" :stroke="2.4" />{{ t('Fullscreen') }}</button>
         </div>
         <div v-else-if="!panel" class="acts">
@@ -149,7 +164,7 @@ function snapshot(c) {
             <Icon name="info" :size="16" :stroke="2.4" />{{ t('Print info') }}</button
           ><button v-if="!all" class="btn" :disabled="!cam" @click="snapshot(cam)">
             <Icon name="snap" :size="16" :stroke="2.4" />{{ t('Snapshot') }}</button
-          ><button v-if="!isFull && canFull" class="btn" @click="full">
+          ><button v-if="!isFull" class="btn" @click="full">
             <Icon name="ext" :size="16" :stroke="2.4" />{{ t('Fullscreen') }}
           </button>
         </div>
@@ -327,6 +342,20 @@ function snapshot(c) {
   </div>
 </template>
 <style scoped>
+/* full screen inside the page (iPhone): the camera card over everything, edge to edge, clear of the notch */
+.pagefull {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  border-radius: 0;
+  background: #000;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+}
+.pagefull .one {
+  border-radius: 0;
+}
 .one {
   position: relative;
   flex: 1;
