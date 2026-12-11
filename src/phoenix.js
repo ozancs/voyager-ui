@@ -34,7 +34,14 @@ export function selectCommand(index) {
 }
 export const allChecked = (s) => CHECKS.every((k) => s?.checks?.[k] === true);
 export function canPrepare(s) {
-  return s?.api_version === API && s.phase === 'detected' && !s.busy && !!s.profile_ready && allChecked(s);
+  return (
+    s?.api_version === API &&
+    s.phase === 'detected' &&
+    !s.busy &&
+    !!s.profile_ready &&
+    allChecked(s) &&
+    s.home_xy !== 'needs_choice'
+  );
 }
 export function canResume(s, cleaned, pathClear) {
   return s?.api_version === API && s.phase === 'prepared' && !s.busy && cleaned === true && pathClear === true;
@@ -63,6 +70,16 @@ export function openDemo() {
   gcode(DEMO).catch(() => {}); // a refusal (printing, heaters on...) comes back from the module as an error toast
 }
 export const PREPARE = 'PHOENIX_PREPARE';
+// Phoenix 0.4.16: a record saved by an older Phoenix cannot show which settings changed. The operator confirms
+// that steppers, kinematics and travel limits are the same before ACCEPT_CONFIG=1 is sent; never sent on its own.
+export function prepareCommand(s, configReviewed = false) {
+  if (!canPrepare(s)) throw new Error('Recovery preparation is not ready');
+  if (s.config_review_needed === true) {
+    if (configReviewed !== true) throw new Error('Confirm the changed printer configuration first');
+    return `${PREPARE} ACCEPT_CONFIG=1`;
+  }
+  return PREPARE;
+}
 export const RESUME = 'PHOENIX_RESUME CLEANED=1 PATH_CLEAR=1';
 export const DISCARD = 'PHOENIX_DISCARD CONFIRM=1';
 

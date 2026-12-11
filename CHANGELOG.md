@@ -2,6 +2,8 @@
 
 ## 0.38.85
 
+- Phoenix recovery: Lift and park explains the order (Z up, X and Y homed, then the park point) and the second button says Start moving. A recovery saved by an older Phoenix after a config change asks you to confirm that steppers, kinematics and travel limits are unchanged, instead of failing. A printer that homes through homing_override shows how to choose the homing in [phoenix]
+
 ## 0.38.84
 
 - Favorites and custom buttons: write a value as ? (SET_PRESSURE_ADVANCE ADVANCE=?) and the button asks for it when clicked, on any command, not only macros Voyager knows the parameters of

@@ -25,6 +25,7 @@ const base = {
   reason: 'unclean_shutdown',
   error: null,
   profile_ready: true,
+  home_xy: 'g28',
   checks: {
     bed_attached: false,
     axes_unmoved: false,
@@ -117,6 +118,8 @@ export const PHOENIX_FIXTURES = {
   },
 };
 PHOENIX_FIXTURES.detected = { ...base, phase: 'detected' };
+// a record from Phoenix 0.4.15 or older after a config change: Lift and park asks for the review
+PHOENIX_FIXTURES.review = { ...base, phase: 'detected', config_review_needed: true };
 // idle on an empty, homed printer with setup still to do (hooks missing, no park point)
 PHOENIX_FIXTURES.setup = {
   ...idleBase,

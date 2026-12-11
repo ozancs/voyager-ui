@@ -819,7 +819,7 @@ function phoenixCmd(S) {
     pushStatus({ phoenix: { checks: { ...p.checks, [k]: m[2] === '1' }, revision: p.revision + 1 } });
     return 'ok';
   }
-  if (S === 'PHOENIX_PREPARE') {
+  if (S === 'PHOENIX_PREPARE' || S === 'PHOENIX_PREPARE ACCEPT_CONFIG=1') {
     if (p.phase !== 'detected') fail('Nothing to prepare');
     if (!p.profile_ready) fail('Recovery profile is not ready: review park_x, park_y and clearance in phoenix.cfg');
     if (!Object.values(p.checks).every(Boolean)) fail('All checks must be confirmed first');

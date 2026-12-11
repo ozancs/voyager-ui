@@ -18,7 +18,7 @@ import {
   selectCommand,
   canPrepare,
   canResume,
-  PREPARE,
+  prepareCommand,
   RESUME,
   DISCARD,
 } from '../phoenix';
@@ -79,6 +79,11 @@ const UNC = {
   z_hop: 'If power was cut during a Z-hop, the nozzle may be a little higher or lower than recorded.',
   sample_gap: 'Records are taken every few seconds, so the last one is not the exact moment the print stopped.',
 };
+// Phoenix 0.4.16 homes X and Y before parking, so only Z is still assumed
+const uncertainty = (u) =>
+  u === 'axes_assumed_unchanged' && ['g28', 'macro'].includes(p.value.home_xy)
+    ? 'X and Y are homed again before parking; Z is assumed not to have moved since the print stopped.'
+    : UNC[u] || u;
 const REASON = {
   unclean_shutdown: 'The printer stopped without finishing the print (power loss, a restart or a fault).',
   print_error: 'The print stopped with an error.',
@@ -109,7 +114,17 @@ function pick(i) {
 
 // ---- prepare / clean / resume ----
 const confirmMove = ref(false);
-watch(phase, () => (confirmMove.value = false));
+const configReviewed = ref(false);
+watch(phase, () => (confirmMove.value = configReviewed.value = false));
+// Phoenix 0.4.16 homes X and Y after the lift; older modules (no home_xy) and home_xy: False only lift and park
+const homesXY = computed(() => ['g28', 'macro'].includes(p.value.home_xy));
+const needsReview = computed(() => p.value.config_review_needed === true);
+const prepareReady = computed(
+  () => canAct.value && canPrepare(p.value) && (!needsReview.value || configReviewed.value),
+);
+function prepare() {
+  if (prepareReady.value) send(prepareCommand(p.value, configReviewed.value));
+}
 const cleaned = ref(false),
   pathClear = ref(false);
 watch(phase, (ph) => {
@@ -239,7 +254,7 @@ const PHASE_TEXT = {
               <div class="unc">
                 <b>{{ t('What is not known for sure') }}</b>
                 <ul>
-                  <li v-for="u in p.uncertainties || []" :key="u">{{ t(UNC[u] || u) }}</li>
+                  <li v-for="u in p.uncertainties || []" :key="u">{{ t(uncertainty(u)) }}</li>
                 </ul>
               </div>
               <p class="mu sm">{{ t('Opening this window does not move or heat anything.') }}</p>
@@ -315,13 +330,40 @@ const PHASE_TEXT = {
             <!-- 4: lift and park -->
             <template v-else-if="step === 4">
               <h3>{{ t('Lift and park') }}</h3>
-              <p class="mu">
+              <p v-if="homesXY" class="mu">
+                {{
+                  t(
+                    'Z moves up to open a gap above the part, X and Y are homed so the head position is exact, then the head moves to the park point. Z is not homed; it keeps the saved height.',
+                  )
+                }}
+              </p>
+              <p v-else class="mu">
                 {{
                   t(
                     'The toolhead moves straight up to open a gap between the nozzle and the part, then over to the park point. Z is not homed.',
                   )
                 }}
               </p>
+              <div v-if="p.home_xy === 'needs_choice'" class="note warn">
+                <b>{{ t('Choose how X and Y are homed') }}</b>
+                <span>{{
+                  t(
+                    'This printer homes through homing_override or a G28 macro. If it homes only the axes it is asked for, add home_xy_gcode: G28 X Y to [phoenix]. To skip homing, add home_xy: False. Then restart Klipper; this recovery stays saved.',
+                  )
+                }}</span>
+              </div>
+              <div v-if="needsReview" class="note warn col">
+                <b>{{ t('The printer configuration changed since this print') }}</b>
+                <span>{{
+                  t(
+                    'This recovery was saved by an older Phoenix that cannot show what changed. Continue only if steppers, kinematics and travel limits are unchanged.',
+                  )
+                }}</span>
+                <label class="row" style="gap: 8px; margin-top: 6px">
+                  <input v-model="configReviewed" type="checkbox" class="cb" :disabled="!canAct" />
+                  <span>{{ t('Steppers, kinematics and travel limits are unchanged') }}</span>
+                </label>
+              </div>
               <PhoenixNozzle :target="savedTarget" :heater="ext" :max-temp="maxTemp" :enabled="canAct" @heat="heat" />
               <div v-if="!p.profile_ready" class="note warn">
                 <b>{{ t('The recovery profile is not set up yet') }}</b>
@@ -333,15 +375,20 @@ const PHASE_TEXT = {
               <template v-else>
                 <div v-if="confirmMove" class="note warn col">
                   <b>{{ t('The printer will move now') }}</b>
+                  <span>{{
+                    homesXY
+                      ? t('Order: Z up, X and Y homed, then to the park point.')
+                      : t('Order: Z up, then to the park point.')
+                  }}</span>
                   <span>{{ t('Keep hands away from the toolhead. E-STOP stays at the top right.') }}</span>
                   <div class="row" style="gap: 8px; margin-top: 6px">
                     <button class="btn" @click="confirmMove = false">{{ t('Back') }}</button>
-                    <button class="btn acc" :disabled="!canAct || !canPrepare(p)" @click="send(PREPARE)">
-                      <Icon name="up" :size="16" :stroke="2.4" />{{ t('Lift and park') }}
+                    <button class="btn acc" :disabled="!prepareReady" @click="prepare">
+                      <Icon name="up" :size="16" :stroke="2.4" />{{ t('Start moving') }}
                     </button>
                   </div>
                 </div>
-                <button v-else class="btn lg acc" :disabled="!canAct || !canPrepare(p)" @click="confirmMove = true">
+                <button v-else class="btn lg acc" :disabled="!prepareReady" @click="confirmMove = true">
                   <Icon name="up" :size="16" :stroke="2.4" />{{ t('Lift and park') }}
                 </button>
                 <span v-if="nChecked < CHECKS.length" class="mu sm">{{
