@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.86
+
+- Phoenix recovery: Clean and prime is a numbered list done in order (heat, prime, retract, nozzle cleaned); Next opens only when all four are done. A printer with homing_override answers once whether its G28 X Y homes only X and Y (two buttons in Lift and park); the answer is saved on the printer
+
 ## 0.38.85
 
 - Phoenix recovery: Lift and park explains the order (Z up, X and Y homed, then the park point) and the second button says Start moving. A recovery saved by an older Phoenix after a config change asks you to confirm that steppers, kinematics and travel limits are unchanged, instead of failing. A printer that homes through homing_override shows how to choose the homing in [phoenix]

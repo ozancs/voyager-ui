@@ -12,7 +12,7 @@ vi.mock('../src/store', () => ({
 vi.mock('../src/printers', () => ({ currentHost: () => '' }));
 vi.mock('../src/i18n', () => ({ t: (s) => s }));
 
-const { CHECKS, canPrepare, prepareCommand } = await import('../src/phoenix.js');
+const { CHECKS, canPrepare, prepareCommand, homeXYCommand } = await import('../src/phoenix.js');
 
 const ready = {
   api_version: 1,
@@ -34,5 +34,8 @@ describe('Phoenix prepare command', () => {
   it('waits for a homing choice in [phoenix]', () => {
     expect(canPrepare({ ...ready, home_xy: 'needs_choice' })).toBe(false);
     expect(canPrepare({ ...ready, home_xy: 'g28' })).toBe(true);
+    expect(homeXYCommand('g28')).toBe('PHOENIX_HOME_XY MODE=G28 CONFIRM=1');
+    expect(homeXYCommand('off')).toBe('PHOENIX_HOME_XY MODE=OFF CONFIRM=1');
+    expect(() => homeXYCommand('G28 Z')).toThrow();
   });
 });

@@ -2833,12 +2833,20 @@
   "Values marked ? are asked when clicked",
   "Z moves up to open a gap above the part, X and Y are homed so the head position is exact, then the head moves to the park point. Z is not homed; it keeps the saved height.",
   "Choose how X and Y are homed",
-  "This printer homes through homing_override or a G28 macro. If it homes only the axes it is asked for, add home_xy_gcode: G28 X Y to [phoenix]. To skip homing, add home_xy: False. Then restart Klipper; this recovery stays saved.",
   "The printer configuration changed since this print",
   "This recovery was saved by an older Phoenix that cannot show what changed. Continue only if steppers, kinematics and travel limits are unchanged.",
   "Steppers, kinematics and travel limits are unchanged",
   "Order: Z up, X and Y homed, then to the park point.",
   "Order: Z up, then to the park point.",
   "Start moving",
-  "X and Y are homed again before parking; Z is assumed not to have moved since the print stopped."
+  "X and Y are homed again before parking; Z is assumed not to have moved since the print stopped.",
+  "Do these in order; Next opens when all four are done.",
+  "Heat the nozzle to the saved print temperature",
+  "Push out a little filament",
+  "Pull it back so the nozzle does not ooze",
+  "Clean the nozzle without moving the axes",
+  "Nozzle cleaned",
+  "This printer homes through homing_override or a G28 macro, and Phoenix cannot check whether G28 X Y also homes Z. Choose once; the choice is saved.",
+  "G28 X Y homes only X and Y",
+  "Do not home X and Y"
 ]

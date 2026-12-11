@@ -80,6 +80,12 @@ export function prepareCommand(s, configReviewed = false) {
   }
   return PREPARE;
 }
+// Phoenix 0.4.16, printers with homing_override: the owner says once whether G28 X Y homes only X and Y.
+// Saved with the park point on the printer; never moves anything.
+export function homeXYCommand(mode) {
+  if (!['g28', 'off'].includes(mode)) throw new Error('Invalid homing choice');
+  return `PHOENIX_HOME_XY MODE=${mode.toUpperCase()} CONFIRM=1`;
+}
 export const RESUME = 'PHOENIX_RESUME CLEANED=1 PATH_CLEAR=1';
 export const DISCARD = 'PHOENIX_DISCARD CONFIRM=1';
 

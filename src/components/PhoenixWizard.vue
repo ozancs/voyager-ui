@@ -19,6 +19,7 @@ import {
   canPrepare,
   canResume,
   prepareCommand,
+  homeXYCommand,
   RESUME,
   DISCARD,
 } from '../phoenix';
@@ -127,8 +128,11 @@ function prepare() {
 }
 const cleaned = ref(false),
   pathClear = ref(false);
+// Clean and prime in order: heat, prime, retract, clean. Next opens when all four are done.
+const primed = ref(false),
+  retracted = ref(false);
 watch(phase, (ph) => {
-  if (ph !== 'prepared') cleaned.value = pathClear.value = false;
+  if (ph !== 'prepared') cleaned.value = pathClear.value = primed.value = retracted.value = false;
 });
 const ext = computed(() => S('extruder'));
 const savedTarget = computed(() => sel.value?.extruder_target ?? null);
@@ -153,6 +157,8 @@ async function extrude(mmE) {
       `SAVE_GCODE_STATE NAME=_phoenix_ui_prime\nM83\nG1 E${mmE} F240\nRESTORE_GCODE_STATE NAME=_phoenix_ui_prime`,
       { force: true },
     );
+    if (mmE > 0) primed.value = true;
+    else if (primed.value) retracted.value = true;
   } catch {
     // shown by gcode()
   } finally {
@@ -348,9 +354,17 @@ const PHASE_TEXT = {
                 <b>{{ t('Choose how X and Y are homed') }}</b>
                 <span>{{
                   t(
-                    'This printer homes through homing_override or a G28 macro. If it homes only the axes it is asked for, add home_xy_gcode: G28 X Y to [phoenix]. To skip homing, add home_xy: False. Then restart Klipper; this recovery stays saved.',
+                    'This printer homes through homing_override or a G28 macro, and Phoenix cannot check whether G28 X Y also homes Z. Choose once; the choice is saved.',
                   )
                 }}</span>
+                <div class="row" style="gap: 8px; margin-top: 6px; flex-wrap: wrap">
+                  <button class="btn acc" :disabled="!canAct" @click="send(homeXYCommand('g28'))">
+                    {{ t('G28 X Y homes only X and Y') }}
+                  </button>
+                  <button class="btn" :disabled="!canAct" @click="send(homeXYCommand('off'))">
+                    {{ t('Do not home X and Y') }}
+                  </button>
+                </div>
               </div>
               <div v-if="needsReview" class="note warn col">
                 <b>{{ t('The printer configuration changed since this print') }}</b>
@@ -407,16 +421,64 @@ const PHASE_TEXT = {
                   )
                 }}
               </p>
-              <PhoenixNozzle
-                :target="savedTarget"
-                :heater="ext"
-                :max-temp="maxTemp"
-                :enabled="canAct"
-                prime
-                @heat="heat"
-                @extrude="extrude"
-              />
-              <button class="btn lg acc" style="align-self: flex-start" @click="go(6)">
+              <p class="mu sm">{{ t('Do these in order; Next opens when all four are done.') }}</p>
+              <ol class="seq">
+                <li :class="{ done: nozzle.ready }">
+                  <i>1</i>
+                  <span class="grow col">
+                    <b>{{ t('Heat the nozzle to the saved print temperature') }}</b>
+                    <span class="mu sm mono"
+                      >{{ Math.round(ext.temperature ?? 0) }}° / {{ Math.round(ext.target ?? 0) }}°{{
+                        nozzle.target !== null ? ' → ' + nozzle.target + '°' : ''
+                      }}</span
+                    >
+                  </span>
+                  <button
+                    class="btn"
+                    :disabled="!canAct || nozzle.target === null || nozzle.holding || nozzle.ready"
+                    @click="heat"
+                  >
+                    {{ t('Heat nozzle') }}
+                  </button>
+                </li>
+                <li :class="{ done: primed }">
+                  <i>2</i>
+                  <span class="grow"
+                    ><b>{{ t('Push out a little filament') }}</b></span
+                  >
+                  <button class="btn" :disabled="!canAct || !nozzle.ready" @click="extrude(10)">
+                    {{ t('Prime {n} mm', { n: 10 }) }}
+                  </button>
+                </li>
+                <li :class="{ done: retracted }">
+                  <i>3</i>
+                  <span class="grow"
+                    ><b>{{ t('Pull it back so the nozzle does not ooze') }}</b></span
+                  >
+                  <button class="btn" :disabled="!canAct || !nozzle.ready || !primed" @click="extrude(-2)">
+                    {{ t('Retract {n} mm', { n: 2 }) }}
+                  </button>
+                </li>
+                <li :class="{ done: cleaned }">
+                  <i>4</i>
+                  <span class="grow col">
+                    <b>{{ t('Clean the nozzle without moving the axes') }}</b>
+                  </span>
+                  <label class="row" style="gap: 8px">
+                    <input v-model="cleaned" type="checkbox" class="cb" :disabled="!retracted" />
+                    <span>{{ t('Nozzle cleaned') }}</span>
+                  </label>
+                </li>
+              </ol>
+              <p v-if="nozzle.target === null" class="mu sm">
+                {{ t('No usable saved temperature. Update Phoenix or use the normal hotend controls.') }}
+              </p>
+              <button
+                class="btn lg acc"
+                style="align-self: flex-start"
+                :disabled="!(nozzle.ready && primed && retracted && cleaned)"
+                @click="go(6)"
+              >
                 {{ t('Next') }}<Icon name="right" :size="16" />
               </button>
             </template>
@@ -632,6 +694,43 @@ h3 {
 }
 .cp .r {
   text-align: right;
+}
+.seq {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.seq li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--bd);
+  background: var(--s1);
+}
+.seq li.done {
+  border-color: color-mix(in srgb, var(--ok) 50%, var(--bd));
+}
+.seq i {
+  font-style: normal;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--s3);
+  font-weight: 600;
+  font-size: 12px;
+}
+.seq li.done i {
+  background: color-mix(in srgb, var(--ok) 60%, var(--s3));
+  color: var(--bg);
 }
 .ck {
   display: flex;
