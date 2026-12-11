@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.88
+
+- Camera full screen on an iPhone: Close is on the left, away from where E-STOP sits once it closes; Picture in picture fills the screen; the print box over Picture in picture is smaller on a phone and moves away from the small picture; a camera video that the phone did not start (Low Power Mode) starts by itself or with the first touch, without Safari's play button over it
+
 ## 0.38.87
 
 - Camera on an iPhone: the Fullscreen button is there too and fills the screen with the camera (Safari has no full screen for a page part there), so a tall camera is no longer small

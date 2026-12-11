@@ -356,6 +356,23 @@ function snapshot(c) {
 .pagefull .one {
   border-radius: 0;
 }
+/* picture in picture takes the whole screen too, like in the browser's own full screen */
+.pagefull :deep(.pip) {
+  flex: 1;
+  align-self: stretch;
+  width: auto !important;
+  aspect-ratio: auto !important;
+  border-radius: 0;
+}
+/* Close on the left: on the right it sat where E-STOP is once the camera closes, and a second tap of a lagging phone
+   would stop the print */
+.pagefull .card-h {
+  justify-content: flex-start;
+}
+.pagefull .card-h .acts {
+  order: -1;
+  margin-left: 0;
+}
 .one {
   position: relative;
   flex: 1;

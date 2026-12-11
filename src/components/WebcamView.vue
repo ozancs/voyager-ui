@@ -508,6 +508,23 @@ function remembered() {
     return false;
   }
 }
+// An iPhone in Low Power Mode does not start even a muted video by itself and shows a play button over it: the video
+// is started from here once it has its stream, and if the phone still refuses, by the first touch on the page.
+let vGesture = null;
+function playVideo() {
+  const v = video.value;
+  if (!v || !v.paused) return;
+  v.play().catch(() => {
+    if (vGesture) return;
+    vGesture = () => {
+      document.removeEventListener('pointerdown', vGesture, true);
+      vGesture = null;
+      video.value?.play().catch(() => {});
+    };
+    document.addEventListener('pointerdown', vGesture, true);
+  });
+}
+onBeforeUnmount(() => vGesture && document.removeEventListener('pointerdown', vGesture, true));
 // after a reload the browser may hold the sound back until the page is clicked once (autoplay rule): the first
 // click or key anywhere starts it
 let gesture = null;
@@ -647,6 +664,7 @@ defineExpose({ retry: start });
       :style="{ transform }"
       @playing="gotFrame(false)"
       @timeupdate="gotFrame(false)"
+      @loadedmetadata="playVideo"
     ></video>
     <iframe
       v-else-if="mode === 'iframe'"
@@ -716,6 +734,10 @@ defineExpose({ retry: start });
   </div>
 </template>
 <style scoped>
+/* Safari's own play button over a video that has not started (playVideo starts it): the camera is live, not a clip */
+video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+}
 .hint2 {
   font-size: 12px;
   opacity: 0.75;

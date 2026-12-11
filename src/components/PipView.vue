@@ -83,7 +83,10 @@ const file = computed(() => (S('print_stats').filename || '').split('/').pop());
     <div
       v-if="conf.info !== false && active"
       class="inf"
-      :class="tall ? { tall: true, low: (conf.corner || 'tr')[0] === 't' } : { right: (conf.corner || 'tr') === 'tl' }"
+      :class="[
+        tall ? { tall: true, low: (conf.corner || 'tr')[0] === 't' } : { right: (conf.corner || 'tr') === 'tl' },
+        'k-' + (conf.corner || 'tr')[0],
+      ]"
     >
       <div class="hd">
         <b class="mono">{{ (progress * 100).toFixed(1) }}%</b>
@@ -246,5 +249,39 @@ const file = computed(() => (S('print_stats').filename || '').split('/').pop());
 .kv b {
   text-align: right;
   font-weight: 600;
+}
+/* a small frame (a phone): a smaller box that covers less of the picture */
+@container (max-width: 480px) {
+  .inf {
+    top: 8px;
+    left: 8px;
+    padding: 6px 8px;
+    gap: 4px;
+    font-size: 10.5px;
+    border-radius: 8px;
+  }
+  .inf.right,
+  .inf.tall {
+    right: 8px;
+  }
+  .inf.tall.low {
+    bottom: 8px;
+  }
+  .hd b {
+    font-size: 14px;
+  }
+  .kv {
+    gap: 2px 8px;
+  }
+  /* a narrow frame has no room beside the small picture: the box goes to the other edge, top or bottom */
+  .inf.k-t:not(.tall) {
+    top: auto;
+    bottom: 8px;
+    width: min(240px, 70%);
+  }
+  /* across a portrait camera the box has the width for two columns of readings, so it is half as tall */
+  .inf.tall .kv {
+    grid-template-columns: auto 1fr auto 1fr;
+  }
 }
 </style>
