@@ -112,6 +112,12 @@ function full() {
 const isFull = ref(false);
 const onFull = () => (isFull.value = !!(document.fullscreenElement || document.webkitFullscreenElement));
 const FS_EVENTS = ['fullscreenchange', 'webkitfullscreenchange'];
+// Orca Slicer's device tab and other embedded browsers have no Esc key or browser bar to leave full screen, so a
+// Close button is shown in every full screen, not only the one inside the page
+function leave() {
+  if (pageFull.value) pageFull.value = false;
+  else (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+}
 const onKey = (e) => e.key === 'Escape' && pageFull.value && (pageFull.value = false);
 onMounted(() => {
   FS_EVENTS.forEach((e) => document.addEventListener(e, onFull));
@@ -130,7 +136,7 @@ function snapshot(c) {
 </script>
 <template>
   <div class="split" style="min-height: calc(var(--main-h, 100vh) - 105px)">
-    <section class="card grow" :class="{ pagefull: pageFull }" ref="wrap">
+    <section class="card grow" :class="{ pagefull: pageFull, natfull: isFull }" ref="wrap">
       <div class="card-h">
         <h2>
           {{
@@ -145,15 +151,13 @@ function snapshot(c) {
                     : cam?.name || t('Camera')
           }}
         </h2>
-        <div v-if="pageFull" class="acts">
-          <button class="btn" @click="pageFull = false">
-            <Icon name="x" :size="16" :stroke="2.4" />{{ t('Close') }}
-          </button>
+        <div v-if="pageFull || isFull" class="acts close">
+          <button class="btn" @click="leave"><Icon name="x" :size="16" :stroke="2.4" />{{ t('Close') }}</button>
         </div>
-        <div v-else-if="pip && !isFull" class="acts">
+        <div v-if="pip && !isFull && !pageFull" class="acts">
           <button class="btn" @click="full"><Icon name="ext" :size="16" :stroke="2.4" />{{ t('Fullscreen') }}</button>
         </div>
-        <div v-else-if="!panel" class="acts">
+        <div v-else-if="!panel && !pageFull" class="acts">
           <button
             v-if="!all && printing"
             class="btn"
@@ -369,9 +373,16 @@ function snapshot(c) {
 .pagefull .card-h {
   justify-content: flex-start;
 }
-.pagefull .card-h .acts {
+.natfull .card-h {
+  justify-content: flex-start;
+}
+.pagefull .card-h .acts.close,
+.natfull .card-h .acts.close {
   order: -1;
   margin-left: 0;
+}
+.natfull .card-h .acts:not(.close) {
+  margin-left: auto;
 }
 .one {
   position: relative;

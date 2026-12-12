@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.89
+
+- Camera full screen has a Close button everywhere, so it can be left inside Orca Slicer's device tab and other embedded browsers that have no Esc key
+
 ## 0.38.88
 
 - Camera full screen on an iPhone: Close is on the left, away from where E-STOP sits once it closes; Picture in picture fills the screen; the print box over Picture in picture is smaller on a phone and moves away from the small picture; a camera video that the phone did not start (Low Power Mode) starts by itself or with the first touch, without Safari's play button over it
