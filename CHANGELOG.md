@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.90
+
+- Older tablets (Chrome before 97, Safari before 15.4) connect again; the start stopped with "Object.hasOwn is not a function"
+
 ## 0.38.89
 
 - Camera full screen has a Close button everywhere, so it can be left inside Orca Slicer's device tab and other embedded browsers that have no Esc key
