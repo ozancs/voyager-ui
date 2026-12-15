@@ -2848,5 +2848,15 @@
   "Nozzle cleaned",
   "This printer homes through homing_override or a G28 macro, and Phoenix cannot check whether G28 X Y also homes Z. Choose once; the choice is saved.",
   "G28 X Y homes only X and Y",
-  "Do not home X and Y"
+  "Do not home X and Y",
+  "Database backed up",
+  "Restore database",
+  "Print history, statistics and saved settings go back to {name}. Moonraker restarts.",
+  "Database restored, Moonraker restarts",
+  "Delete backup",
+  "Print history and statistics",
+  "Kept in the Moonraker database, not in the config folder. A backup stays on the printer in printer_data/backup/database.",
+  "Back up",
+  "Not during a print",
+  "Could not zip the files: {e}"
 ]

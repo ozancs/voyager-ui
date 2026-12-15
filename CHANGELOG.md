@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.91
+
+- Downloading many files as a zip waits for Moonraker to finish the archive (a big config folder took over 30 s and fell back to one file at a time); when the zip fails, more than five files are not downloaded one by one
+- Config backup card: print history and statistics (the Moonraker database) can be backed up, restored and the backups deleted
+
 ## 0.38.90
 
 - Older tablets (Chrome before 97, Safari before 15.4) connect again; the start stopped with "Object.hasOwn is not a function"

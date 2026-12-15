@@ -933,8 +933,11 @@ export async function downloadMany(root, items, base = 'files') {
     save(url, p.split('/').pop());
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     api.call('server.files.delete_file', { path: p }).catch(() => {});
-  } catch {
+  } catch (e) {
+    // one at a time only for a few files: dozens of separate downloads are blocked or asked about one by one by
+    // the browser, so a failed zip of many says why instead
     const files = items.filter((i) => !i.dir);
+    if (paths.length > 5) return toast(t('Could not zip the files: {e}', { e: e?.message || e }), 'error');
     for (const f of files) {
       save(
         api.url(`/server/files/${root}/${f.path.split('/').map(encodeURIComponent).join('/')}`),

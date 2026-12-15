@@ -264,7 +264,7 @@ export class Moonraker {
   // refused here, whichever button sent them. E-STOP, reading and the UI's own settings still work.
   lockedMsg = null;
   static WRITES =
-    /^printer\.(gcode\.script|print\.|restart|firmware_restart)|^machine\.(reboot|shutdown|services\.|device_power\.post|update\.(full|upgrade|client|klipper|moonraker|system|recover|rollback))|^machine\.timelapse\.(post_settings|render|saveframes)|^access\.(post_user|delete_user|user\.password|post_api_key)|^server\.(files\.(delete|move|copy|post_directory|zip)|history\.delete|job_queue\.(post|delete|start|pause|jump)|webcams\.(post|delete)|spoolman\.post|announcements\.dismiss|restart)/;
+    /^printer\.(gcode\.script|print\.|restart|firmware_restart)|^machine\.(reboot|shutdown|services\.|device_power\.post|update\.(full|upgrade|client|klipper|moonraker|system|recover|rollback))|^machine\.timelapse\.(post_settings|render|saveframes)|^access\.(post_user|delete_user|user\.password|post_api_key)|^server\.(database\.(post_backup|delete_backup|restore)|files\.(delete|move|copy|post_directory|zip)|history\.delete|job_queue\.(post|delete|start|pause|jump)|webcams\.(post|delete)|spoolman\.post|announcements\.dismiss|restart)/;
 
   call(method, params) {
     const done = this.onTask ? this.onTask(method) : null;
@@ -305,6 +305,9 @@ export class Moonraker {
   static timeoutFor(method) {
     if (method === 'printer.gcode.script') return 6 * 3600_000;
     if (method.startsWith('machine.update.')) return 30 * 60_000;
+    // Moonraker answers a zip when the archive is written: a whole config folder with old zip backups in it takes
+    // the Pi well over 30 s, and the download then fell back to one file at a time
+    if (method === 'server.files.zip') return 15 * 60_000;
     return 30_000;
   }
 

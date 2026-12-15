@@ -2672,11 +2672,22 @@ function baseHandle(m) {
       emitLines(['// demo: printing ' + p.filename]);
       return 'ok';
     case 'server.database.list':
-      return { namespaces: ['moonraker', 'mainsail', 'voyager-ui', 'fluidd'] };
+      return { namespaces: ['moonraker', 'mainsail', 'voyager-ui', 'fluidd'], backups: [...demoDbBackups] };
+    case 'server.database.post_backup': {
+      const n = `sqldb-backup-${new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}.db`;
+      demoDbBackups.push(n);
+      return { backup_path: '/home/pi/printer_data/backup/database/' + n };
+    }
+    case 'server.database.delete_backup':
+      demoDbBackups.splice(demoDbBackups.indexOf(p.filename), 1);
+      return { backup_path: '/home/pi/printer_data/backup/database/' + p.filename };
+    case 'server.database.restore':
+      return { restored_tables: [], restored_namespaces: [] };
     default:
       throw { code: -32601, message: 'Method not found' };
   }
 }
+const demoDbBackups = ['sqldb-backup-20261201-093012.db'];
 cfgText['crowsnest.conf'] = `[crowsnest]
 log_path: ~/printer_data/logs/crowsnest.log
 log_level: verbose
