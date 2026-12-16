@@ -1,4 +1,4 @@
-// Embedded solver: compact by default, preserves progress, and accepts old issue links.
+// Embedded solver: its own tab in Calibrations, opens a problem's guide, and accepts old issue links.
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -10,24 +10,19 @@ try {
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(`http://127.0.0.1:${server.httpServer.address().port}/#/calibrations`);
-  await p.waitForSelector('.solver-panel');
-  await p.waitForSelector('.cal > .cp');
-  const panel = p.locator('.solver-panel'),
-    summary = panel.locator('summary');
-  assert.equal(await panel.getAttribute('open'), null);
-  assert.ok((await panel.boundingBox()).height < 80);
-  assert.equal(await p.locator('.solver-body .ps').count(), 0);
-  if (process.env.SOLVER_SCREENSHOTS) await p.screenshot({ path: '../calibrations-solver-collapsed.png' });
-  await summary.click();
+  await p.waitForSelector('.cal .tabstrip');
+  // not shown until its tab is opened
+  assert.equal(await p.locator('.ps.embedded').count(), 0);
+  const tab = p.locator('.tabstrip').getByRole('tab', { name: 'Problem Solver', exact: true });
+  await tab.click();
+  const panel = p.locator('.ps.embedded');
   await panel.locator('.search input').waitFor();
-  if (process.env.SOLVER_SCREENSHOTS) await p.screenshot({ path: '../calibrations-solver-open.png' });
+  assert.equal(await tab.getAttribute('aria-selected'), 'true');
+  assert.ok(p.url().endsWith('#/calibrations/solver'));
   await panel.locator('.search input').fill('ringing');
   await panel.locator('.rr').first().click();
-  const progress = await panel.locator('.crumbs').innerText();
-  await summary.click();
-  assert.equal(await panel.getAttribute('open'), null);
-  await summary.click();
-  assert.equal(await panel.locator('.crumbs').innerText(), progress);
+  await panel.locator('.crumbs').waitFor();
+  // an old issue link (#/solver/<id>) opens the tab with the error as evidence
   await p.evaluate(async () => {
     const { state } = await import('/src/store.js');
     state.settings.issues = [
@@ -36,7 +31,7 @@ try {
     location.hash = '/solver/test-issue';
   });
   await p.waitForTimeout(500);
-  assert.notEqual(await panel.getAttribute('open'), null);
+  assert.equal(await tab.getAttribute('aria-selected'), 'true');
   assert.ok((await panel.innerText()).includes('Lost communication with MCU'));
   await panel.getByRole('button', { name: 'Start over', exact: true }).click();
   await p.waitForTimeout(200);
@@ -45,7 +40,7 @@ try {
   await p.waitForTimeout(300);
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   assert.deepEqual(errors, []);
-  console.log('Solver panel: collapsed entry, progress preservation, issue link, reset and phone width passed');
+  console.log('Solver tab: hidden until opened, problem guide, issue link, reset and phone width passed');
 } finally {
   await browser.close();
   await server.close();
