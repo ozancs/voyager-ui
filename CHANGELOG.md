@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.92
+
+- Camera page: the camera's light button next to Snapshot, the same light as on the dashboard camera card.
+- Config editor: Copy on a section copies the whole section in every browser; some copied only the line under the cursor.
+
 ## 0.38.91
 
 - Downloading many files as a zip waits for Moonraker to finish the archive (a big config folder took over 30 s and fell back to one file at a time); when the zip fails, more than five files are not downloaded one by one

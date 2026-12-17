@@ -16,7 +16,8 @@ import PipView from '../components/PipView.vue';
 import PrintShots from '../components/PrintShots.vue';
 import { pipConf, setPip } from '../pip';
 import { shots, loadShots } from '../endShot';
-import { state, printState } from '../store';
+import { state, printState, prettyName } from '../store';
+import { camLight, lightIsOn, toggleLight } from '../camLight';
 import { api } from '../api/moonraker';
 import { route } from '../router';
 import { tl } from '../timelapse';
@@ -97,6 +98,9 @@ const cgStyle = computed(() => {
   };
 });
 const cam = computed(() => cams.value.find((w) => w.name === sel.value) || cams.value[0] || null);
+// the same light switch as on the dashboard camera card (camLight.js: chosen per camera in Settings > Cameras)
+const light = computed(() => camLight(cam.value?.name));
+const lightOn = computed(() => lightIsOn(light.value));
 const wrap = ref(null);
 // older Safari on iPad and Mac has only the webkit-prefixed calls. An iPhone has none for a page element, so there the
 // camera fills the screen inside the page instead (fixed over everything, with its own Close button): a phone held
@@ -159,6 +163,16 @@ function snapshot(c) {
         </div>
         <div v-else-if="!panel && !pageFull" class="acts">
           <button
+            v-if="!all && light"
+            class="btn ibtn"
+            :class="{ on: lightOn }"
+            :aria-label="lightOn ? t('Light off') : t('Light on')"
+            :aria-pressed="lightOn"
+            :data-tip="prettyName(light)"
+            @click="toggleLight(light)"
+          >
+            <Icon name="bulb" :size="17" :stroke="2.4" /></button
+          ><button
             v-if="!all && printing"
             class="btn"
             :class="{ on: info }"
