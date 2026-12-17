@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.93
+
+- Dashboard tiles in Customize: a tile dropped on another takes its place and the tiles in between move one step, instead of the two swapping.
+
 ## 0.38.92
 
 - Camera page: the camera's light button next to Snapshot, the same light as on the dashboard camera card.

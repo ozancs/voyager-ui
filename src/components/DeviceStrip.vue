@@ -1,7 +1,7 @@
 <script setup>
 // The row of small tiles above the dashboard: heaters and sensors, fans, pins and LEDs, filament
 // sensors, Spoolman, Phoenix. Clicking a tile opens a popover to set a target, speed or colour. In Customize the tiles
-// can be dragged to swap places and hidden with the eye. Which tiles exist comes from stripAll in the store.
+// can be dragged to a new place and hidden with the eye. Which tiles exist comes from stripAll in the store.
 import { heatEta, fmtEta } from '../heatEta';
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import Icon from './Icon.vue';
@@ -114,9 +114,9 @@ function saveRename() {
   else delete state.settings.devices.names[r.obj];
   renaming.value = null;
 }
-// Reordering in Customize: the tile follows the pointer, the tile under it lights up, and on release the two
-// swap places, so every other tile stays where it was. Nothing moves in the DOM while dragging, so the browser
-// cannot lose the pointer half way. Any tile can go anywhere.
+// Reordering in Customize: the tile follows the pointer, the tile under it lights up, and on release the dragged
+// tile takes its place while the tiles in between slide one step to make room (an insert, not a swap, so a row's
+// order is kept). Nothing moves in the DOM while dragging, so the browser cannot lose the pointer half way.
 const dragPos = ref({ x: 0, y: 0 });
 const overId = ref(null);
 let dragStart = null,
@@ -125,19 +125,28 @@ let dragStart = null,
 // where every tile sits when the drag starts (offset coords, untouched by the preview translations), so the
 // target is found by slot and not by whatever element happens to be under the pointer while tiles slide
 const slotOf = (id) => slots.find((x) => x.id === id);
-const swapOff = ref({ x: 0, y: 0 });
+// preview offset of every tile that slides one slot to make room, by id
+const shiftOff = ref({});
+// the ids after moving one: taken out of its place and put in the target's, everything in between moves one step
+function moved(ids, id, targetId) {
+  const out = [...ids],
+    from = out.indexOf(id),
+    to = out.indexOf(targetId);
+  if (from < 0 || to < 0 || from === to) return null;
+  out.splice(from, 1);
+  out.splice(to, 0, id);
+  return out;
+}
 const settle = ref(false); // on drop: no slide back, the reorder itself puts every tile where it was shown
 function moveTo(id, targetId) {
   const ids = items.value
     .map((x) => x.id)
     .concat(stripAll.value.map((x) => x.id).filter((i) => !items.value.some((y) => y.id === i)));
-  const from = ids.indexOf(id),
-    to = ids.indexOf(targetId);
-  if (from < 0 || to < 0 || from === to) return;
-  [ids[from], ids[to]] = [ids[to], ids[from]];
+  const next = moved(ids, id, targetId);
+  if (!next) return;
   // on a phone the drag sets the phone's own order; the computer keeps its own
-  if (isPhone.value) state.settings.stripPhoneOrder = ids;
-  else state.settings.strip.order = ids;
+  if (isPhone.value) state.settings.stripPhoneOrder = next;
+  else state.settings.strip.order = next;
 }
 // pointer position in the strip's own CSS pixels. With the interface scale (CSS zoom) the pointer comes in screen
 // pixels while offsetLeft/Top are CSS pixels; the ratio of the two sizes converts between them in every browser.
@@ -174,9 +183,22 @@ function pMove(e) {
     py = q.y;
   const hit = slots.find((x) => x.id !== dragId.value && px >= x.x && px < x.x + x.w && py >= x.y && py < x.y + x.h);
   overId.value = hit?.id || null;
-  // preview the swap: the target slides into the dragged tile's slot
-  const me = slotOf(dragId.value);
-  swapOff.value = hit && me ? { x: me.x - hit.x, y: me.y - hit.y } : { x: 0, y: 0 };
+  // preview the insert: each tile between the two slides into its neighbour's slot
+  const next = hit
+    ? moved(
+        slots.map((x) => x.id),
+        dragId.value,
+        hit.id,
+      )
+    : null;
+  const off = {};
+  next?.forEach((id, k) => {
+    const was = slotOf(id),
+      now = slots[k];
+    if (id !== dragId.value && was && (was.x !== now.x || was.y !== now.y))
+      off[id] = { x: now.x - was.x, y: now.y - was.y };
+  });
+  shiftOff.value = off;
 }
 function pUp() {
   window.removeEventListener('pointermove', pMove);
@@ -193,7 +215,7 @@ function pUp() {
   dragId.value = null;
   overId.value = null;
   dragPos.value = { x: 0, y: 0 };
-  swapOff.value = { x: 0, y: 0 };
+  shiftOff.value = {};
 }
 watch(
   () => state.editDash,
@@ -376,8 +398,8 @@ function sensorExtra(id) {
         },
       ]"
       :style="{
-        '--dx': dragId === d.id && state.editDash ? dragPos.x + 'px' : overId === d.id ? swapOff.x + 'px' : '0px',
-        '--dy': dragId === d.id && state.editDash ? dragPos.y + 'px' : overId === d.id ? swapOff.y + 'px' : '0px',
+        '--dx': dragId === d.id && state.editDash ? dragPos.x + 'px' : (shiftOff[d.id]?.x || 0) + 'px',
+        '--dy': dragId === d.id && state.editDash ? dragPos.y + 'px' : (shiftOff[d.id]?.y || 0) + 'px',
         '--lvl': level(d),
         '--lc': d.kind === 'led' && !lsOf(d).length && ledOn(d.obj) ? ledHex(d.obj) : null,
       }"
