@@ -86,6 +86,7 @@ import { pushDown, mergeOrder } from '../calc';
 import { dashboardSize } from '../dashboardSize';
 import { orderMacros, macroDesc } from '../macros';
 import SortList from '../components/SortList.vue';
+import { tabsActive } from '../tabsActive';
 import ButtonParams from '../components/ButtonParams.vue';
 import ControlEditor from '../components/ControlEditor.vue';
 import PhoneDesigner from '../components/PhoneDesigner.vue';
@@ -455,6 +456,8 @@ const nameOf = (i) =>
   isCustom(i)
     ? state.settings.customCards?.[i]?.name || 'Custom'
     : state.settings.cardTitles?.[i]?.name || MODULES[i]?.n;
+// a card's name as shown (a custom card's is the user's own, a module's is translated)
+const tabName = (i) => (isCustom(i) ? nameOf(i) : t(nameOf(i)));
 
 // two layouts: normal and while printing (optional). In Customize both can be edited, and the phone layout too.
 const editMode = ref('idle');
@@ -1529,6 +1532,17 @@ function detachCard(i) {
               >
                 <Icon name="gear" :size="15" />
               </button>
+              <!-- a tabs card: the options (or the editor) of the card its open tab shows; a gear either way, next to
+                   the tabs card's own pencil -->
+              <button
+                v-else-if="tabsActive[it.i] && canEdit(tabsActive[it.i])"
+                class="btn ibtn sm"
+                :aria-label="t('Options {name}', { name: tabName(tabsActive[it.i]) })"
+                :data-tip="t('Options {name}', { name: tabName(tabsActive[it.i]) })"
+                @click="editFromCard(tabsActive[it.i])"
+              >
+                <Icon name="gear" :size="15" />
+              </button>
               <button
                 class="btn ibtn sm sw"
                 :aria-label="t('Card color')"
@@ -1591,6 +1605,15 @@ function detachCard(i) {
         >
           <template #default="{ item: it }">
             <span class="grow">{{ isCustom(it.i) ? nameOf(it.i) : t(nameOf(it.i)) }}</span>
+            <!-- a tabs card: the options of the card its open tab shows, as on the computer -->
+            <button
+              v-if="tabsActive[it.i] && canEdit(tabsActive[it.i])"
+              class="btn ibtn sm"
+              :aria-label="t('Options {name}', { name: tabName(tabsActive[it.i]) })"
+              @click="editFromCard(tabsActive[it.i])"
+            >
+              <Icon name="gear" :size="16" />
+            </button>
             <button v-if="isCustom(it.i)" class="btn ibtn sm" :aria-label="t('Edit')" @click="editCard(it.i)">
               <Icon name="pencil" :size="16" />
             </button>
