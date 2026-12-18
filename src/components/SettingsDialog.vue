@@ -866,6 +866,19 @@ const consoleSample = (() => {
               </div>
               <div class="rw">
                 <div class="k">
+                  <b>{{ t('Card options in the title bar') }}</b
+                  ><span>{{
+                    t("A card's options or edit button in its title bar at all times. Off: only while customizing.")
+                  }}</span>
+                </div>
+                <Toggle
+                  :model-value="!!state.settings.cardEditButton"
+                  :label="t('Card options in the title bar')"
+                  @update:model-value="state.settings.cardEditButton = $event"
+                />
+              </div>
+              <div class="rw">
+                <div class="k">
                   <b>{{ t('Separate dashboard while printing') }}</b
                   ><span>{{ t('A second layout that is shown while a print runs.') }}</span>
                 </div>

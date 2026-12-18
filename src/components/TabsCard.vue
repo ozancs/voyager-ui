@@ -8,6 +8,7 @@ import CellScope from './CellScope.vue';
 import CustomCard from './CustomCard.vue';
 import { state } from '../store';
 import { t } from '../i18n';
+import { tabsActive } from '../tabsActive';
 const props = defineProps({ id: String });
 const modules = inject('dashModules', {});
 const c = computed(() => state.settings.customCards?.[props.id] || { type: 'tabs', tabs: [] });
@@ -30,6 +31,12 @@ function pick(tb) {
   } catch {}
 }
 const cur = computed(() => tabs.value.find((tb) => tb.id === active.value));
+// which card is showing, for the options button while customizing (tabsActive.js)
+watch(
+  () => cur.value?.card,
+  (card) => (tabsActive[props.id] = card || null),
+  { immediate: true },
+);
 const nameOf = (card) =>
   card.startsWith('c_')
     ? state.settings.customCards?.[card]?.name || t('Custom')
