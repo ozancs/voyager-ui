@@ -95,7 +95,6 @@ export const DEFAULT_SETTINGS = () => ({
   hiddenCards: [],
   invertZ: true,
   liveZValue: true, // Live Z arrows: up raises the Z offset, down lowers it (off: they follow the moving part)
-  printplusByState: true, // settings saved before More print controls' print state option (mergeSettings)
   toolheadStyle: 'circle', // Toolhead card jog: circle (round pad, as Mainsail's) | buttons (rows per axis and a D-pad)
   tempsStyle: 'classic', // Temperatures card: classic (a table) | compact (rows with target chips, sensors as chips)
   hiddenCfgs: [],
@@ -173,7 +172,10 @@ export const DEFAULT_SETTINGS = () => ({
   lang: '', // '' = not chosen yet (first run asks)
   setupDone: false,
   migratedCarbon: false,
-  cardOpts: {},
+  // More print controls showing Live Z or the extruder by the print state came after the card showed both: a new
+  // setup starts with it on (here, so it is saved with the card's options). Card options saved before that have no
+  // byState and keep showing both, wherever they are stored (the shared record, any device's layout, a backup).
+  cardOpts: { printplus: { byState: true } },
   cardEditButton: false, // a card's options / edit button in its title bar outside Customize too (CardCollapse.vue)
   cardColors: {}, // dashboard card -> tint name ('cool'...), '#rrggbb' or 'none' // per dashboard module options, e.g. macros: { scroll, showHidden, hidden: [] }
   cardTitles: {}, // dashboard card -> { name, icon, color } of the user's own (CardTitle)
@@ -543,16 +545,6 @@ export function mergeSettings(v) {
   // auto made the UI larger than expected on big monitors, so 100 % became the default. Settings saved before
   // that still say auto (the whole object is saved, not only what was changed): move them to 100 % once.
   if (!v.scale100) v = { ...v, scale100: true, uiScale: v.uiScale === 'auto' || v.uiScale == null ? 100 : v.uiScale };
-  // More print controls showing Live Z or the extruder by the print state came after the card showed both. Cards
-  // in settings saved before that (and in their device layouts) keep showing both; only a new setup starts with it.
-  // ('cardOpts' is in every saved settings object; the line above already gave a new setup scale100)
-  if ('cardOpts' in v && !v.printplusByState) {
-    const keep = (o) =>
-      o?.printplus?.byState === undefined ? { ...o, printplus: { ...o?.printplus, byState: false } } : o;
-    v = { ...v, printplusByState: true, cardOpts: keep(v.cardOpts) };
-    for (const d of Object.values(v.deviceLayouts || {}))
-      if (d?.data) d.data = { ...d.data, cardOpts: keep(d.data.cardOpts) };
-  }
   // Live Z arrows changing the value came after the arrows followed the moving part. Settings saved before that
   // keep the arrows as their owner knows them; only a new setup starts with the new way.
   if (Object.keys(v).length && v.liveZValue === undefined) v = { ...v, liveZValue: false };

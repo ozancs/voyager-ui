@@ -91,8 +91,8 @@ import ButtonParams from '../components/ButtonParams.vue';
 import ControlEditor from '../components/ControlEditor.vue';
 import PhoneDesigner from '../components/PhoneDesigner.vue';
 
-// More print controls shows Live Z or the extruder by the print state (its option, on unless turned off)
-const printplusByState = () => state.settings.cardOpts?.printplus?.byState !== false;
+// More print controls shows Live Z or the extruder by the print state (its option: on for a new setup, store.js)
+const printplusByState = () => state.settings.cardOpts?.printplus?.byState === true;
 const MODULES = {
   console: { c: ConsoleCard, n: 'Console', min: [4, 4], def: [12, 7], fixed: true }, // fixed: keeps its height in one column
   temps: { c: TempsCard, n: 'Temperatures', min: [2, 3], def: [6, 8], scale: true },
@@ -1862,7 +1862,7 @@ function detachCard(i) {
         }}</span>
       </div>
       <Toggle
-        :model-value="ppo.byState !== false"
+        :model-value="ppo.byState === true"
         :label="t('Live Z or extruder by print state')"
         @update:model-value="ppo.byState = $event"
       />

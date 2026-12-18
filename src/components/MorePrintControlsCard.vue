@@ -18,7 +18,8 @@ const o = computed(() => state.settings.cardOpts?.printplus || {});
 const e = computed(() => S(activeExtruder.value));
 // by the print state (on by default): Live Z while printing, the extruder when paused, cancelled or idle, in the
 // same place; each is of no use in the other state. Off: both, as before.
-const auto = computed(() => o.value.byState !== false);
+// on only when set (store.js, cardOpts default): options saved before it keep both
+const auto = computed(() => o.value.byState === true);
 // Live Z's turn: while printing
 const lz = computed(() => printState.value === 'printing');
 const showLiveZ = computed(() => o.value.livez !== false && (!auto.value || lz.value));
