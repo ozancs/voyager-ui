@@ -24,6 +24,7 @@ import ToolheadStyle from '../components/ToolheadStyle.vue';
 import ExtruderCard from '../components/ExtruderCard.vue';
 import LimitsCard from '../components/LimitsCard.vue';
 import PrintCard from '../components/PrintCard.vue';
+import { PRINT_STATS, PRINT_DEFAULT, printOrder } from '../printCardParts';
 import MmuCard from '../components/MmuCard.vue';
 import PowerCard from '../components/PowerCard.vue';
 import HardwareCard from '../components/HardwareCard.vue';
@@ -121,7 +122,8 @@ const MODULES = {
     scale: true,
     opts: true,
   },
-  print: { c: PrintCard, n: 'Print Status', min: [5, 3], def: [12, 3] },
+  // its parts (thumbnail, state and progress, which numbers in which order, filling the card) in its options
+  print: { c: PrintCard, n: 'Print Status', min: [5, 3], def: [12, 3], opts: true },
   thumb: { c: ThumbCard, n: 'Thumbnail', min: [2, 3], def: [4, 6] },
   ledfx: {
     c: LedEffectsCard,
@@ -550,7 +552,12 @@ let printSeed = null; // the idle cards as the printing tab first showed them
 const layout = ref(applyCollapsed(clean(srcLayout())));
 // the print card on the grid already shows the running print, so the print bar under the top bar steps aside here
 // (App.vue); in the one-column phone layout the card is far down, so the bar stays
-watchEffect(() => (state.dashPrintCard = wide.value && layout.value.some((x) => x.i === 'print')));
+// the print bar under the top bar is left out while the Print Status card shows the print's state and progress
+watchEffect(
+  () =>
+    (state.dashPrintCard =
+      wide.value && layout.value.some((x) => x.i === 'print') && state.settings.cardOpts?.print?.head !== false),
+);
 onBeforeUnmount(() => (state.dashPrintCard = false));
 // which cards are on the dashboard now (Machine Limits leaves speed and flow to the Print controls card)
 provide('dashModules', MODULES); // the tabs card shows other cards by id
@@ -587,6 +594,9 @@ function reload() {
   printSeed = mode.value === 'print' && !state.settings.layoutPrint ? shape(layout.value) : null;
 }
 watch(mode, reload);
+// editing the printing layout: the print cards and the top bar show an example print (printPreview.js)
+watchEffect(() => (state.editPrintLayout = !!state.editDash && mode.value === 'print'));
+onBeforeUnmount(() => (state.editPrintLayout = false));
 watch(() => Object.keys(MODULES).filter(away).join(), reload);
 // a restored settings file (or a reset, or Go back) replaces the settings as a whole: show its cards at once, so the
 // old layout still on screen is never written back over the restored one
@@ -1002,6 +1012,28 @@ const pco = computed(() => {
   const o = state.settings.cardOpts || (state.settings.cardOpts = {});
   return o.printctl || (o.printctl = { stack: false });
 });
+// the Print Status card's parts (printCardParts.js): stored whole, the defaults filled in
+const prto = computed(() => {
+  const o = state.settings.cardOpts || (state.settings.cardOpts = {});
+  // created here the first time, then read back from the store, so it is the tracked object (not the plain one)
+  if (!o.print) o.print = { ...PRINT_DEFAULT, stats: [...PRINT_DEFAULT.stats] };
+  return o.print;
+});
+const PRINT_PARTS = [
+  ['thumb', 'Thumbnail', ''],
+  ['head', 'State, file and progress', 'Off: the top bar or the print bar under it shows them.'],
+  [
+    'fill',
+    'Fill the card',
+    "The macro message on a line of its own on top, the numbers as large as the card's height allows, in even rows, and the thumbnail as tall as the card. On a phone the card stays as it is.",
+  ],
+];
+const PRINT_LABEL = Object.fromEntries(PRINT_STATS);
+const prtOrd = computed(() => printOrder(prto.value));
+function prtStat(k) {
+  const on = prto.value.stats || [];
+  prto.value.stats = on.includes(k) ? on.filter((x) => x !== k) : [...on, k];
+}
 const ppo = computed(() => {
   const o = state.settings.cardOpts || (state.settings.cardOpts = {});
   return o.printplus || (o.printplus = { sliders: false, stack: false, livez: true, extrude: true });
@@ -1679,6 +1711,34 @@ function detachCard(i) {
     </div>
   </Modal>
 
+  <Modal v-if="optsFor === 'print'" :title="t('Print Status')" width="520px" @close="optsFor = null">
+    <div v-for="[k, l, d] in PRINT_PARTS" :key="k" class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t(l) }}</b
+        ><span v-if="d" class="mu" style="font-size: 12.5px">{{ t(d) }}</span>
+      </div>
+      <Toggle
+        :model-value="k === 'fill' ? !!prto.fill : prto[k] !== false"
+        :label="t(l)"
+        @update:model-value="prto[k] = $event"
+      />
+    </div>
+    <div class="col" style="gap: 6px">
+      <b>{{ t('Numbers') }}</b>
+      <span class="mu" style="font-size: 12.5px">{{ t('Drag them into the order the card shows them in.') }}</span>
+      <SortList class="pxl" :model-value="prtOrd" @update:model-value="prto.order = $event">
+        <template #default="{ item: k }">
+          <span class="grow">{{ t(PRINT_LABEL[k]) }}</span>
+          <Toggle
+            :model-value="(prto.stats || []).includes(k)"
+            :label="t(PRINT_LABEL[k])"
+            @update:model-value="prtStat(k)"
+          />
+        </template>
+      </SortList>
+    </div>
+  </Modal>
+
   <Modal v-if="titleFor" :title="t('Card title')" width="420px" @close="titleFor = null">
     <span class="lbl">{{ t('Shown instead of the name the card comes with. Leave it empty to keep that name.') }}</span>
     <div class="row">
@@ -1927,6 +1987,17 @@ function detachCard(i) {
   border-radius: 12px;
   font-weight: 600;
   font-size: 14px;
+}
+.pxl {
+  gap: 4px;
+}
+.pxl :deep(.sr) {
+  gap: 6px;
+  padding: 4px 8px 4px 2px;
+  background: var(--s1);
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13.5px;
 }
 .dbar .vsep {
   width: 1px;
