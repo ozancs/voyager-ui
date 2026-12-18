@@ -162,6 +162,8 @@ export default {
  "Export CSV": "导出 CSV",
  "Extrude": "挤出",
  "Extruder": "挤出机",
+ "Live Z or extruder by print state": "按打印状态显示 Live Z 或挤出机",
+ "Live Z while printing, the extruder when paused, cancelled or idle, in the same place. Off: both.": "打印时显示 Live Z，暂停、取消或空闲时在同一位置显示挤出机。关闭：两者都显示。",
  "Fan speed is 0-100%": "风扇速度范围为 0-100%",
  "Favorites bar": "收藏栏",
  "Hold the button for a second to switch {name}": "按住按钮一秒以切换 {name}",

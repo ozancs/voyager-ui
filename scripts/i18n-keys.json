@@ -146,6 +146,8 @@
   "Export CSV",
   "Extrude",
   "Extruder",
+  "Live Z or extruder by print state",
+  "Live Z while printing, the extruder when paused, cancelled or idle, in the same place. Off: both.",
   "Fan speed is 0-100%",
   "Favorites bar",
   "Hold the button for a second to switch {name}",

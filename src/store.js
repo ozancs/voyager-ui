@@ -95,6 +95,7 @@ export const DEFAULT_SETTINGS = () => ({
   hiddenCards: [],
   invertZ: true,
   liveZValue: true, // Live Z arrows: up raises the Z offset, down lowers it (off: they follow the moving part)
+  printplusByState: true, // settings saved before More print controls' print state option (mergeSettings)
   toolheadStyle: 'circle', // Toolhead card jog: circle (round pad, as Mainsail's) | buttons (rows per axis and a D-pad)
   tempsStyle: 'classic', // Temperatures card: classic (a table) | compact (rows with target chips, sensors as chips)
   hiddenCfgs: [],
@@ -541,6 +542,16 @@ export function mergeSettings(v) {
   // auto made the UI larger than expected on big monitors, so 100 % became the default. Settings saved before
   // that still say auto (the whole object is saved, not only what was changed): move them to 100 % once.
   if (!v.scale100) v = { ...v, scale100: true, uiScale: v.uiScale === 'auto' || v.uiScale == null ? 100 : v.uiScale };
+  // More print controls showing Live Z or the extruder by the print state came after the card showed both. Cards
+  // in settings saved before that (and in their device layouts) keep showing both; only a new setup starts with it.
+  // ('cardOpts' is in every saved settings object; the line above already gave a new setup scale100)
+  if ('cardOpts' in v && !v.printplusByState) {
+    const keep = (o) =>
+      o?.printplus?.byState === undefined ? { ...o, printplus: { ...o?.printplus, byState: false } } : o;
+    v = { ...v, printplusByState: true, cardOpts: keep(v.cardOpts) };
+    for (const d of Object.values(v.deviceLayouts || {}))
+      if (d?.data) d.data = { ...d.data, cardOpts: keep(d.data.cardOpts) };
+  }
   // Live Z arrows changing the value came after the arrows followed the moving part. Settings saved before that
   // keep the arrows as their owner knows them; only a new setup starts with the new way.
   if (Object.keys(v).length && v.liveZValue === undefined) v = { ...v, liveZValue: false };

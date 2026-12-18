@@ -200,6 +200,8 @@ export default {
  "Export CSV": "CSV dışa aktar",
  "Extrude": "Ekstrüzyon",
  "Extruder": "Ekstruder",
+ "Live Z or extruder by print state": "Baskı durumuna göre Live Z veya ekstruder",
+ "Live Z while printing, the extruder when paused, cancelled or idle, in the same place. Off: both.": "Baskı sırasında Live Z, duraklatıldığında, iptal edildiğinde veya boştayken ekstruder, aynı yerde. Kapalı: ikisi de.",
  "Fan speed is 0-100%": "Fan hızı %0-100 arası olmalı",
  "Favorites bar": "Favori çubuğu",
  "Hold the button for a second to switch {name}": "{name} cihazını değiştirmek için düğmeyi bir saniye basılı tutun",
