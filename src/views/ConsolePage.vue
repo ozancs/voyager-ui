@@ -2,6 +2,7 @@
 // Full console page: the console plus a searchable list of commands and macros with their help text.
 import { ref, computed } from 'vue';
 import Icon from '../components/Icon.vue';
+import ConsoleFilterButton from '../components/ConsoleFilterButton.vue';
 import ConsoleView from '../components/ConsoleView.vue';
 import { state, macroList, clearConsole, CONSOLE_KEEP } from '../store';
 import { t } from '../i18n';
@@ -41,16 +42,7 @@ const desc = (c) => macroDesc(c, state.settings.cardOpts?.macros?.descs, state.c
           >
             <Icon name="warn" :size="15" /><span class="bl">{{ t('Errors') }}</span>
           </button>
-          <button
-            class="btn"
-            :class="{ on: state.settings.consoleHideTemps }"
-            :aria-pressed="!!state.settings.consoleHideTemps"
-            :aria-label="t('Hide temps')"
-            :data-tip="t('Hide temps')"
-            @click="state.settings.consoleHideTemps = !state.settings.consoleHideTemps"
-          >
-            <Icon name="thermo" :size="15" /><span class="bl">{{ t('Hide temps') }}</span></button
-          ><button
+          <ConsoleFilterButton /><button
             class="btn"
             :aria-label="t('Copy console')"
             :data-tip="cv?.copied === 'all' ? t('Copied') : t('Copy console')"
