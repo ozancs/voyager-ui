@@ -32,6 +32,7 @@ import {
   writeDeviceLayout,
   applyDeviceLayouts,
   mergeSettingsRecord,
+  isSavedSettings,
   readSharedSettings,
 } from './deviceLayoutStorage';
 
@@ -97,6 +98,7 @@ export const DEFAULT_SETTINGS = () => ({
   hiddenCards: [],
   invertZ: true,
   liveZValue: true, // Live Z arrows: up raises the Z offset, down lowers it (off: they follow the moving part)
+  printplusByState: true, // settings saved before More print controls' print state option (mergeSettings)
   toolheadStyle: 'circle', // Toolhead card jog: circle (round pad, as Mainsail's) | buttons (rows per axis and a D-pad)
   tempsStyle: 'classic', // Temperatures card: classic (a table) | compact (rows with target chips, sensors as chips)
   hiddenCfgs: [],
@@ -115,6 +117,8 @@ export const DEFAULT_SETTINGS = () => ({
   searchContent: true, // Ctrl+K also searches inside .py .sh .txt files in the config folder
   heightmap: { colorAuto: true, colorLim: 0.1, zAuto: true, zMax: 0.5, palette: 'voyager', wire: false, view: 'fl' }, // colour range and 3D z axis, auto = from the mesh
   printBar: 'band', // where the running print shows: band (its own bar under the top bar) | top (compact pill in the top bar)
+  topSpark: true, // speed and flow of the last minute drawn over that pill while printing (TopSpark.vue)
+  topPrint: true, // the running print (state, file, progress) as the top bar's status pill and progress bar, on this screen (TopBar.vue)
   favScale: 1, // size of the favorite buttons (0.7 to 1.3); the bar follows the buttons
   favBar: 'always', // favorites bar under the top bar: always | dashboard | off (a Favorites card can go on the dashboard)
   compactCards: true, // dashboard cards with less padding, a thinner title bar and a tighter grid
@@ -175,6 +179,7 @@ export const DEFAULT_SETTINGS = () => ({
   setupDone: false,
   migratedCarbon: false,
   cardOpts: {},
+  cardEditButton: false, // a card's options / edit button in its title bar outside Customize too (CardCollapse.vue)
   cardColors: {}, // dashboard card -> tint name ('cool'...), '#rrggbb' or 'none' // per dashboard module options, e.g. macros: { scroll, showHidden, hidden: [] }
   cardTitles: {}, // dashboard card -> { name, icon, color } of the user's own (CardTitle)
   heaterBase: {}, // 'extruder@250' -> { power, fan, t, heat, from } first measurement, compared on the Health page
@@ -305,6 +310,8 @@ export const LAYOUT_KEYS = [
   'topUpload',
   'topLock',
   'topPower',
+  'topPrint',
+  'topSpark',
 ];
 // Moonraker lists cameras from moonraker.conf first, then the saved ones in database (uid) order, and moves a
 // camera to the end when it is renamed, so the same two cameras could come back in a different order and
@@ -469,6 +476,7 @@ export const state = reactive({
   uiUpdate: null, // { name, version, remote } when Moonraker's update manager has a newer Voyager UI
   cache: {},
   editDash: false,
+  editPrintLayout: false, // Customize is on the printing layout (the print cards show an example print, printPreview.js)
   printerName: '',
   showExclude: false,
   excludePick: null, // object name picked in the viewer, asked at once by ExcludeModal
@@ -539,12 +547,34 @@ function lsSet(k, v) {
 export function mergeSettings(v) {
   const def = DEFAULT_SETTINGS();
   v = v || {};
+  const saved = isSavedSettings(v); // a new setup gets the new defaults below, saved settings keep the old ones
+  // The print as the top bar's pill (and the print bar under it left out) came after the print bar. Settings saved
+  // before that, with the device layouts in them, keep the print bar their owner knows; only a new setup starts
+  // with the pill.
+  if (saved) {
+    if (v.topPrint === undefined) v = { ...v, topPrint: false };
+    for (const d of Object.values(v.deviceLayouts || {}))
+      if (d?.data && d.data.topPrint === undefined) d.data = { ...d.data, topPrint: false };
+  }
   // auto made the UI larger than expected on big monitors, so 100 % became the default. Settings saved before
   // that still say auto (the whole object is saved, not only what was changed): move them to 100 % once.
   if (!v.scale100) v = { ...v, scale100: true, uiScale: v.uiScale === 'auto' || v.uiScale == null ? 100 : v.uiScale };
+  // More print controls showing Live Z or the extruder by the print state came after the card showed both. Cards
+  // in settings saved before that (and in their device layouts) keep showing both; only a new setup starts with it.
+  // ('cardOpts' is in every saved settings object; the line above already gave a new setup scale100)
+  if ('cardOpts' in v && !v.printplusByState) {
+    const keep = (o) =>
+      o?.printplus?.byState === undefined ? { ...o, printplus: { ...o?.printplus, byState: false } } : o;
+    v = { ...v, printplusByState: true, cardOpts: keep(v.cardOpts) };
+    for (const d of Object.values(v.deviceLayouts || {}))
+      if (d?.data) d.data = { ...d.data, cardOpts: keep(d.data.cardOpts) };
+  }
   // Live Z arrows changing the value came after the arrows followed the moving part. Settings saved before that
   // keep the arrows as their owner knows them; only a new setup starts with the new way.
-  if (Object.keys(v).length && v.liveZValue === undefined) v = { ...v, liveZValue: false };
+  if (saved && v.liveZValue === undefined) v = { ...v, liveZValue: false };
+  // The card options button in the title bar became a setting, off for a new setup. Settings saved before that keep
+  // the button their owner already uses.
+  if (saved && v.cardEditButton === undefined) v = { ...v, cardEditButton: true };
   return {
     ...def,
     ...v,

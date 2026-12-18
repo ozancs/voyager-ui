@@ -1,5 +1,7 @@
 <script setup>
-// Fans, output pins, LEDs and filament sensors as a list (Mainsail's "Miscellaneous" panel).
+// Fans, output pins, LEDs and filament sensors as a list (Mainsail's "Miscellaneous" panel). As Devices Customizable
+// (custom) the card lists the devices picked in its own options, in their order, whatever Settings hides, and
+// can leave out its title row (in a tabs card the tab names it).
 import { computed, reactive, ref } from 'vue';
 import CardTitle from './CardTitle.vue';
 import Rng from './Rng.vue';
@@ -13,10 +15,15 @@ import LightspeedPop from './LightspeedPop.vue';
 import { stripsOf, lsStrips, parseEffect, switchStrip } from '../lightspeed';
 import { state, S, devices, prettyName, shortName, setFan, gcode, sensorRunout } from '../store';
 import { t } from '../i18n';
+import { devOrder } from '../devOrder';
 
-const list = computed(() =>
-  devices.value.filter((d) => d.kind !== 'spoolman' && !state.settings.devices.hidden.includes(d.id)),
-);
+const props = defineProps({ custom: { type: Boolean, default: false } });
+const list = computed(() => {
+  const all = devices.value.filter((d) => d.kind !== 'spoolman');
+  if (!props.custom) return all.filter((d) => !state.settings.devices.hidden.includes(d.id));
+  const o = state.settings.cardOpts?.devicesx || {};
+  return devOrder(all, o).filter((d) => !(o.off || []).includes(d.id));
+});
 const live = reactive({}); // value under the thumb while a slider is being dragged
 const pct = (v) => Math.round((v || 0) * 100);
 const cfg = (id) => S('configfile').settings?.[id.toLowerCase()] || {};
@@ -74,7 +81,7 @@ const ICON = { fan: 'fan', pin: 'bulb', led: 'bulb', filament: 'sensor' };
 
 <template>
   <section class="card">
-    <div class="card-h">
+    <div v-if="!(custom && state.settings.cardOpts?.devicesx?.title === false)" class="card-h">
       <CardTitle :text="t('Devices')" />
       <CardCollapse />
     </div>

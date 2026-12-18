@@ -12,7 +12,9 @@ export const RET = [
 // Extruder card, everything about the filament in one place like Mainsail's: flow (unless the Print controls
 // card is on the dashboard), pressure advance, firmware retraction (unless its own card is there), extrude and
 // retract with chosen length and speed, and the temperature check (Klipper refuses to extrude below
-// min_extrude_temp). The line at the bottom says what the chosen length and speed come out of the nozzle as.
+// min_extrude_temp). The line at the bottom says what the chosen length and speed come out of the nozzle as. As
+// Extruder Customizable (custom) its options can leave out the flow slider, the firmware retraction values and its
+// title row (with the temperature; in a tabs card the tab names it).
 import { computed, inject } from 'vue';
 import CardTitle from './CardTitle.vue';
 import CardCollapse from './CardCollapse.vue';
@@ -29,12 +31,16 @@ function useExtruder(name, i) {
   const tool = 'gcode_macro T' + i;
   gcode(state.objects.includes(tool) ? 'T' + i : `ACTIVATE_EXTRUDER EXTRUDER=${name}`).catch(() => {});
 }
+const props = defineProps({ custom: { type: Boolean, default: false } });
+const own = computed(() => (props.custom ? state.settings.cardOpts?.extruderx || {} : {}));
 const e = computed(() => S(ext.value));
 const shown = inject('dashCards', null);
 const has = (c) => !!shown?.value?.includes(c);
-const showFlow = computed(() => !has('printctl') && !has('printplus'));
+const showFlow = computed(() => !has('printctl') && !has('printplus') && own.value.flow !== false);
 const ret = computed(() =>
-  state.objects.includes('firmware_retraction') && !has('retraction') ? S('firmware_retraction') : null,
+  state.objects.includes('firmware_retraction') && !has('retraction') && own.value.retraction !== false
+    ? S('firmware_retraction')
+    : null,
 );
 // the values left out in Settings > Control > Extruder
 const retShown = computed(() => {
@@ -44,7 +50,7 @@ const retShown = computed(() => {
 </script>
 <template>
   <section class="card spread">
-    <div class="card-h">
+    <div v-if="own.title !== false" class="card-h">
       <CardTitle :text="t('Extruder')" />
       <span class="chip" :style="{ color: e.can_extrude ? 'var(--mu)' : 'var(--wn)' }"
         ><i></i>{{ e.temperature?.toFixed(1) }}° / {{ e.target?.toFixed(0) }}°</span

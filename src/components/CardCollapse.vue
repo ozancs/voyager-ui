@@ -1,6 +1,6 @@
 <script setup>
-// The end of a card header on the dashboard: the card's edit / options button when it has one (also outside
-// Customize, so a card's own settings are one click away), then the fold chevron. Shown only for a card on the dashboard (CellScope provides the
+// The end of a card header on the dashboard: the card's edit / options button when it has one, outside Customize
+// only when Settings asks for it (Customize has its own), then the fold chevron. Shown only for a card on the dashboard (CellScope provides the
 // context); the same card elsewhere (Machine page, inside a Tabs card) gets nothing.
 import { inject } from 'vue';
 import Icon from './Icon.vue';
@@ -9,9 +9,12 @@ import { t } from '../i18n';
 const ctx = inject('cellCollapse', null);
 </script>
 <template>
-  <span v-if="ctx && !state.editDash && (ctx.can.value || ctx.edit?.value)" class="cce">
+  <span
+    v-if="ctx && !state.editDash && (ctx.can.value || (ctx.edit?.value && !!state.settings.cardEditButton))"
+    class="cce"
+  >
     <button
-      v-if="ctx.edit?.value"
+      v-if="ctx.edit?.value && !!state.settings.cardEditButton"
       class="clp ed"
       :aria-label="t('Edit')"
       :data-tip="ctx.edit.value === 'gear' ? t('Options') : t('Edit')"

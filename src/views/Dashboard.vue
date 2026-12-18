@@ -22,8 +22,10 @@ import ConsoleCard from '../components/ConsoleCard.vue';
 import ToolheadCard from '../components/ToolheadCard.vue';
 import ToolheadStyle from '../components/ToolheadStyle.vue';
 import ExtruderCard from '../components/ExtruderCard.vue';
+import ExtruderCardCustom from '../components/ExtruderCardCustom.vue';
 import LimitsCard from '../components/LimitsCard.vue';
 import PrintCard from '../components/PrintCard.vue';
+import { PRINT_STATS, PRINT_DEFAULT, printOrder } from '../printCardParts';
 import MmuCard from '../components/MmuCard.vue';
 import PowerCard from '../components/PowerCard.vue';
 import HardwareCard from '../components/HardwareCard.vue';
@@ -39,6 +41,8 @@ import LedEffectsCard from '../components/LedEffectsCard.vue';
 import LightspeedCard from '../components/LightspeedCard.vue';
 import { hasLightspeed } from '../lightspeed';
 import DevicesCard from '../components/DevicesCard.vue';
+import DevicesCardCustom from '../components/DevicesCardCustom.vue';
+import { devOrder } from '../devOrder';
 import RecentFilesCard from '../components/RecentFilesCard.vue';
 import TimelapseCard from '../components/TimelapseCard.vue';
 import MorePrintControlsCard from '../components/MorePrintControlsCard.vue';
@@ -72,6 +76,8 @@ import {
   fmtClock,
   deviceLayout,
   isPhone,
+  devices,
+  prettyName,
 } from '../store';
 import IconPicker from '../components/IconPicker.vue';
 import LiveZCard from '../components/LiveZCard.vue';
@@ -80,10 +86,13 @@ import { pushDown, mergeOrder } from '../calc';
 import { dashboardSize } from '../dashboardSize';
 import { orderMacros, macroDesc } from '../macros';
 import SortList from '../components/SortList.vue';
+import { tabsActive } from '../tabsActive';
 import ButtonParams from '../components/ButtonParams.vue';
 import ControlEditor from '../components/ControlEditor.vue';
 import PhoneDesigner from '../components/PhoneDesigner.vue';
 
+// More print controls shows Live Z or the extruder by the print state (its option, on unless turned off)
+const printplusByState = () => state.settings.cardOpts?.printplus?.byState !== false;
 const MODULES = {
   console: { c: ConsoleCard, n: 'Console', min: [4, 4], def: [12, 7], fixed: true }, // fixed: keeps its height in one column
   temps: { c: TempsCard, n: 'Temperatures', min: [2, 3], def: [6, 8], scale: true },
@@ -104,6 +113,14 @@ const MODULES = {
   favorites: { c: FavoritesCard, n: 'Favorites', min: [2, 2], def: [6, 3] },
   livez: { c: LiveZCard, n: 'Live Z (position and Z offset)', min: [2, 2], def: [3, 4], scale: true },
   extruder: { c: ExtruderCard, n: 'Extruder', min: [2, 3], def: [6, 10], scale: true },
+  extruderx: {
+    c: ExtruderCardCustom,
+    n: 'Extruder Customizable',
+    min: [2, 3],
+    def: [6, 10],
+    scale: true,
+    opts: true,
+  },
   limits: { c: LimitsCard, n: 'Machine Limits', min: [2, 3], def: [6, 7], scale: true },
   printctl: {
     c: PrintControlsCard,
@@ -116,12 +133,16 @@ const MODULES = {
   printplus: {
     c: MorePrintControlsCard,
     n: 'More print controls (speed, flow, Live Z, extrude)',
-    min: [3, 4],
+    // by the print state its narrow layout fits from about 230 px (how many columns that is depends on the screen)
+    // in five rows; without it the card keeps the size it always had
+    min: () => (printplusByState() ? [1, 5] : [3, 4]),
+    minPx: () => (printplusByState() ? [230, 5] : null),
     def: [4, 6],
     scale: true,
     opts: true,
   },
-  print: { c: PrintCard, n: 'Print Status', min: [5, 3], def: [12, 3] },
+  // its parts (thumbnail, state and progress, which numbers in which order, filling the card) in its options
+  print: { c: PrintCard, n: 'Print Status', min: [5, 3], def: [12, 3], opts: true },
   thumb: { c: ThumbCard, n: 'Thumbnail', min: [2, 3], def: [4, 6] },
   ledfx: {
     c: LedEffectsCard,
@@ -147,6 +168,14 @@ const MODULES = {
   queue: { c: QueueCard, n: 'Job Queue', min: [2, 3], def: [4, 6] },
   macros: { c: MacrosCard, n: 'Macros', min: [2, 3], def: [6, 4], opts: true },
   devices: { c: DevicesCard, n: 'Devices (fans, pins, LEDs)', min: [2, 3], def: [6, 7], scale: true },
+  devicesx: {
+    c: DevicesCardCustom,
+    n: 'Devices Customizable',
+    min: [2, 3],
+    def: [6, 7],
+    scale: true,
+    opts: true,
+  },
   files: { c: RecentFilesCard, n: 'Recent files', min: [2, 3], def: [6, 7] },
   jobs: { c: RecentJobsCard, n: 'Recent prints', min: [2, 3], def: [6, 7] },
   spool: {
@@ -360,8 +389,13 @@ const minOf = (i) =>
     : isCustom(i)
       ? { btn: [1, 2], cam: [3, 4], tabs: [3, 4], ctl: [3, 3] }[state.settings.customCards?.[i]?.type] || [2, 3]
       : minPxOf(i) && gridPx.value
-        ? [Math.max(MODULES[i].min[0], colsFor(minPxOf(i)[0])), Math.max(MODULES[i].min[1], minPxOf(i)[1])]
-        : MODULES[i]?.min || [2, 2];
+        ? [Math.max(minBase(i)[0], colsFor(minPxOf(i)[0])), Math.max(minBase(i)[1], minPxOf(i)[1])]
+        : minBase(i);
+// a module's min, [columns, rows] (a function when it depends on an option)
+function minBase(i) {
+  const m = MODULES[i]?.min;
+  return (typeof m === 'function' ? m() : m) || [2, 2];
+}
 // a module's minPx: its narrowest in pixels, or [pixels, rows] (a function when it depends on a setting), or none
 function minPxOf(i) {
   const m = MODULES[i]?.minPx;
@@ -422,6 +456,8 @@ const nameOf = (i) =>
   isCustom(i)
     ? state.settings.customCards?.[i]?.name || 'Custom'
     : state.settings.cardTitles?.[i]?.name || MODULES[i]?.n;
+// a card's name as shown (a custom card's is the user's own, a module's is translated)
+const tabName = (i) => (isCustom(i) ? nameOf(i) : t(nameOf(i)));
 
 // two layouts: normal and while printing (optional). In Customize both can be edited, and the phone layout too.
 const editMode = ref('idle');
@@ -550,7 +586,12 @@ let printSeed = null; // the idle cards as the printing tab first showed them
 const layout = ref(applyCollapsed(clean(srcLayout())));
 // the print card on the grid already shows the running print, so the print bar under the top bar steps aside here
 // (App.vue); in the one-column phone layout the card is far down, so the bar stays
-watchEffect(() => (state.dashPrintCard = wide.value && layout.value.some((x) => x.i === 'print')));
+// the print bar under the top bar is left out while the Print Status card shows the print's state and progress
+watchEffect(
+  () =>
+    (state.dashPrintCard =
+      wide.value && layout.value.some((x) => x.i === 'print') && state.settings.cardOpts?.print?.head !== false),
+);
 onBeforeUnmount(() => (state.dashPrintCard = false));
 // which cards are on the dashboard now (Machine Limits leaves speed and flow to the Print controls card)
 provide('dashModules', MODULES); // the tabs card shows other cards by id
@@ -587,6 +628,9 @@ function reload() {
   printSeed = mode.value === 'print' && !state.settings.layoutPrint ? shape(layout.value) : null;
 }
 watch(mode, reload);
+// editing the printing layout: the print cards and the top bar show an example print (printPreview.js)
+watchEffect(() => (state.editPrintLayout = !!state.editDash && mode.value === 'print'));
+onBeforeUnmount(() => (state.editPrintLayout = false));
 watch(() => Object.keys(MODULES).filter(away).join(), reload);
 // a restored settings file (or a reset, or Go back) replaces the settings as a whole: show its cards at once, so the
 // old layout still on screen is never written back over the restored one
@@ -998,10 +1042,55 @@ const mo = computed(() => {
   const o = state.settings.cardOpts || (state.settings.cardOpts = {});
   return o.macros || (o.macros = { scroll: true, showHidden: false, hidden: [] });
 });
+// Devices Customizable: every device (not Spoolman) in the card's order, each shown unless switched off
+const dxo = computed(() => {
+  const o = state.settings.cardOpts || (state.settings.cardOpts = {});
+  // created here the first time, then read back from the store, so it is the tracked object (not the plain one)
+  if (!o.devicesx) o.devicesx = { order: [], off: [] };
+  return o.devicesx;
+});
+const dxList = computed(() =>
+  devOrder(
+    devices.value.filter((d) => d.kind !== 'spoolman'),
+    dxo.value,
+  ),
+);
+function dxToggle(id, on) {
+  const off = dxo.value.off || [];
+  dxo.value.off = on ? off.filter((x) => x !== id) : [...off, id];
+}
+// Extruder Customizable: the flow slider and the firmware retraction values can be left out
+const exo = computed(() => {
+  const o = state.settings.cardOpts || (state.settings.cardOpts = {});
+  if (!o.extruderx) o.extruderx = { flow: true, retraction: true };
+  return o.extruderx;
+});
 const pco = computed(() => {
   const o = state.settings.cardOpts || (state.settings.cardOpts = {});
   return o.printctl || (o.printctl = { stack: false });
 });
+// the Print Status card's parts (printCardParts.js): stored whole, the defaults filled in
+const prto = computed(() => {
+  const o = state.settings.cardOpts || (state.settings.cardOpts = {});
+  // created here the first time, then read back from the store, so it is the tracked object (not the plain one)
+  if (!o.print) o.print = { ...PRINT_DEFAULT, stats: [...PRINT_DEFAULT.stats] };
+  return o.print;
+});
+const PRINT_PARTS = [
+  ['thumb', 'Thumbnail', ''],
+  ['head', 'State, file and progress', 'Off: the top bar or the print bar under it shows them.'],
+  [
+    'fill',
+    'Fill the card',
+    "The macro message on a line of its own on top, the numbers as large as the card's height allows, in even rows, and the thumbnail as tall as the card. On a phone the card stays as it is.",
+  ],
+];
+const PRINT_LABEL = Object.fromEntries(PRINT_STATS);
+const prtOrd = computed(() => printOrder(prto.value));
+function prtStat(k) {
+  const on = prto.value.stats || [];
+  prto.value.stats = on.includes(k) ? on.filter((x) => x !== k) : [...on, k];
+}
 const ppo = computed(() => {
   const o = state.settings.cardOpts || (state.settings.cardOpts = {});
   return o.printplus || (o.printplus = { sliders: false, stack: false, livez: true, extrude: true });
@@ -1443,6 +1532,17 @@ function detachCard(i) {
               >
                 <Icon name="gear" :size="15" />
               </button>
+              <!-- a tabs card: the options (or the editor) of the card its open tab shows; a gear either way, next to
+                   the tabs card's own pencil -->
+              <button
+                v-else-if="tabsActive[it.i] && canEdit(tabsActive[it.i])"
+                class="btn ibtn sm"
+                :aria-label="t('Options {name}', { name: tabName(tabsActive[it.i]) })"
+                :data-tip="t('Options {name}', { name: tabName(tabsActive[it.i]) })"
+                @click="editFromCard(tabsActive[it.i])"
+              >
+                <Icon name="gear" :size="15" />
+              </button>
               <button
                 class="btn ibtn sm sw"
                 :aria-label="t('Card color')"
@@ -1505,8 +1605,26 @@ function detachCard(i) {
         >
           <template #default="{ item: it }">
             <span class="grow">{{ isCustom(it.i) ? nameOf(it.i) : t(nameOf(it.i)) }}</span>
+            <!-- a tabs card: the options of the card its open tab shows, as on the computer -->
+            <button
+              v-if="tabsActive[it.i] && canEdit(tabsActive[it.i])"
+              class="btn ibtn sm"
+              :aria-label="t('Options {name}', { name: tabName(tabsActive[it.i]) })"
+              @click="editFromCard(tabsActive[it.i])"
+            >
+              <Icon name="gear" :size="16" />
+            </button>
             <button v-if="isCustom(it.i)" class="btn ibtn sm" :aria-label="t('Edit')" @click="editCard(it.i)">
               <Icon name="pencil" :size="16" />
+            </button>
+            <!-- a card's options, as the gear in the computer's Customize (the title bar button can be off) -->
+            <button
+              v-else-if="MODULES[it.i]?.opts"
+              class="btn ibtn sm"
+              :aria-label="t('Options {name}', { name: t(nameOf(it.i)) })"
+              @click="optsFor = it.i"
+            >
+              <Icon name="gear" :size="16" />
             </button>
             <!-- takes the card off the phone only; the computer's grid keeps it, Add card brings it back -->
             <button class="btn clear ibtn sm" :aria-label="t('Take off the phone')" @click="togglePhoneCard(it.i)">
@@ -1642,6 +1760,65 @@ function detachCard(i) {
     </div>
   </Modal>
 
+  <Modal v-if="optsFor === 'devicesx'" :title="t('Devices Customizable')" width="440px" @close="optsFor = null">
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Title row') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t("The card's title at its top. Off: no title row, for instance in a tabs card where the tab names it.")
+        }}</span>
+      </div>
+      <Toggle :model-value="dxo.title !== false" :label="t('Title row')" @update:model-value="dxo.title = $event" />
+    </div>
+    <span class="mu" style="font-size: 12.5px">{{
+      t('The devices this card lists, in the order it lists them: drag to reorder, switch off to leave one out.')
+    }}</span>
+    <SortList class="dxl" :model-value="dxList.map((d) => d.id)" @update:model-value="dxo.order = $event">
+      <template #default="{ item: id }">
+        <span class="grow">{{ prettyName(id) }}</span>
+        <Toggle
+          :model-value="!(dxo.off || []).includes(id)"
+          :label="prettyName(id)"
+          @update:model-value="dxToggle(id, $event)"
+        />
+      </template>
+    </SortList>
+  </Modal>
+  <Modal v-if="optsFor === 'extruderx'" :title="t('Extruder Customizable')" width="440px" @close="optsFor = null">
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Title row') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t(
+            "The card's title and temperature at its top. Off: no title row, for instance in a tabs card where the tab names it.",
+          )
+        }}</span>
+      </div>
+      <Toggle :model-value="exo.title !== false" :label="t('Title row')" @update:model-value="exo.title = $event" />
+    </div>
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Flow') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t('The flow slider (not shown anyway when a Print controls card is on the dashboard).')
+        }}</span>
+      </div>
+      <Toggle :model-value="exo.flow !== false" :label="t('Flow')" @update:model-value="exo.flow = $event" />
+    </div>
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Firmware retraction') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t('Retract length and speed, unretract extra and speed (when Klipper has firmware retraction).')
+        }}</span>
+      </div>
+      <Toggle
+        :model-value="exo.retraction !== false"
+        :label="t('Firmware retraction')"
+        @update:model-value="exo.retraction = $event"
+      />
+    </div>
+  </Modal>
   <Modal v-if="optsFor === 'printplus'" :title="t('More print controls')" width="460px" @close="optsFor = null">
     <div class="row" style="justify-content: space-between">
       <div class="col" style="gap: 2px">
@@ -1676,6 +1853,47 @@ function detachCard(i) {
         }}</span>
       </div>
       <Toggle :model-value="ppo.extrude !== false" :label="t('Extruder')" @update:model-value="ppo.extrude = $event" />
+    </div>
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Live Z or extruder by print state') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t('Live Z while printing, the extruder when paused, cancelled or idle, in the same place. Off: both.')
+        }}</span>
+      </div>
+      <Toggle
+        :model-value="ppo.byState !== false"
+        :label="t('Live Z or extruder by print state')"
+        @update:model-value="ppo.byState = $event"
+      />
+    </div>
+  </Modal>
+
+  <Modal v-if="optsFor === 'print'" :title="t('Print Status')" width="520px" @close="optsFor = null">
+    <div v-for="[k, l, d] in PRINT_PARTS" :key="k" class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t(l) }}</b
+        ><span v-if="d" class="mu" style="font-size: 12.5px">{{ t(d) }}</span>
+      </div>
+      <Toggle
+        :model-value="k === 'fill' ? !!prto.fill : prto[k] !== false"
+        :label="t(l)"
+        @update:model-value="prto[k] = $event"
+      />
+    </div>
+    <div class="col" style="gap: 6px">
+      <b>{{ t('Numbers') }}</b>
+      <span class="mu" style="font-size: 12.5px">{{ t('Drag them into the order the card shows them in.') }}</span>
+      <SortList class="pxl" :model-value="prtOrd" @update:model-value="prto.order = $event">
+        <template #default="{ item: k }">
+          <span class="grow">{{ t(PRINT_LABEL[k]) }}</span>
+          <Toggle
+            :model-value="(prto.stats || []).includes(k)"
+            :label="t(PRINT_LABEL[k])"
+            @update:model-value="prtStat(k)"
+          />
+        </template>
+      </SortList>
     </div>
   </Modal>
 
@@ -1916,6 +2134,18 @@ function detachCard(i) {
   gap: 8px;
   flex-wrap: wrap;
 }
+/* the Devices Customizable options: a row per device, dragged by its handle */
+.dxl {
+  gap: 4px;
+}
+.dxl :deep(.sr) {
+  gap: 6px;
+  padding: 4px 8px 4px 2px;
+  background: var(--s1);
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13.5px;
+}
 /* phone Customize: the cards as a list, dragged by the grip into their order */
 .mlist {
   gap: 10px;
@@ -1927,6 +2157,17 @@ function detachCard(i) {
   border-radius: 12px;
   font-weight: 600;
   font-size: 14px;
+}
+.pxl {
+  gap: 4px;
+}
+.pxl :deep(.sr) {
+  gap: 6px;
+  padding: 4px 8px 4px 2px;
+  background: var(--s1);
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13.5px;
 }
 .dbar .vsep {
   width: 1px;

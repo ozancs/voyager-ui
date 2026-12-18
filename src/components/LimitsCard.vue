@@ -7,12 +7,17 @@ import Icon from './Icon.vue';
 import CardCollapse from './CardCollapse.vue';
 import NumField from './NumField.vue';
 import SpeedFlow from './SpeedFlow.vue';
-import { S, gcode } from '../store';
+import { state, S, gcode } from '../store';
 import { t } from '../i18n';
 const shownCards = inject('dashCards', null);
 const hideFactors = computed(() => ['printctl', 'printplus'].some((c) => shownCards?.value?.includes(c)));
-// flow is in the Extruder card when that one is on the dashboard
-const flowInExtruder = computed(() => !!shownCards?.value?.includes('extruder'));
+// flow is in the Extruder card when that one is on the dashboard (or the Extruder Customizable card, unless its
+// options leave the flow out)
+const flowInExtruder = computed(
+  () =>
+    !!shownCards?.value?.includes('extruder') ||
+    (!!shownCards?.value?.includes('extruderx') && state.settings.cardOpts?.extruderx?.flow !== false),
+);
 const th = computed(() => S('toolhead'));
 const cfg = computed(() => S('configfile').settings?.printer || {});
 const hasMcr = computed(() => th.value.minimum_cruise_ratio !== undefined);
