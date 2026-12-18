@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.38.94
+
+- Top bar while printing: the status pill shows the print's progress, speed and flow, and the print bar under it is left out. New setups start with it; existing settings keep the print bar (Settings to turn it on).
+- Print Status card: its parts as options (thumbnail, state and progress, which numbers in which order, fill the card).
+- More print controls: Live Z while printing and the extruder otherwise, in one narrow layout (option).
+- Devices Customizable and Extruder Customizable cards.
+- Tabs card: the options of the open tab's card while customizing, also on a phone.
+- Card options button in the title bar is a setting; existing settings keep it, a new setup starts without it. The phone Customize list has a gear for every card with options.
+- Console filters: temperature reports, timelapse frame macros and your own patterns. Error lines always show.
+- New setups get the newer defaults again (Live Z arrows): settings read from an empty database were taken for saved ones.
+
 ## 0.38.93
 
 - Dashboard tiles in Customize: a tile dropped on another takes its place and the tiles in between move one step, instead of the two swapping.
