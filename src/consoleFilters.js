@@ -1,8 +1,8 @@
 // What the console leaves out (Settings > Console > Filters, and the filter button on the console card and page):
 // temperature reports, timelapse frame macros, and the user's own filters: lines matching any of their patterns.
-// Error lines always show (ConsoleView.vue). A pattern that matches every line (one that matches an empty text,
-// like "|" or "a?") or a nested repeat that can take seconds on one line (like "(a+)+") is not used; each line is
-// tested once per set of filters, and only its first 500 characters.
+// Error lines always show (ConsoleView.vue). A pattern that matches every line ("|", "a?", ".") or one that could
+// take seconds on one line (unusablePattern) is not used; each line is tested once per set of filters, and only its
+// first 500 characters.
 import { computed } from 'vue';
 import { state } from './store';
 
@@ -26,12 +26,39 @@ export const validPattern = (src) => {
     return false;
   }
 };
-// a repeat inside a group that is itself repeated: (a+)+, (\w*)*, (x+){2,}
-const NESTED_REPEAT = /\((?:[^()\\]|\\.)*[+*}]\)\s*[+*{]/;
-// not used: it would hide every line, or it could freeze the page
+// Patterns run on the page itself, and a regular expression that backtracks can lock the page for seconds on one
+// short line, again on every reload since the pattern is saved. Spotting every such pattern is not possible, so
+// the syntax that causes it is left out instead: a repeated group ((a|a)+, (.*a){20}, (\w+\s?)+) and more than
+// two open-ended repeats (.*.*.*x). Plain text, anchors, classes and one or two .* or \d+ are what filters use.
+function riskyRepeats(src) {
+  let open = 0;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c === '\\') {
+      i++;
+      continue;
+    }
+    if (c === '[') {
+      // skip the class: its characters are literal, an escaped ] does not close it
+      for (i++; i < src.length && src[i] !== ']'; i++) if (src[i] === '\\') i++;
+      continue;
+    }
+    const next = src[i + 1];
+    if (c === ')' && (next === '+' || next === '*' || next === '{')) return true;
+    if (c === '*' || c === '+') open++;
+    if (c === '{') {
+      const m = /^\{(\d+)(,(\d*))?\}/.exec(src.slice(i));
+      if (m && m[2] && (m[3] === '' || Number(m[3]) > 20)) open++;
+    }
+  }
+  return open > 2;
+}
+// not used: it would hide every line (it matches an empty text, or any single character like "." does), or it
+// could freeze the page
 export function unusablePattern(src) {
-  if (NESTED_REPEAT.test(src)) return true;
-  return patternOf(src).test('');
+  const re = patternOf(src);
+  if (re.test('') || ['x', '7', '#'].every((t) => re.test(t))) return true;
+  return validPattern(src) && riskyRepeats(src);
 }
 const linesOf = (f) =>
   String(f.rx || '')

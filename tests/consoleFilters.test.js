@@ -20,14 +20,28 @@ describe('console filters', () => {
     expect(filteredOut('G28')).toBe(false);
   });
   it('a pattern that matches an empty text is not used', () => {
-    for (const rx of ['|', 'a?', '.*', '()']) {
+    for (const rx of ['|', 'a?', '.*', '()', '.', '\\S', '[\\s\\S]', '(?=.)']) {
       expect(unusablePattern(rx)).toBe(true);
       use(rx);
       expect(filteredOut('G28')).toBe(false);
     }
   });
   it('a nested repeat is not used, so it cannot freeze the page', () => {
-    for (const rx of ['(a+)+$', '(\\w*)*', '(?:x+){2,}']) expect(unusablePattern(rx)).toBe(true);
+    for (const rx of [
+      '(a+)+$',
+      '(\\w*)*',
+      '(?:x+){2,}',
+      '(a|a)+$',
+      '(.*a){20}$',
+      '(\\w+\\s?)+$',
+      '((a+))+$',
+      '(a+b?)+$',
+      '.*.*.*.*=x',
+    ])
+      expect(unusablePattern(rx)).toBe(true);
+    // what filters normally look like stays usable
+    for (const rx of ['TIMELAPSE', '^echo: t\\d+', 'B:.*T0:', '^// .*', 'a\\)+', '[)+]x', 'x{2,5}'])
+      expect(unusablePattern(rx)).toBe(false);
     use('(a+)+$');
     const t0 = Date.now();
     expect(filteredOut('a'.repeat(28) + '!')).toBe(false);
