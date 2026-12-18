@@ -174,6 +174,7 @@ export const DEFAULT_SETTINGS = () => ({
   setupDone: false,
   migratedCarbon: false,
   cardOpts: {},
+  cardEditButton: false, // a card's options / edit button in its title bar outside Customize too (CardCollapse.vue)
   cardColors: {}, // dashboard card -> tint name ('cool'...), '#rrggbb' or 'none' // per dashboard module options, e.g. macros: { scroll, showHidden, hidden: [] }
   cardTitles: {}, // dashboard card -> { name, icon, color } of the user's own (CardTitle)
   heaterBase: {}, // 'extruder@250' -> { power, fan, t, heat, from } first measurement, compared on the Health page
@@ -555,6 +556,9 @@ export function mergeSettings(v) {
   // Live Z arrows changing the value came after the arrows followed the moving part. Settings saved before that
   // keep the arrows as their owner knows them; only a new setup starts with the new way.
   if (Object.keys(v).length && v.liveZValue === undefined) v = { ...v, liveZValue: false };
+  // The card options button in the title bar became a setting, off for a new setup. Settings saved before that keep
+  // the button their owner already uses.
+  if ('cardOpts' in v && v.cardEditButton === undefined) v = { ...v, cardEditButton: true };
   return {
     ...def,
     ...v,
