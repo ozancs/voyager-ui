@@ -66,6 +66,15 @@ export async function applyDeviceLayouts(api, changes) {
 // A save therefore sends only what this screen changed: the keys that differ from the record as this screen
 // last read or wrote it (base), put over the record as it is in the database now. Returns the record to write
 // and the keys another screen changed meanwhile (to show here too). Without a base (never read), mine wins.
+// Settings someone saved before, as opposed to a new setup. readStoredSettings always adds migratedCarbon and
+// deviceLayouts, even when nothing was ever saved, so those two alone do not count.
+export function isSavedSettings(v) {
+  if (!v || typeof v !== 'object') return false;
+  return (
+    Object.keys(v).some((k) => k !== 'migratedCarbon' && k !== 'deviceLayouts') ||
+    Object.keys(v.deviceLayouts || {}).length > 0
+  );
+}
 export function mergeSettingsRecord(db, mine, base) {
   if (!base || !db || typeof db !== 'object') return { value: mine, changed: [], theirs: [] };
   const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);

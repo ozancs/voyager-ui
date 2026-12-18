@@ -32,6 +32,7 @@ import {
   writeDeviceLayout,
   applyDeviceLayouts,
   mergeSettingsRecord,
+  isSavedSettings,
   readSharedSettings,
 } from './deviceLayoutStorage';
 
@@ -542,10 +543,11 @@ function lsSet(k, v) {
 export function mergeSettings(v) {
   const def = DEFAULT_SETTINGS();
   v = v || {};
+  const saved = isSavedSettings(v); // a new setup gets the new defaults below, saved settings keep the old ones
   // The print as the top bar's pill (and the print bar under it left out) came after the print bar. Settings saved
   // before that, with the device layouts in them, keep the print bar their owner knows; only a new setup starts
   // with the pill.
-  if (Object.keys(v).length) {
+  if (saved) {
     if (v.topPrint === undefined) v = { ...v, topPrint: false };
     for (const d of Object.values(v.deviceLayouts || {}))
       if (d?.data && d.data.topPrint === undefined) d.data = { ...d.data, topPrint: false };
@@ -555,7 +557,7 @@ export function mergeSettings(v) {
   if (!v.scale100) v = { ...v, scale100: true, uiScale: v.uiScale === 'auto' || v.uiScale == null ? 100 : v.uiScale };
   // Live Z arrows changing the value came after the arrows followed the moving part. Settings saved before that
   // keep the arrows as their owner knows them; only a new setup starts with the new way.
-  if (Object.keys(v).length && v.liveZValue === undefined) v = { ...v, liveZValue: false };
+  if (saved && v.liveZValue === undefined) v = { ...v, liveZValue: false };
   return {
     ...def,
     ...v,
