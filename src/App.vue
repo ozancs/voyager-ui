@@ -58,6 +58,7 @@ import {
   closeToast,
   restartKlipper,
   isPrinting,
+  isPhone,
   REPO_URL,
   DISCORD_URL,
   SITE_URL,
@@ -224,8 +225,17 @@ onMounted(() => {
   if (main) ro.observe(main);
 });
 onBeforeUnmount(() => ro?.disconnect());
-watch([printActive, showFavBar, () => state.settings.printBar, () => state.dashPrintCard, dock], () =>
-  nextTick(measureChrome),
+watch(
+  [
+    printActive,
+    showFavBar,
+    () => state.settings.printBar,
+    () => state.settings.topPrint,
+    isPhone,
+    () => state.dashPrintCard,
+    dock,
+  ],
+  () => nextTick(measureChrome),
 );
 const klippyExplain = computed(() => (notReady.value ? explain(state.klippyMessage) : null));
 // Phoenix print recovery: an interrupted print found on a printer that has the module raises one alert
@@ -259,6 +269,7 @@ startIssues();
             printActive &&
             !dock &&
             state.settings.printBar !== 'top' &&
+            (state.settings.topPrint === false || isPhone) &&
             !(route.name === 'dashboard' && state.dashPrintCard)
           "
           @exclude="state.showExclude = true"

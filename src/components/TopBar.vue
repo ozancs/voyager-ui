@@ -37,10 +37,13 @@ import {
   activeExtruder,
   layerInfo,
   fmtClock,
+  isPhone,
 } from '../store';
 import { api } from '../api/moonraker';
 import { go } from '../router';
 import { t } from '../i18n';
+import { printPreview, PREVIEW } from '../printPreview';
+import TopSpark from './TopSpark.vue';
 import { startPrint, uploadName } from '../preprint';
 import { activity } from '../activity';
 
@@ -116,6 +119,15 @@ function qpCancel() {
   qpHold.value = false;
 }
 const active = isPrinting; // the job itself is in the PrintBar band while it runs
+// the example print while the printing layout is edited (printPreview.js), and the progress the pill shows
+const pvOn = computed(() => printPreview.value && !active.value && state.settings.topPrint !== false);
+// not on a phone: the top bar has no room there, and the print bar under it stays
+const showProg = computed(
+  () => (active.value || pvOn.value) && state.settings.topPrint !== false && !isPhone.value && !activity.value,
+);
+// rounded to 0.1 %: the pill (and its width transition) changes only when the shown progress does, not on every
+// status update
+const shownProg = computed(() => Math.round((pvOn.value ? PREVIEW.progress : progress.value) * 1000) / 1000);
 const here = location.host;
 const hostName = currentPrinter()?.host || here;
 // printer switcher next to the name
@@ -391,14 +403,24 @@ onBeforeUnmount(() => tbObs?.disconnect());
       </div>
       <div v-if="!tabs" class="grow"></div>
     </template>
-    <div v-else-if="active" :class="{ grow: !tabs }"></div>
+    <!-- printing with the print shown elsewhere only (Settings > Appearance > Top bar off): the space stays free -->
+    <div v-else-if="active && (state.settings.topPrint === false || isPhone)" :class="{ grow: !tabs }"></div>
+    <!-- the printer's state and file; while printing (or the example print while the printing layout is edited) it
+         is the print's progress bar too, with the percentage at its end -->
     <div
       v-else
       class="pill"
-      :class="{ 'state-tint': !!stateColor && !activity && state.connected && state.klippy === 'ready' }"
-      :style="{ '--pst': stateColor }"
+      :class="{
+        'state-tint': !!stateColor && !activity && state.connected && state.klippy === 'ready',
+        prog: showProg,
+      }"
+      :style="{ '--pst': pvOn ? 'var(--ok)' : stateColor, '--p': shownProg * 100 + '%' }"
     >
-      <div class="pth">
+      <!-- behind everything else in the pill: drawn first -->
+      <span v-if="showProg" class="pfill" aria-hidden="true"></span>
+      <TopSpark v-if="showProg && state.settings.topSpark !== false && !tabs" />
+      <!-- the file's thumbnail (or the state's icon); not while printing, where the pill is the progress bar -->
+      <div v-if="!showProg" class="pth">
         <Icon v-if="activity" name="refresh" :size="18" :stroke="2" class="spin" />
         <img v-else-if="thumb && S('print_stats').filename" :src="thumb" alt="" /><Icon
           v-else
@@ -409,14 +431,16 @@ onBeforeUnmount(() => tbObs?.disconnect());
       </div>
       <div class="col" style="gap: 1px; min-width: 0; flex-shrink: 1">
         <b class="st" :class="{ bad: !state.connected || state.klippy !== 'ready' || printState === 'error' }">{{
-          label
+          pvOn ? t('Printing') : label
         }}</b>
         <span class="mono fn">{{
-          state.klippy !== 'ready' && state.klippyMessage
-            ? state.klippyMessage.split('\n')[0]
-            : activity
-              ? activity.detail
-              : S('print_stats').filename || t('No file loaded')
+          pvOn
+            ? PREVIEW.filename
+            : state.klippy !== 'ready' && state.klippyMessage
+              ? state.klippyMessage.split('\n')[0]
+              : activity
+                ? activity.detail
+                : S('print_stats').filename || t('No file loaded')
         }}</span>
       </div>
       <div v-if="!tabs" class="grow"></div>
@@ -428,8 +452,12 @@ onBeforeUnmount(() => tbObs?.disconnect());
       >
         <Icon name="queue" :size="16" /><span class="mono">{{ state.queue.jobs.length }}</span>
       </button>
+      <span v-if="showProg" class="ppg"
+        ><small>{{ t('Progress') }}</small
+        ><b class="mono">{{ (shownProg * 100).toFixed(0) }}%</b></span
+      >
       <button
-        v-if="!tabs && S('print_stats').filename && state.klippy === 'ready'"
+        v-else-if="!tabs && S('print_stats').filename && state.klippy === 'ready'"
         class="btn pbtn"
         :aria-label="t('Print this file again')"
         @click="reprint"
@@ -437,6 +465,8 @@ onBeforeUnmount(() => tbObs?.disconnect());
         <Icon name="refresh" :size="16" :stroke="2.4" /><span class="hide-m">{{ t('Reprint') }}</span>
       </button>
     </div>
+    <!-- the print bar under the top bar is left out while the pill shows the print (App.vue): its actions here -->
+    <JobMenu v-if="showProg && active" class="pjm" @exclude="emit('exclude')" />
     <!-- hotend and bed on every page; the dashboard's tiles show more -->
     <div v-if="!tabs && state.klippy === 'ready' && topHeaters.length" class="tmp hide-s">
       <button
@@ -912,6 +942,71 @@ onBeforeUnmount(() => tbObs?.disconnect());
 }
 .pill.state-tint {
   background: color-mix(in srgb, var(--pst) 8%, var(--s1));
+}
+/* while printing the pill is the progress bar: filled from the left in the state's colour, a line along the bottom */
+.pill.prog {
+  position: relative;
+  overflow: hidden;
+  padding-left: 14px;
+  background: var(--s1);
+}
+.pill.prog > .pfill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pfill::before,
+.pfill::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: var(--p);
+  pointer-events: none;
+  transition: width 0.6s var(--ease-out);
+}
+.pfill::before {
+  inset-block: 0;
+  background: color-mix(in srgb, var(--pst) 16%, transparent);
+}
+.pfill::after {
+  bottom: 0;
+  height: 3px;
+  background: var(--pst);
+}
+.pill.prog > * {
+  position: relative;
+}
+.pill.prog .st {
+  color: var(--pst);
+}
+/* "Progress" over the percentage at the pill's end (a fixed width: the speed and flow lines end where it starts) */
+.pill.prog {
+  --ppw: 92px;
+}
+.ppg {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: var(--ppw);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  padding: 0 10px 0 14px;
+  border-left: 1px solid color-mix(in srgb, var(--tx) 12%, transparent);
+  line-height: 1.1;
+}
+.ppg small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mu);
+}
+.ppg b {
+  font-size: 17px;
+  font-weight: 700;
+  min-width: 4ch;
+  text-align: right;
 }
 /* compact print pill: no stretch, sits between the name and the buttons with air on both sides */
 .pill.job {
