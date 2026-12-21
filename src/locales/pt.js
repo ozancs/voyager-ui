@@ -385,6 +385,7 @@ export default {
  "Optional features": "Recursos opcionais",
  "Options {name}": "Opções {name}",
  "Outline": "Contorno",
+ "Open in Config files": "Abrir em Arquivos de configuração",
  "Outside {a} limits ({min} to {max})": "Fora dos limites de {a} ({min} a {max})",
  "PID calibration started, run SAVE_CONFIG when it finishes": "Calibração PID iniciada, execute SAVE_CONFIG quando terminar",
  "PID tune": "Ajuste PID",

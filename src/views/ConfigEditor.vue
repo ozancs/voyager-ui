@@ -39,6 +39,11 @@ import { copyText } from '../clipboard';
 import { SECTION_NAMES, optionsFor, docUrl, sectionType } from '../editor/klipperDocs';
 import { openDirsOf, showDir, closeDir, navRoot } from '../configNav';
 
+// embedded: on the Machine page, under its file browser (no tree of its own; the files open at #/machine/<file>,
+// and closing the last tab closes the editor there)
+const props = defineProps({ embedded: { type: Boolean, default: false } });
+const page = () => (props.embedded ? 'machine' : 'config');
+
 const ROOTS = ['config', 'gcodes', 'logs', 'config_examples', 'docs', 'timelapse'];
 const loc = computed(() => {
   const a = route.arg || '';
@@ -175,6 +180,7 @@ function toggleDir(p) {
 }
 // the open file shows in its folder, unfolded and in view, and the Machine page opens that folder next time
 const treeEl = ref(null);
+const ceEl = ref(null);
 function revealOpenFile() {
   const l = loc.value;
   if (treeRoot(l.root) !== l.root) return;
@@ -182,6 +188,8 @@ function revealOpenFile() {
   // a file opened by name (from the Machine page, a tab, a link); the page opened without one shows printer.cfg
   // and leaves the folder the Machine page was in alone
   if (route.arg) showDir(l.root, dirOf(l.path));
+  // under a long file list the editor can be below the screen: brought into view when a file opens there
+  if (props.embedded && route.arg) nextTick(() => ceEl.value?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   nextTick(() => treeEl.value?.querySelector('.tr.on')?.scrollIntoView({ block: 'nearest' }));
 }
 watch(() => keyOf(loc.value), revealOpenFile);
@@ -195,7 +203,7 @@ function openImage(p) {
 const editable = (p) =>
   /\.(cfg|conf|txt|py|sh|json|md|ini|yaml|yml|log|gcode_macro)$/i.test(p) || !/\.[a-z0-9]+$/i.test(p);
 function openFile(p, root = 'config') {
-  go('config', root === 'config' ? p : root + '/' + p);
+  go(page(), root === 'config' ? p : root + '/' + p);
 }
 
 // ---------------------------------------------------------------- file actions (tree)
@@ -618,10 +626,11 @@ function closeTab(tab) {
   delete TABS.states[tab.key];
   if (active.value === undefined || tab.key === keyOf(loc.value)) {
     const next = tabs.value[Math.max(0, i - 1)];
+    if (!next && props.embedded) return go('machine'); // the last tab closed: no editor on the Machine page
     const target = next ? { root: next.root, path: next.path } : { root: 'config', path: 'printer.cfg' };
     if (keyOf(target) === keyOf(loc.value))
       openTab(target); // same hash: no hashchange, open it directly
-    else go('config', target.root === 'config' ? target.path : target.root + '/' + target.path);
+    else go(page(), target.root === 'config' ? target.path : target.root + '/' + target.path);
   }
 }
 watch(
@@ -788,7 +797,8 @@ function toLine(n) {
   });
   v.focus();
 }
-const showOutline = ref(true);
+// on the Machine page the editor is narrower: the outline starts closed there (its button opens it)
+const showOutline = ref(!props.embedded);
 
 // ---------------------------------------------------------------- diff and backups
 const diff = ref(null); // { title, a, b, from }
@@ -904,9 +914,9 @@ function openSearch() {
 </script>
 
 <template>
-  <div class="ce">
+  <div ref="ceEl" class="ce" :class="{ emb: embedded }">
     <!-- files -->
-    <aside class="tree card">
+    <aside v-if="!embedded" class="tree card">
       <div class="th">
         <Icon name="folder" :size="16" /><b>{{ t('Config files') }}</b>
       </div>
@@ -1036,6 +1046,16 @@ function openSearch() {
         </button>
         <button class="btn clear ibtn sm" :aria-label="t('Outline')" @click="showOutline = !showOutline">
           <Icon name="sidebar" :size="16" />
+        </button>
+        <!-- the same file on the Config files page, with the whole width and its file tree -->
+        <button
+          v-if="embedded"
+          class="btn clear ibtn sm"
+          :aria-label="t('Open in Config files')"
+          :data-tip="t('Open in Config files')"
+          @click="go('config', route.arg)"
+        >
+          <Icon name="ext" :size="16" />
         </button>
       </div>
       <div v-if="active?.disk" class="disk">
@@ -1273,6 +1293,10 @@ function openSearch() {
   gap: 16px;
   height: calc(var(--main-h, 100vh) - 105px);
   min-height: 480px;
+}
+/* under the Machine page's files: nearly a screen tall, so it shows whole once scrolled to */
+.ce.emb {
+  height: calc(var(--main-h, 100vh) - 140px);
 }
 .tree,
 .ol {

@@ -385,6 +385,7 @@ export default {
  "Optional features": "선택적 기능",
  "Options {name}": "{name} 옵션",
  "Outline": "윤곽선",
+ "Open in Config files": "설정 파일에서 열기",
  "Outside {a} limits ({min} to {max})": "{a} 한계 벗어남 ({min}~{max})",
  "PID calibration started, run SAVE_CONFIG when it finishes": "PID 보정 시작됨, 완료 후 SAVE_CONFIG를 실행하세요",
  "PID tune": "PID 튜닝",
