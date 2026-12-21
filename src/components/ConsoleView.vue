@@ -40,27 +40,31 @@ const lines = computed(() => {
       // action:prompt lines are the macro dialog protocol: the dialog shows them, the log does not need to
       !(x.type === 'command' && /NAME=_ui_|MSG="?action:/.test(x.message)) && !/^(\/\/ ?)?action:/.test(x.message),
   );
-  // temperature reports, timelapse frames and the user's own filters (consoleFilters.js); never an error line
-  l = l.filter((x) => isErr(x) || !filteredOut(x.message));
-  if (props.errors) {
-    const keep = new Set();
-    l.forEach((x, i) => {
-      if (!isErr(x)) return;
-      keep.add(x);
-      for (let k = i - 1; k >= 0 && k >= i - 6; k--)
-        if (l[k].type === 'command') {
-          keep.add(l[k]);
-          break;
-        }
-    });
-    l = l.filter((x) => keep.has(x));
-  }
+  // temperature reports, timelapse frames and the user's own filters (consoleFilters.js); never an error line, nor
+  // the command it answers (looked for before filtering, so "!! Unknown command" keeps its TIMELAPSE_TAKE_FRAME)
+  const errs = withCommands(l);
+  l = l.filter((x) => errs.has(x) || !filteredOut(x.message));
+  if (props.errors) l = l.filter((x) => errs.has(x));
   const q = props.search.trim().toLowerCase();
   if (q) l = l.filter((x) => plainText(x.message).toLowerCase().includes(q)); // the text shown, not its markup
   return l.slice(-props.limit);
 });
 const isErr = (x) =>
   x.type !== 'command' && (/^!!/.test(x.message) || /\b(error|failed|shutdown)\b/i.test(plainText(x.message)));
+// the error lines, each with the command it answers (the last one up to six lines before it)
+function withCommands(l) {
+  const keep = new Set();
+  l.forEach((x, i) => {
+    if (!isErr(x)) return;
+    keep.add(x);
+    for (let k = i - 1; k >= 0 && k >= i - 6; k--)
+      if (l[k].type === 'command') {
+        keep.add(l[k]);
+        break;
+      }
+  });
+  return keep;
+}
 // the line cut where the search text is, so the hits can be marked
 function parts(msg) {
   const q = props.search.trim().toLowerCase();
