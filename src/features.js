@@ -18,6 +18,7 @@ import {
   notify,
   unnotify,
   fmtDay,
+  ownCancel,
 } from './store';
 import { holdFindings, heatFinding, COLD } from './heaterHealth';
 import { t } from './i18n';
@@ -291,6 +292,9 @@ watch(printState, (now, before) => {
     alertEvent('complete', t('Print finished: {file}', { file: shortFile() }));
   else if (now === 'error' && (before === 'printing' || before === 'paused'))
     alertEvent('error', t('Print stopped with an error: {msg}', { msg: S('print_stats').message || '' }));
+  // a cancel sent from this page needs no alert; it can sit behind a heater wait in Klipper for a few minutes
+  else if (now === 'cancelled' && (before === 'printing' || before === 'paused') && Date.now() - ownCancel.at > 600000)
+    alertEvent('cancelled', t('Print cancelled: {file}', { file: shortFile() }));
   else if (now === 'paused' && before === 'printing' && Date.now() - runoutAt > 20000 && !runoutNow())
     alertEvent('paused', t('Print paused: {file}', { file: shortFile() }));
 });

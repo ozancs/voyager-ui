@@ -2910,4 +2910,5 @@ export default {
   "Database restored, Moonraker restarts": "Base de données restaurée, Moonraker redémarre",
   "Print history and statistics": "Historique et statistiques",
   "Kept in the Moonraker database, not in the config folder. A backup stays on the printer in printer_data/backup/database.": "Stocké dans la base de données de Moonraker, pas dans le dossier config. La sauvegarde reste sur l’imprimante dans printer_data/backup/database.",
+  "Print cancelled: {file}": "Impression annulée : {file}",
 }

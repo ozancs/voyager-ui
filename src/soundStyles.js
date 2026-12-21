@@ -17,12 +17,16 @@ const errors = [
 export function soundCategory(kind) {
   return kind === 'error'
     ? 'Error alarms'
-    : kind === 'paused' || kind === 'runout'
+    : kind === 'paused' || kind === 'runout' || kind === 'cancelled'
       ? 'Attention sounds'
       : 'Notification sounds';
 }
 export function soundStylesFor(kind) {
-  return kind === 'error' ? errors : kind === 'paused' || kind === 'runout' ? warnings : notifications;
+  return kind === 'error'
+    ? errors
+    : kind === 'paused' || kind === 'runout' || kind === 'cancelled'
+      ? warnings
+      : notifications;
 }
 export function resolveSoundStyle(kind, saved) {
   const styles = soundStylesFor(kind);
@@ -34,10 +38,12 @@ export function resolveSoundStyle(kind, saved) {
         ? 'attention'
         : kind === 'runout'
           ? 'knock'
-          : 'chime';
+          : kind === 'cancelled'
+            ? 'reminder'
+            : 'chime';
 }
 export function soundNotes(kind, styleId) {
-  if (!['complete', 'paused', 'runout', 'error', 'heated', 'partReady'].includes(kind)) return [];
+  if (!['complete', 'paused', 'runout', 'cancelled', 'error', 'heated', 'partReady'].includes(kind)) return [];
   const note = (hz, at, length, gain, extra = {}) => ({ hz, at, length, gain, ...extra });
   switch (resolveSoundStyle(kind, styleId)) {
     case 'soft':

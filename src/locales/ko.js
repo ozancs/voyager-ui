@@ -2910,4 +2910,5 @@ export default {
   "Database restored, Moonraker restarts": "데이터베이스를 복원했습니다. Moonraker가 다시 시작됩니다",
   "Print history and statistics": "출력 기록과 통계",
   "Kept in the Moonraker database, not in the config folder. A backup stays on the printer in printer_data/backup/database.": "config 폴더가 아니라 Moonraker 데이터베이스에 있습니다. 백업은 프린터의 printer_data/backup/database에 남습니다.",
+  "Print cancelled: {file}": "출력 취소됨: {file}",
 }

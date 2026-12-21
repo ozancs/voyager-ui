@@ -232,6 +232,7 @@ const SOUNDS = [
   ['complete', 'Print finished', 'complete'],
   ['paused', 'Print paused', 'paused'],
   ['runout', 'Filament runout', 'runout'],
+  ['cancelled', 'Print cancelled', 'cancelled'],
   ['error', 'Error / Klipper shutdown', 'error'],
   ['heated', 'Heater reached target', 'heated'],
 ];

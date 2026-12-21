@@ -2928,4 +2928,5 @@ export default {
   "Database restored, Moonraker restarts": "Veritabanı geri yüklendi, Moonraker yeniden başlıyor",
   "Print history and statistics": "Baskı geçmişi ve istatistikler",
   "Kept in the Moonraker database, not in the config folder. A backup stays on the printer in printer_data/backup/database.": "Config klasöründe değil, Moonraker veritabanında durur. Yedek yazıcıda printer_data/backup/database içinde kalır.",
+  "Print cancelled: {file}": "Baskı iptal edildi: {file}",
 }

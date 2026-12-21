@@ -2910,4 +2910,5 @@ export default {
   "Database restored, Moonraker restarts": "データベースを復元しました。Moonraker を再起動します",
   "Print history and statistics": "印刷履歴と統計",
   "Kept in the Moonraker database, not in the config folder. A backup stays on the printer in printer_data/backup/database.": "config フォルダーではなく Moonraker のデータベースにあります。バックアップはプリンターの printer_data/backup/database に保存されます。",
+  "Print cancelled: {file}": "印刷がキャンセルされました：{file}",
 }

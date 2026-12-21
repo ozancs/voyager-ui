@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.95
+
+- Sounds & alerts: Print cancelled, for a print cancelled by a macro, an error handler or another screen (a cancel from this page stays quiet).
+- More print controls: the print state option is saved with the card's options, so other devices' layouts and restored backups keep what they had.
+
 ## 0.38.94
 
 - Top bar while printing: the status pill shows the print's progress, speed and flow, and the print bar under it is left out. New setups start with it; existing settings keep the print bar (Settings to turn it on).

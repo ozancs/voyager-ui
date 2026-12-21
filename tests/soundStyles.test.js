@@ -7,6 +7,9 @@ it('keeps notification, attention and error choices separate', () => {
   expect(resolveSoundStyle('paused', 'chime')).toBe('attention');
   expect(resolveSoundStyle('complete', 'urgent')).toBe('chime');
   expect(soundNotes('error', 'soft')).toEqual(soundNotes('error', 'urgent'));
+  // cancelled is an attention sound of its own by default, apart from paused and runout
+  expect(resolveSoundStyle('cancelled')).toBe('reminder');
+  expect(soundNotes('cancelled').length).toBeGreaterThan(0);
 });
 it('offers distinct, bounded sounds in each category', () => {
   for (const kind of ['complete', 'error', 'paused', 'heated', 'partReady']) {

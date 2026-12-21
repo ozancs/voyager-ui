@@ -150,6 +150,7 @@ export const DEFAULT_SETTINGS = () => ({
     error: true,
     paused: true,
     runout: true, // its own sound; the pause that follows a runout stays quiet
+    cancelled: true, // a macro, an error handler or another screen cancelled it (a cancel from this page stays quiet)
     heated: false,
     partReady: false,
     partReadyTemp: 35,
@@ -1074,6 +1075,9 @@ export function askConfirm({ title, text, ok, alt }) {
 
 // print control: the user already chose to cancel, pause or resume, and these macros are expected to park
 const PRINT_CONTROL = /^(CANCEL_PRINT|PAUSE|RESUME|M600)$/;
+// when this page last sent CANCEL_PRINT (its Cancel button, the console, a macro button): the cancelled alert
+// (features.js) is for cancels that came from elsewhere, a macro or an error handler
+export const ownCancel = { at: 0 };
 export const gcode = async (script, { quiet = false, force = false, repeat = false } = {}) => {
   if (state.locked) {
     if (!quiet) toast(api.lockedMsg?.() || 'Locked', 'warn');
@@ -1086,6 +1090,7 @@ export const gcode = async (script, { quiet = false, force = false, repeat = fal
     .split('\n')
     .filter((l) => l.trim());
   const control = lines.length === 1 && PRINT_CONTROL.test(cmdWord(lines[0]));
+  if (lines.some((l) => cmdWord(l) === 'CANCEL_PRINT')) ownCancel.at = now;
   if (!force && !control && isPrinting.value) {
     const cmd = dangerIn(script);
     if (cmd && !(await askGuard(script, cmd))) return;
