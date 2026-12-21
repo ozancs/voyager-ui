@@ -37,6 +37,7 @@ import { sectionLinks } from '../editor/sectionLinks';
 import { sectionTools } from '../editor/sectionTools';
 import { copyText } from '../clipboard';
 import { SECTION_NAMES, optionsFor, docUrl, sectionType } from '../editor/klipperDocs';
+import { openDirsOf, showDir, closeDir, navRoot } from '../configNav';
 
 const ROOTS = ['config', 'gcodes', 'logs', 'config_examples', 'docs', 'timelapse'];
 const loc = computed(() => {
@@ -106,7 +107,8 @@ const showProblems = ref(false);
 const files = ref([]);
 // the folder the tree shows: config, or another of Moonraker's roots (config_examples and docs help when setting up a
 // printer, logs to read). Read only ones get no upload / new / rename / delete.
-const troot = ref(loc.value.root === 'gcodes' || loc.value.root === 'timelapse' ? 'config' : loc.value.root);
+const treeRoot = (r) => (r === 'gcodes' || r === 'timelapse' ? 'config' : r);
+const troot = ref(treeRoot(route.arg ? loc.value.root : navRoot()));
 const roots = ref([{ name: 'config', permissions: 'rw' }]);
 api
   .call('server.files.roots')
@@ -134,7 +136,8 @@ useApiEvent('notify_filelist_changed', ([p]) => {
   }
 });
 const treeQ = ref('');
-const openDirs = ref(new Set(['']));
+// the open folders are shared with the Machine page's file browser (configNav.js)
+const openDirs = computed(() => openDirsOf(troot.value));
 const tree = computed(() => {
   const q = treeQ.value.toLowerCase();
   const list = files.value.filter((f) => !q || f.toLowerCase().includes(q));
@@ -167,10 +170,22 @@ const tree = computed(() => {
   });
 });
 function toggleDir(p) {
-  const s = new Set(openDirs.value);
-  s.has(p) ? s.delete(p) : s.add(p);
-  openDirs.value = s;
+  if (openDirs.value.has(p)) closeDir(troot.value, p);
+  else showDir(troot.value, p);
 }
+// the open file shows in its folder, unfolded and in view, and the Machine page opens that folder next time
+const treeEl = ref(null);
+function revealOpenFile() {
+  const l = loc.value;
+  if (treeRoot(l.root) !== l.root) return;
+  if (troot.value !== l.root) troot.value = l.root;
+  // a file opened by name (from the Machine page, a tab, a link); the page opened without one shows printer.cfg
+  // and leaves the folder the Machine page was in alone
+  if (route.arg) showDir(l.root, dirOf(l.path));
+  nextTick(() => treeEl.value?.querySelector('.tr.on')?.scrollIntoView({ block: 'nearest' }));
+}
+watch(() => keyOf(loc.value), revealOpenFile);
+onMounted(revealOpenFile);
 const IMG = /\.(png|jpe?g|gif|webp|svg|bmp)$/i;
 const img = ref(null); // image viewer: { list, start }
 function openImage(p) {
@@ -921,7 +936,7 @@ function openSearch() {
         <input ref="upIn" type="file" multiple hidden @change="uploadFiles" />
       </div>
       <input v-model="treeQ" class="input tq" :placeholder="t('Filter')" :aria-label="t('Filter files')" />
-      <div class="tl">
+      <div ref="treeEl" class="tl">
         <template v-for="r in tree" :key="(r.dir ? 'd:' : 'f:') + r.path">
           <button
             v-if="r.dir"

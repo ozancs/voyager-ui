@@ -16,9 +16,12 @@ import { undoable, isHidden, stillSame } from '../undo';
 import { nameTaken } from '../fileNames';
 import { droppedFiles, pickedFolderFiles, moveItems, DRAG_TYPE, isRowDrag } from '../fileMove';
 import FolderPicker from './FolderPicker.vue';
+import { navRoot, navDir, showDir } from '../configNav';
 const roots = ref(['config']);
-const root = ref('config');
-const path = ref('');
+// the folder last opened here or on the Config files page (configNav.js), and the one shown there next
+const root = ref(navRoot());
+const path = ref(navDir());
+watch([root, path], () => showDir(root.value, path.value));
 const dirs = ref([]),
   files = ref([]),
   disk = ref(null);
@@ -67,6 +70,11 @@ async function load() {
     files.value = r.files.filter((f) => ok(f.filename));
     disk.value = r.disk_usage;
   } catch (e) {
+    // the folder left last time is gone (deleted or renamed elsewhere): back to the top of its root
+    if (path.value) {
+      path.value = '';
+      return load();
+    }
     toast(e.message, 'error');
   }
 }

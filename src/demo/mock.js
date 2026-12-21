@@ -2469,14 +2469,27 @@ function baseHandle(m) {
             .concat(stFiles)
         : files.map((f) => ({ path: f.filename, modified: f.modified, size: f.size }));
     case 'server.files.get_directory':
-      if (/^config\/?$/.test(m.params?.path || ''))
+      // the config root and its folders (hardware/...), from the demo's config files
+      if (/^config(\/|$)/.test(m.params?.path || '')) {
+        const sub = (m.params.path.replace(/^config\/?/, '') + '/').replace(/^\/$/, '');
+        const inside = Object.keys(cfgText).filter((k) => k.startsWith(sub));
+        const names = inside.map((k) => k.slice(sub.length));
         return {
-          dirs: [{ dirname: 'hardware', modified: Date.now() / 1000, size: 0 }],
-          files: Object.keys(cfgText)
-            .filter((k) => !k.includes('/'))
-            .map((k) => ({ filename: k, modified: Date.now() / 1000 - 86400, size: cfgText[k].length })),
+          dirs: [...new Set(names.filter((n) => n.includes('/')).map((n) => n.split('/')[0]))].map((dirname) => ({
+            dirname,
+            modified: Date.now() / 1000,
+            size: 0,
+          })),
+          files: inside
+            .filter((k) => !k.slice(sub.length).includes('/'))
+            .map((k) => ({
+              filename: k.slice(sub.length),
+              modified: Date.now() / 1000 - 86400,
+              size: cfgText[k].length,
+            })),
           disk_usage: { total: 58e9, used: 40e9, free: 18e9 },
         };
+      }
       return {
         dirs: [{ dirname: 'archive', modified: Date.now() / 1000, size: 0 }],
         files,
