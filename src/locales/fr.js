@@ -426,6 +426,8 @@ export default {
  "Print started": "Impression démarrée",
  "Print this file again": "Réimprimer ce fichier",
  "Print time": "Temps d'impression",
+ "Total time": "Temps total",
+ "Since the print started, with heating and pauses": "Depuis le début de l’impression, chauffe et pauses comprises",
  "Print time \u00d8": "Temps d'impression Ø",
  "Printer": "Imprimante",
  "Printer name": "Nom de l'imprimante",

@@ -65,7 +65,12 @@ const band = computed(() => fill.value && o.value.head);
 const zoom = ref(false); // the thumbnail shown large
 const ps = computed(() =>
   pv.value
-    ? { filename: P.filename, print_duration: P.printDuration, filament_used: P.filamentUsed }
+    ? {
+        filename: P.filename,
+        print_duration: P.printDuration,
+        total_duration: P.totalDuration,
+        filament_used: P.filamentUsed,
+      }
     : S('print_stats'),
 );
 const active = computed(() => ['printing', 'paused'].includes(printState.value));
@@ -296,6 +301,12 @@ async function reprint() {
             <div v-if="has('time')" :style="{ minWidth: '7ch', order: pos('time') }">
               <span class="lbl">{{ t('Print time') }}</span
               ><b class="mono">{{ fmtTime(ps.print_duration) }}</b>
+            </div>
+            <div v-if="has('total')" :style="{ minWidth: '7ch', order: pos('total') }">
+              <span class="lbl" :data-tip="t('Since the print started, with heating and pauses')">{{
+                t('Total time')
+              }}</span
+              ><b class="mono">{{ fmtTime(ps.total_duration) }}</b>
             </div>
             <div v-if="has('slicer')" :style="{ minWidth: '7ch', order: pos('slicer') }">
               <span class="lbl">{{ t('Slicer') }}</span

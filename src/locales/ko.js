@@ -426,6 +426,8 @@ export default {
  "Print started": "출력 시작됨",
  "Print this file again": "이 파일 다시 출력",
  "Print time": "출력 시간",
+ "Total time": "총 시간",
+ "Since the print started, with heating and pauses": "출력 시작부터, 가열과 일시정지 포함",
  "Print time Ø": "평균 출력 시간",
  "Printer": "프린터",
  "Printer name": "프린터 이름",

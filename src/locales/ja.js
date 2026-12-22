@@ -426,6 +426,8 @@ export default {
  "Print started": "印刷を開始しました",
  "Print this file again": "このファイルをもう一度印刷",
  "Print time": "印刷時間",
+ "Total time": "合計時間",
+ "Since the print started, with heating and pauses": "印刷開始からの時間（加熱と一時停止を含む）",
  "Print time Ø": "平均印刷時間",
  "Printer": "プリンター",
  "Printer name": "プリンター名",

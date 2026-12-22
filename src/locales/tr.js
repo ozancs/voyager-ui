@@ -464,6 +464,8 @@ export default {
  "Print started": "Baskı başladı",
  "Print this file again": "Bu dosyayı tekrar yazdır",
  "Print time": "Baskı süresi",
+ "Total time": "Toplam süre",
+ "Since the print started, with heating and pauses": "Baskı başladığından beri, ısınma ve duraklamalar dahil",
  "Print time Ø": "Ort. baskı süresi",
  "Printer": "Yazıcı",
  "Printer name": "Yazıcı adı",

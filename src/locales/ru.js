@@ -426,6 +426,8 @@ export default {
  "Print started": "Печать начата",
  "Print this file again": "Напечатать этот файл снова",
  "Print time": "Время печати",
+ "Total time": "Общее время",
+ "Since the print started, with heating and pauses": "С начала печати, включая нагрев и паузы",
  "Print time Ø": "Время печати Ø",
  "Printer": "Принтер",
  "Printer name": "Имя принтера",

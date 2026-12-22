@@ -426,6 +426,8 @@ export default {
  "Print started": "打印已开始",
  "Print this file again": "再次打印此文件",
  "Print time": "打印时间",
+ "Total time": "总时间",
+ "Since the print started, with heating and pauses": "从打印开始起，含加热和暂停",
  "Print time Ø": "平均打印时间",
  "Printer": "打印机",
  "Printer name": "打印机名称",
