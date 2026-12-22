@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.38.96
+
+- Machine page: a config file opened from the file list opens in an editor under it (same tabs, checks and history as the Config files page; a button opens it there).
+- Config files: the Machine page and the Config files page keep the same folder and the same open folders.
+- Console: with filters on, an error keeps the command it answers.
+
 ## 0.38.95
 
 - Sounds & alerts: Print cancelled, for a print cancelled by a macro, an error handler or another screen (a cancel from this page stays quiet).
