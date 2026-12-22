@@ -385,6 +385,7 @@ export default {
  "Optional features": "Optionele functies",
  "Options {name}": "Opties {name}",
  "Outline": "Omtrek",
+ "Open in Config files": "Openen in Configbestanden",
  "Outside {a} limits ({min} to {max})": "Buiten de {a}-limieten ({min} tot {max})",
  "PID calibration started, run SAVE_CONFIG when it finishes": "PID-kalibratie gestart, voer SAVE_CONFIG uit zodra deze klaar is",
  "PID tune": "PID-afstelling",

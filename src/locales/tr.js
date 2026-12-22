@@ -423,6 +423,7 @@ export default {
  "Optional features": "İsteğe bağlı özellikler",
  "Options {name}": "{name} seçenekleri",
  "Outline": "Ana hat",
+ "Open in Config files": "Config dosyalarında aç",
  "Outside {a} limits ({min} to {max})": "{a} sınırları dışında ({min} ile {max})",
  "PID calibration started, run SAVE_CONFIG when it finishes": "PID kalibrasyonu başladı, bitince SAVE_CONFIG çalıştır",
  "PID tune": "PID ayarı",

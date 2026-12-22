@@ -385,6 +385,7 @@ export default {
  "Optional features": "任意の機能",
  "Options {name}": "{name} のオプション",
  "Outline": "輪郭",
+ "Open in Config files": "設定ファイルで開く",
  "Outside {a} limits ({min} to {max})": "{a} の範囲外です（{min} 〜 {max}）",
  "PID calibration started, run SAVE_CONFIG when it finishes": "PID キャリブレーションを開始しました。完了したら SAVE_CONFIG を実行してください",
  "PID tune": "PID チューニング",

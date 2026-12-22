@@ -385,6 +385,7 @@ export default {
  "Optional features": "Додаткові функції",
  "Options {name}": "Параметри {name}",
  "Outline": "Контур",
+ "Open in Config files": "Відкрити у «Файлах конфігурації»",
  "Outside {a} limits ({min} to {max})": "Поза межами {a} ({min}–{max})",
  "PID calibration started, run SAVE_CONFIG when it finishes": "PID-калібрування запущено, виконайте SAVE_CONFIG після завершення",
  "PID tune": "PID-налаштування",

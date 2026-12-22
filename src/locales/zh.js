@@ -385,6 +385,7 @@ export default {
  "Optional features": "可选功能",
  "Options {name}": "{name} 选项",
  "Outline": "轮廓",
+ "Open in Config files": "在配置文件中打开",
  "Outside {a} limits ({min} to {max})": "超出 {a} 限制范围（{min} 到 {max}）",
  "PID calibration started, run SAVE_CONFIG when it finishes": "PID 校准已开始，完成后请运行 SAVE_CONFIG",
  "PID tune": "PID 调校",

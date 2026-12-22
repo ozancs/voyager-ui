@@ -9,7 +9,7 @@ import Modal from './Modal.vue';
 import ImageViewer from './ImageViewer.vue';
 import { state, fmtBytes, fmtDate, toast, useApiEvent } from '../store';
 import { api } from '../api/moonraker';
-import { go } from '../router';
+import { go, route } from '../router';
 import { downloadMany } from '../features';
 import { t } from '../i18n';
 import { undoable, isHidden, stillSame } from '../undo';
@@ -144,8 +144,14 @@ function open(it) {
     img.value = { list: rows.value.filter((x) => !x.dir && IMG.test(x.name)).map((x) => dir + x.name), start: rel };
     return;
   }
-  if (EDITABLE.test(it.name)) go('config', root.value + '/' + rel);
+  // on the Machine page the editor opens next to the files, elsewhere on the Config files page
+  if (EDITABLE.test(it.name)) go(route.name === 'machine' ? 'machine' : 'config', root.value + '/' + rel);
   else window.open(api.fileUrl(root.value, rel), '_blank', 'noopener');
+}
+// the file open in the editor next to this list (Machine page, #/machine/<root>/<file>): marked in the list
+function isOpen(it) {
+  if (it.dir || route.name !== 'machine' || !route.arg) return false;
+  return route.arg === root.value + '/' + (path.value ? path.value + '/' : '') + it.name;
 }
 // the path above the list, each part clickable: the root and every folder on the way go back there
 const crumbs = computed(() => {
@@ -493,7 +499,7 @@ const TITLES = { newdir: 'New folder', newfile: 'New file', rename: 'Rename', de
             v-for="it in rows"
             :key="(it.dir ? 'd' : 'f') + it.name"
             class="click fr"
-            :class="{ tgt: it.dir && overDir === it.name, sel: picked.has(key(it)) }"
+            :class="{ tgt: it.dir && overDir === it.name, sel: picked.has(key(it)), cur: isOpen(it) }"
             @click="open(it)"
             @contextmenu.prevent.stop="showContext($event, it)"
             @keydown.shift.f10.prevent="
@@ -651,6 +657,12 @@ const TITLES = { newdir: 'New folder', newfile: 'New file', rename: 'Rename', de
   border-radius: 12px;
   background: color-mix(in srgb, var(--ac) 12%, var(--s2));
   flex-wrap: wrap;
+}
+tr.cur td {
+  background: color-mix(in srgb, var(--ac) 12%, transparent);
+}
+tr.cur td:first-child {
+  box-shadow: inset 3px 0 0 var(--ac);
 }
 tr.sel td {
   background: color-mix(in srgb, var(--ac) 8%, transparent);

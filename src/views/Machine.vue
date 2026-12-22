@@ -13,6 +13,8 @@ import UpdateManager from '../components/UpdateManager.vue';
 import FoldCard from '../components/FoldCard.vue';
 import CardCollapse from '../components/CardCollapse.vue';
 import HardwareCard from '../components/HardwareCard.vue';
+import ConfigEditor from './ConfigEditor.vue';
+import { route } from '../router';
 import { state, toast, useApiEvent, restartKlipper } from '../store';
 import { api } from '../api/moonraker';
 import { macroVars } from '../features';
@@ -61,6 +63,8 @@ const viewLog = ref(null);
   <div class="mg">
     <div class="left">
       <FoldCard id="files"><FileBrowser /></FoldCard>
+      <!-- a file opened from the list: the editor under it, until its last tab is closed -->
+      <ConfigEditor v-if="route.arg" embedded />
     </div>
     <div class="col" style="gap: 16px">
       <FoldCard id="loads"><SystemLoads detailed /></FoldCard>
@@ -118,13 +122,16 @@ const viewLog = ref(null);
 <style scoped>
 .mg {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
 }
 .left {
   position: relative;
   min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 .sb {
   justify-content: space-between;
