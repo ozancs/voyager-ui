@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.97
+
+- MMU card: load, unload, check gate, home, the MMU menu and the tool map work while a print is paused, so a failed load can be fixed by hand. They stay locked while the print is running.
+
 ## 0.38.96
 
 - Machine page: a config file opened from the file list opens in an editor under it (same tabs, checks and history as the Config files page; a button opens it there).

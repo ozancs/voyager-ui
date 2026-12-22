@@ -13,7 +13,7 @@ import { ref, computed } from 'vue';
 import Icon from './Icon.vue';
 import Modal from './Modal.vue';
 import Popover from './Popover.vue';
-import { state, S, gcode, toast, isPrinting } from '../store';
+import { state, S, gcode, toast, mmuLocked } from '../store';
 import { t } from '../i18n';
 
 const props = defineProps({ gates: Array });
@@ -28,7 +28,7 @@ const off = computed(() => m.value.enabled === false);
 async function send(cmd, done) {
   if (
     off.value ||
-    (isPrinting.value &&
+    (mmuLocked.value &&
       /^(MMU_CHECK_GATE|MMU_HOME|MMU_GRIP|MMU_RELEASE|MMU_SERVO|MMU_SYNC_GEAR_MOTOR|MMU_LOAD|MMU_UNLOAD|MMU_MOTORS_ON|MMU_MOTORS_OFF)\b/.test(
         cmd,
       ))
@@ -159,7 +159,7 @@ const MAINT = computed(() =>
       <button
         v-if="MAINT.length"
         class="btn clear mi"
-        :disabled="off || isPrinting"
+        :disabled="off || mmuLocked"
         @click="pick(() => (dlg = 'maint'))"
       >
         <Icon name="wrench" :size="16" />{{ t('MMU maintenance') }}
@@ -184,7 +184,7 @@ const MAINT = computed(() =>
       <button
         v-if="has('MMU_CHECK_GATE')"
         class="btn clear mi"
-        :disabled="off || isPrinting"
+        :disabled="off || mmuLocked"
         @click="pick(() => (dlg = 'check'))"
       >
         <Icon name="search" :size="16" />{{ t('Check all gates') }}
@@ -260,7 +260,7 @@ const MAINT = computed(() =>
           <span v-if="r.state" class="mu sm">{{ t(r.state) }}</span>
         </div>
         <div class="bb">
-          <button v-for="[c, l] in r.btns" :key="c" class="btn" :disabled="isPrinting" @click="send(c)">
+          <button v-for="[c, l] in r.btns" :key="c" class="btn" :disabled="mmuLocked" @click="send(c)">
             {{ t(l) }}
           </button>
         </div>
@@ -279,7 +279,7 @@ const MAINT = computed(() =>
         <button class="btn lg" @click="dlg = ''">{{ t('Cancel') }}</button>
         <button
           class="btn lg acc"
-          :disabled="off || isPrinting"
+          :disabled="off || mmuLocked"
           @click="
             dlg = '';
             send('MMU_CHECK_GATE ALL=1');

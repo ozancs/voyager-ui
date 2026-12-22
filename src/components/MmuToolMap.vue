@@ -6,7 +6,7 @@ import { ref, computed, watch } from 'vue';
 import Modal from './Modal.vue';
 import Icon from './Icon.vue';
 import Toggle from './Toggle.vue';
-import { S, gcode, toast, isPrinting } from '../store';
+import { S, gcode, toast, mmuLocked } from '../store';
 import { t } from '../i18n';
 const emit = defineEmits(['close']);
 const m = computed(() => S('mmu'));
@@ -99,14 +99,14 @@ const sameGroup = (g) =>
         </div>
       </div>
       <div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: wrap">
-        <button class="btn" :disabled="busy || isPrinting" @click="reset">
+        <button class="btn" :disabled="busy || mmuLocked" @click="reset">
           <Icon name="refresh" :size="14" />{{ t('Reset (T0 = gate 0 …)') }}
         </button>
-        <button class="btn acc" :disabled="!changed || busy || isPrinting" @click="apply">
+        <button class="btn acc" :disabled="!changed || busy || mmuLocked" @click="apply">
           <Icon name="check" :size="14" />{{ t('Apply map') }}
         </button>
       </div>
-      <span v-if="isPrinting" class="mu hint">{{ t('Not while printing') }}</span>
+      <span v-if="mmuLocked" class="mu hint">{{ t('Not while printing') }}</span>
 
       <div v-if="'endless_spool' in m" class="es">
         <label class="rw">

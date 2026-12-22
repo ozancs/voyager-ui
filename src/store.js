@@ -710,6 +710,11 @@ export const printerName = computed(
 export const printState = computed(() => S('print_stats').state || 'standby');
 // only while Klipper runs: after a shutdown print_stats can still say "printing", but that print is over
 export const isPrinting = computed(() => state.klippy === 'ready' && ['printing', 'paused'].includes(printState.value));
+// the MMU can't be operated while the print itself runs. A paused print is fine: that is when Happy Hare / AFC stops
+// for an error and the filament is fixed by hand. The short pause of a timelapse photo still counts as running.
+export const mmuLocked = computed(
+  () => isPrinting.value && (printState.value === 'printing' || !!S('gcode_macro TIMELAPSE_TAKE_FRAME').is_paused),
+);
 // Print progress, by Settings > General > Print progress: the position in the file (Klipper's own number, the
 // fallback), the position within the G-code only (without the slicer's header and thumbnails), the filament used
 // of the file's total, or what the slicer reports with M73. A method without its numbers falls back to the file.

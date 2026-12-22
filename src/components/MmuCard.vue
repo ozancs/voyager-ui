@@ -13,7 +13,7 @@ import MmuFeedback from './MmuFeedback.vue';
 import MmuToolMap from './MmuToolMap.vue';
 import MmuMenu from './MmuMenu.vue';
 import Popover from './Popover.vue';
-import { state, S, gcode, toast, isPrinting } from '../store';
+import { state, S, gcode, toast, isPrinting, mmuLocked } from '../store';
 import { api } from '../api/moonraker';
 import { t } from '../i18n';
 
@@ -363,7 +363,7 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
             :key="a.cmd"
             class="btn clear mi"
             :class="{ arm: armed === a.cmd }"
-            :disabled="isPrinting"
+            :disabled="mmuLocked"
             @click="run(a.cmd)"
           >
             <Icon :name="a.icon || 'right'" :size="16" />{{
@@ -391,7 +391,7 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
           :key="c"
           class="btn"
           :class="{ acc: armed === c }"
-          :disabled="isPrinting && !/RECOVER|UNLOCK/.test(c)"
+          :disabled="c === 'AFC_CALIBRATION' ? isPrinting : mmuLocked && !/RECOVER|UNLOCK/.test(c)"
           @click="run(c)"
         >
           <Icon :name="ic" :size="14" />{{ armed === c ? t('Again') : t(l) }}
