@@ -70,8 +70,9 @@ async function load() {
     files.value = r.files.filter((f) => ok(f.filename));
     disk.value = r.disk_usage;
   } catch (e) {
-    // the folder left last time is gone (deleted or renamed elsewhere): back to the top of its root
-    if (path.value) {
+    // the folder left last time is gone (deleted or renamed elsewhere): back to the top of its root. Any other
+    // error (Moonraker briefly away) keeps the folder for the next try.
+    if (path.value && (e?.code === 404 || /does not exist|not found/i.test(e?.message || ''))) {
       path.value = '';
       return load();
     }
