@@ -634,6 +634,7 @@ export default {
  "Slicer {time} × {k} (learned from {n} prints)": "スライサー予測 {time} × {k}（{n} 件の印刷から学習）",
  "Slicer {time}": "スライサー予測 {time}",
  "speed {n}%": "速度 {n}%",
+ "chamber already at {n}° at the start": "開始時にチャンバーは既に {n}°",
  "+ warm-up {time}, as this file before": "+ 準備 {time}（このファイルの前回と同じ）",
  "+ warm-up {time}, as prints at {c}° chamber": "+ 準備 {time}（チャンバー {c}° の印刷と同じ）",
  "+ warm-up {time}, between prints at {a}° and {b}° chamber": "+ 準備 {time}（チャンバー {a}° と {b}° の印刷の間）",

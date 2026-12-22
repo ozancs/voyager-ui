@@ -1,4 +1,5 @@
-import { warmFor, warmLeft as warmLeftOf } from './etaWarm';
+import { warmFor, headStart, warmLeft as warmLeftOf } from './etaWarm';
+import { findChamber } from './fleet';
 import { savedPrintMethods, fileRemaining, slicerRemaining, createLayerTracker, layers } from './printMetrics';
 // The app state and the connection to Moonraker.
 //  - state: everything the UI shows (printer objects, settings, console, files cache...), reactive
@@ -860,7 +861,16 @@ export const printTimes = computed(() => {
   }
   // before the first extrusion (print time still 0) the start macro runs: what is left of the warm-up past prints
   // that heated the same way took comes on top. Running longer, it adds nothing and the finish moves on as before.
-  const warm = dur === 0 ? warmFor(state.etaLearn.warm, ps.filename, state.currentMeta) : null;
+  const warm =
+    dur === 0
+      ? headStart(
+          warmFor(state.etaLearn.warm, ps.filename, state.currentMeta),
+          state.etaLearn.warm,
+          ps.filename,
+          state.currentMeta,
+          warmStart.value?.file === ps.filename ? warmStart.value.temp : null,
+        )
+      : null;
   const warmLeft = warmLeftOf(warm?.warm, ps, printState.value);
   if (left != null && warmLeft) left += warmLeft;
   // Time left and the finish clock each use their own selected method.
@@ -893,6 +903,20 @@ export const printTimes = computed(() => {
     },
   };
 });
+// the chamber's temperature as a print started, for the smart ETA's warm-up (etaWarm.js headStart). Only taken in
+// the first seconds: Voyager opened halfway through the warm-up would see a chamber partly heated by this print.
+const warmStart = ref(null);
+watch(
+  () => [S('print_stats').state, S('print_stats').filename, S('print_stats').total_duration],
+  ([st, file, total]) => {
+    if (st !== 'printing' && st !== 'paused') warmStart.value = null;
+    else if (warmStart.value?.file !== file && st === 'printing' && (total || 0) < 20) {
+      const ch = findChamber(state.objects);
+      const temp = ch ? S(ch).temperature : null;
+      warmStart.value = { file, temp: temp ?? null };
+    }
+  },
+);
 const trackExtrusionLayer = createLayerTracker();
 const extrusionZ = ref(null);
 watch(

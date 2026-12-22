@@ -634,6 +634,7 @@ export default {
  "Slicer {time} × {k} (learned from {n} prints)": "Слайсер {time} × {k} (за даними {n} друків)",
  "Slicer {time}": "Слайсер {time}",
  "speed {n}%": "швидкість {n}%",
+ "chamber already at {n}° at the start": "камера вже {n}° на старті",
  "+ warm-up {time}, as this file before": "+ розігрів {time}, як цей файл раніше",
  "+ warm-up {time}, as prints at {c}° chamber": "+ розігрів {time}, як друк з камерою {c}°",
  "+ warm-up {time}, between prints at {a}° and {b}° chamber": "+ розігрів {time}, між друком з камерою {a}° і {b}°",

@@ -634,6 +634,7 @@ export default {
  "Slicer {time} × {k} (learned from {n} prints)": "슬라이서 {time} × {k} (출력 {n}회에서 학습됨)",
  "Slicer {time}": "슬라이서 {time}",
  "speed {n}%": "속도 {n}%",
+ "chamber already at {n}° at the start": "시작 시 챔버 이미 {n}°",
  "+ warm-up {time}, as this file before": "+ 예열 {time}, 이 파일의 이전 출력과 같음",
  "+ warm-up {time}, as prints at {c}° chamber": "+ 예열 {time}, 챔버 {c}° 출력과 같음",
  "+ warm-up {time}, between prints at {a}° and {b}° chamber": "+ 예열 {time}, 챔버 {a}°와 {b}° 출력 사이",

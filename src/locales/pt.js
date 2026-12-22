@@ -634,6 +634,7 @@ export default {
  "Slicer {time} × {k} (learned from {n} prints)": "Fatiador {time} × {k} (aprendido de {n} impressões)",
  "Slicer {time}": "Fatiador {time}",
  "speed {n}%": "velocidade {n}%",
+ "chamber already at {n}° at the start": "câmara já a {n}° no início",
  "+ warm-up {time}, as this file before": "+ aquecimento {time}, como este arquivo antes",
  "+ warm-up {time}, as prints at {c}° chamber": "+ aquecimento {time}, como impressões com câmara a {c}°",
  "+ warm-up {time}, between prints at {a}° and {b}° chamber": "+ aquecimento {time}, entre impressões com câmara a {a}° e {b}°",

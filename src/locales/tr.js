@@ -672,6 +672,7 @@ export default {
  "Slicer {time} × {k} (learned from {n} prints)": "Dilimleyici {time} × {k} ({n} baskıdan öğrenildi)",
  "Slicer {time}": "Dilimleyici {time}",
  "speed {n}%": "hız %{n}",
+ "chamber already at {n}° at the start": "başlangıçta hazne zaten {n}°",
  "+ warm-up {time}, as this file before": "+ ısınma {time}, bu dosyanın önceki baskısı gibi",
  "+ warm-up {time}, as prints at {c}° chamber": "+ ısınma {time}, {c}° hazneli baskılar gibi",
  "+ warm-up {time}, between prints at {a}° and {b}° chamber": "+ ısınma {time}, {a}° ve {b}° hazneli baskılar arasında",

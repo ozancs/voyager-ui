@@ -61,6 +61,19 @@ export function warmFor(samples, file, meta) {
   return null;
 }
 
+// the chamber already warm when the print started (a print right after another): the chamber's share of the
+// warm-up shrinks by the head start. That share is the warm-up minus what prints without chamber heating, at the
+// same bed temperature, took (or all of it when there are none: a shorter guess, and a short guess only lets the
+// finish move on as before). Past prints are taken to have started from room temperature.
+export const ROOM = 25;
+export function headStart(warm, samples, file, meta, startTemp) {
+  const c = chamberOf(meta);
+  if (!warm?.warm || !c || startTemp == null || startTemp <= ROOM + 2) return warm;
+  const f = Math.min(1, Math.max(0, (c - startTemp) / (c - ROOM)));
+  const base = Math.min(warm.warm, warmFor(samples, '', { ...meta, chamber_temp: 0 })?.warm || 0);
+  return { ...warm, warm: Math.round(base + (warm.warm - base) * f), from: Math.round(startTemp) };
+}
+
 // what is left of it now: only while printing and nothing extruded yet (print time 0). Running longer than expected,
 // nothing is left and the finish moves on as it always did. null when it does not apply.
 export function warmLeft(warm, ps, printState) {

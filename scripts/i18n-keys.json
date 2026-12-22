@@ -613,6 +613,7 @@
   "Slicer {time} × {k} (learned from {n} prints)",
   "Slicer {time}",
   "speed {n}%",
+  "chamber already at {n}° at the start",
   "+ warm-up {time}, as this file before",
   "+ warm-up {time}, as prints at {c}° chamber",
   "+ warm-up {time}, between prints at {a}° and {b}° chamber",

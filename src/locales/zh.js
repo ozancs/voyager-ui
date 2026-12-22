@@ -634,6 +634,7 @@ export default {
  "Slicer {time} × {k} (learned from {n} prints)": "切片时间 {time} × {k}（根据 {n} 次打印学习得出）",
  "Slicer {time}": "切片时间 {time}",
  "speed {n}%": "速度 {n}%",
+ "chamber already at {n}° at the start": "开始时腔体已达 {n}°",
  "+ warm-up {time}, as this file before": "+ 预热 {time}，同此文件上次",
  "+ warm-up {time}, as prints at {c}° chamber": "+ 预热 {time}，同腔体 {c}° 的打印",
  "+ warm-up {time}, between prints at {a}° and {b}° chamber": "+ 预热 {time}，介于腔体 {a}° 和 {b}° 的打印之间",

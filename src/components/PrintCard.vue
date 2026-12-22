@@ -198,6 +198,7 @@ const why = computed(() => {
         t('+ warm-up {time}, as prints at {c}° chamber', { time, c: wu.basis === 'below' ? wu.lo : wu.chamber }),
       );
     else out.push(t('+ warm-up {time}, as prints without chamber heating', { time }));
+    if (wu.from != null) out.push(t('chamber already at {n}° at the start', { n: wu.from }));
   }
   if (w.sf && Math.abs(w.sf - 1) > 0.01) out.push(t('speed {n}%', { n: Math.round(w.sf * 100) }));
   if (w.fileLeft != null) out.push(t('measured pace {time}', { time: fmtTime(w.fileLeft) }));

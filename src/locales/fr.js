@@ -634,6 +634,7 @@ export default {
  "Slicer {time} \u00d7 {k} (learned from {n} prints)": "Slicer {time} × {k} (appris de {n} impressions)",
  "Slicer {time}": "Slicer {time}",
  "speed {n}%": "vitesse {n}%",
+ "chamber already at {n}° at the start": "caisson déjà à {n}° au départ",
  "+ warm-up {time}, as this file before": "+ chauffe {time}, comme ce fichier avant",
  "+ warm-up {time}, as prints at {c}° chamber": "+ chauffe {time}, comme les impressions à {c}° de caisson",
  "+ warm-up {time}, between prints at {a}° and {b}° chamber": "+ chauffe {time}, entre les impressions à {a}° et {b}° de caisson",
