@@ -1,22 +1,56 @@
-// the smart ETA's warm-up (etaWarm.js): the time before the first extrusion, learned from past prints
+// the smart ETA's warm-up (etaWarm.js): the time before the first extrusion, learned from past prints that heated
+// the same way
 import { describe, it, expect } from 'vitest';
-import { learnWarm, warmLeft } from '../src/etaWarm.js';
+import { learnWarm, warmFor, warmLeft } from '../src/etaWarm.js';
 
-const job = (total, print, status = 'completed') => ({ status, total_duration: total, print_duration: print });
+const job = (warm, chamber, bed = 100, filename = 'x.gcode', status = 'completed') => ({
+  status,
+  filename,
+  total_duration: 3000 + warm,
+  print_duration: 3000,
+  metadata: { chamber_temp: chamber, first_layer_bed_temp: bed },
+});
+const hist = learnWarm([
+  job(300, 0, 60),
+  job(320, 0, 60),
+  job(900, 50),
+  job(1000, 50),
+  job(1500, 60),
+  job(1700, 60),
+  job(2500, 70),
+  job(50, 0, 60, 'x.gcode', 'cancelled'),
+]);
 
 describe('smart ETA: the warm-up before the first extrusion', () => {
-  it('learns the median of the last finished prints', () => {
-    expect(learnWarm([job(4000, 3700), job(2400, 2000), job(9000, 3000), job(1300, 1000)])).toBe(400);
+  it('learns from finished prints only, with their chamber and bed', () => {
+    expect(hist).toHaveLength(7);
+    expect(hist[2]).toMatchObject({ warm: 900, chamber: 50, bed: 100 });
   });
-  it('needs three prints, and leaves out cancelled ones', () => {
-    expect(learnWarm([job(4000, 3700), job(2400, 2000), job(500, 100, 'cancelled')])).toBeNull();
-    expect(learnWarm(null)).toBeNull();
+  it('goes by prints that heated the chamber the same', () => {
+    expect(warmFor(hist, 'a.gcode', { chamber_temp: 60 })).toMatchObject({ warm: 1700, basis: 'chamber', chamber: 60 });
+    expect(warmFor(hist, 'a.gcode', { chamber_temp: 50 }).warm).toBe(1000);
+  });
+  it('without chamber heating only by prints without it', () => {
+    expect(warmFor(hist, 'a.gcode', { first_layer_bed_temp: 60 })).toMatchObject({ warm: 320, chamber: 0 });
+    expect(warmFor(learnWarm([job(900, 50), job(1000, 50)]), 'a.gcode', {})).toBeNull();
+  });
+  it('between the nearest chamber temperatures printed at', () => {
+    expect(warmFor(hist, 'a.gcode', { chamber_temp: 55 })).toMatchObject({
+      warm: 1350,
+      basis: 'between',
+      lo: 50,
+      hi: 60,
+    });
+    expect(warmFor(hist, 'a.gcode', { chamber_temp: 80 })).toMatchObject({ warm: 2500, basis: 'below', lo: 70 });
+    expect(warmFor(learnWarm([job(900, 50)]), 'a.gcode', { chamber_temp: 40 })).toBeNull();
+  });
+  it('the same file heated the same way wins', () => {
+    const h = learnWarm([job(1200, 60, 100, 'a.gcode'), ...[job(1500, 60), job(1700, 60)]]);
+    expect(warmFor(h, 'a.gcode', { chamber_temp: 60 })).toMatchObject({ warm: 1200, basis: 'file' });
   });
   it('is what is left of it while the start macro runs', () => {
     expect(warmLeft(300, { print_duration: 0, total_duration: 100 }, 'printing')).toBe(200);
     expect(warmLeft(300, { print_duration: 0, total_duration: 400 }, 'printing')).toBe(0);
-  });
-  it('does not apply once printing started, when paused, or without history', () => {
     expect(warmLeft(300, { print_duration: 5, total_duration: 100 }, 'printing')).toBeNull();
     expect(warmLeft(300, { print_duration: 0, total_duration: 100 }, 'paused')).toBeNull();
     expect(warmLeft(null, { print_duration: 0, total_duration: 100 }, 'printing')).toBeNull();

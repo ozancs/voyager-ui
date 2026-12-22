@@ -187,7 +187,18 @@ const why = computed(() => {
           })
         : t('Slicer {time}', { time: fmtTime(w.slicerLeft * (w.sf || 1)) }),
     );
-  if (w.warm) out.push(t('+ warm-up, usually {time} here', { time: fmtTime(w.warm) }));
+  const wu = w.warm;
+  if (wu) {
+    const time = fmtTime(wu.warm);
+    if (wu.basis === 'file') out.push(t('+ warm-up {time}, as this file before', { time }));
+    else if (wu.basis === 'between')
+      out.push(t('+ warm-up {time}, between prints at {a}° and {b}° chamber', { time, a: wu.lo, b: wu.hi }));
+    else if (wu.chamber)
+      out.push(
+        t('+ warm-up {time}, as prints at {c}° chamber', { time, c: wu.basis === 'below' ? wu.lo : wu.chamber }),
+      );
+    else out.push(t('+ warm-up {time}, as prints without chamber heating', { time }));
+  }
   if (w.sf && Math.abs(w.sf - 1) > 0.01) out.push(t('speed {n}%', { n: Math.round(w.sf * 100) }));
   if (w.fileLeft != null) out.push(t('measured pace {time}', { time: fmtTime(w.fileLeft) }));
   if (w.slicerLeft != null && w.fileLeft != null) out.push(t('{n}% weight on pace', { n: Math.round(w.w * 100) }));

@@ -1,19 +1,67 @@
 // The warm-up before the first extrusion (heating, homing, probing: the start macro). Klipper's print time starts
 // with the first extrusion, so the smart ETA, built on print times, adds this on top while the start macro runs.
+// How long it takes depends mostly on what the print heats: a chamber at 60° takes longer than at 50°, and a print
+// without chamber heating far less, so it is learned from past prints that heated the same way.
 
-// this printer's usual warm-up from its last finished prints (total minus print time; the median leaves out the odd
-// print that was paused). null with fewer than 3 prints to go by.
+const median = (a) => {
+  const s = [...a].sort((x, y) => x - y);
+  return s[Math.floor(s.length / 2)];
+};
+const chamberOf = (m) => (+m?.chamber_temp > 0 ? Math.round(+m.chamber_temp) : 0);
+
+// this printer's past warm-ups from its history (Moonraker's jobs, newest first): total minus print time, with the
+// chamber and bed temperatures the file asked for. A print paused for long is left out by the cap and, among the
+// rest, by taking medians.
 export function learnWarm(jobs) {
-  const w = (jobs || [])
+  return (jobs || [])
     .filter((j) => j.status === 'completed' && j.print_duration > 60)
-    .slice(0, 15)
-    .map((j) => (j.total_duration || 0) - j.print_duration)
-    .filter((x) => x > 5 && x < 2 * 3600)
-    .sort((a, b) => a - b);
-  return w.length >= 3 ? w[Math.floor(w.length / 2)] : null;
+    .map((j) => ({
+      warm: (j.total_duration || 0) - j.print_duration,
+      file: j.filename,
+      chamber: chamberOf(j.metadata),
+      bed: +j.metadata?.first_layer_bed_temp || 0,
+    }))
+    .filter((s) => s.warm > 5 && s.warm < 2 * 3600)
+    .slice(0, 40);
 }
 
-// what is left of it now: only while printing and nothing extruded yet (print time 0). Running longer than usual,
+// the warm-up to expect for a print (its file's metadata): { warm, basis, ... } or null when the history has nothing
+// close enough. In order: this file printed the same way before; past prints at the same chamber temperature (the
+// ones with the same bed temperature first); for a chamber temperature not printed before, between the nearest
+// ones below and above it. Prints without chamber heating only go by each other.
+export function warmFor(samples, file, meta) {
+  const s = samples || [];
+  if (!s.length) return null;
+  const c = chamberOf(meta),
+    bed = +meta?.first_layer_bed_temp || 0;
+  const same = s.filter((x) => Math.abs(x.chamber - c) <= 2);
+  const byFile = same.filter((x) => x.file === file);
+  if (byFile.length) return { warm: median(byFile.slice(0, 3).map((x) => x.warm)), basis: 'file', chamber: c };
+  const sameBed = same.filter((x) => Math.abs(x.bed - bed) <= 5);
+  if (sameBed.length >= 2)
+    return { warm: median(sameBed.map((x) => x.warm)), basis: 'chamber', chamber: c, n: sameBed.length };
+  if (same.length >= 2) return { warm: median(same.map((x) => x.warm)), basis: 'chamber', chamber: c, n: same.length };
+  if (!c) return null;
+  // a chamber temperature not printed at: each one that was, by its median, then the nearest below and above
+  const groups = {};
+  for (const x of s.filter((x) => x.chamber > 0)) (groups[x.chamber] ||= []).push(x.warm);
+  const temps = Object.keys(groups)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const lo = temps.filter((t) => t < c).pop(),
+    hi = temps.find((t) => t > c);
+  if (lo != null && hi != null) {
+    const a = median(groups[lo]),
+      b = median(groups[hi]);
+    return { warm: Math.round(a + ((b - a) * (c - lo)) / (hi - lo)), basis: 'between', chamber: c, lo, hi };
+  }
+  // only lower ones: their time, which may be short (the finish then moves on as before once it runs over);
+  // only higher ones would promise too late a finish, so nothing
+  if (lo != null) return { warm: median(groups[lo]), basis: 'below', chamber: c, lo };
+  return null;
+}
+
+// what is left of it now: only while printing and nothing extruded yet (print time 0). Running longer than expected,
 // nothing is left and the finish moves on as it always did. null when it does not apply.
 export function warmLeft(warm, ps, printState) {
   if (!warm || printState !== 'printing' || (ps.print_duration || 0) > 0) return null;
