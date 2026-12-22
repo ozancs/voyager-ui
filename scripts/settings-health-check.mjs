@@ -89,7 +89,7 @@ try {
     };
   });
   await tab('sounds');
-  assert.equal(await page.locator('.alert-controls select').count(), 5);
+  assert.equal(await page.locator('.alert-controls select').count(), 6);
   const optionsFor = (name) => page.getByRole('combobox', { name }).evaluate((n) => [...n.options].map((o) => o.value));
   assert(
     !(await optionsFor(/^Error \/ Klipper shutdown/)).includes('soft'),
