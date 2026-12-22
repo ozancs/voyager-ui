@@ -634,6 +634,7 @@ export default {
  "Slicer {time} × {k} (learned from {n} prints)": "切片时间 {time} × {k}（根据 {n} 次打印学习得出）",
  "Slicer {time}": "切片时间 {time}",
  "speed {n}%": "速度 {n}%",
+ "+ warm-up, usually {time} here": "+ 预热，此打印机通常 {time}",
  "measured pace {time}": "实测节奏 {time}",
  "{n}% weight on pace": "节奏权重 {n}%",
  "How the finish time is estimated": "完成时间是如何估算的",

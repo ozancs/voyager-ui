@@ -613,6 +613,7 @@
   "Slicer {time} × {k} (learned from {n} prints)",
   "Slicer {time}",
   "speed {n}%",
+  "+ warm-up, usually {time} here",
   "measured pace {time}",
   "{n}% weight on pace",
   "How the finish time is estimated",

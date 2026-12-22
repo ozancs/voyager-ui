@@ -1,3 +1,4 @@
+import { learnWarm } from './etaWarm';
 import { soundNotes } from './soundStyles';
 // Things that run in the background for the whole app:
 // macro prompts, error toasts, sounds, job queue, config index (for search), health sampling.
@@ -788,6 +789,7 @@ export async function loadPrintStats() {
       .map((j) => j.print_duration / j.metadata.estimated_time)
       .filter((x) => x > 0.4 && x < 2.5)
       .sort((a, b) => a - b);
+    state.etaLearn.warm = learnWarm(r.jobs);
     if (ratios.length >= 3)
       Object.assign(state.etaLearn, {
         k: Math.min(1.8, Math.max(0.6, ratios[Math.floor(ratios.length / 2)])),

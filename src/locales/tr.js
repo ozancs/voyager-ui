@@ -672,6 +672,7 @@ export default {
  "Slicer {time} × {k} (learned from {n} prints)": "Dilimleyici {time} × {k} ({n} baskıdan öğrenildi)",
  "Slicer {time}": "Dilimleyici {time}",
  "speed {n}%": "hız %{n}",
+ "+ warm-up, usually {time} here": "+ ısınma, burada genelde {time}",
  "measured pace {time}": "ölçülen tempo {time}",
  "{n}% weight on pace": "tempoya %{n} ağırlık",
  "How the finish time is estimated": "Bitiş saati nasıl hesaplanıyor",

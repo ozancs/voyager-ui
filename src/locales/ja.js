@@ -634,6 +634,7 @@ export default {
  "Slicer {time} × {k} (learned from {n} prints)": "スライサー予測 {time} × {k}（{n} 件の印刷から学習）",
  "Slicer {time}": "スライサー予測 {time}",
  "speed {n}%": "速度 {n}%",
+ "+ warm-up, usually {time} here": "+ 準備時間（このプリンターでは通常 {time}）",
  "measured pace {time}": "実測ペース {time}",
  "{n}% weight on pace": "ペースの重み {n}%",
  "How the finish time is estimated": "完了時刻の推定方法",

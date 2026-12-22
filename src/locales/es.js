@@ -634,6 +634,7 @@ export default {
  "Slicer {time} × {k} (learned from {n} prints)": "Slicer {time} × {k} (aprendido de {n} impresiones)",
  "Slicer {time}": "Slicer {time}",
  "speed {n}%": "velocidad {n}%",
+ "+ warm-up, usually {time} here": "+ calentamiento, aquí suele ser {time}",
  "measured pace {time}": "ritmo medido {time}",
  "{n}% weight on pace": "{n}% de peso en el ritmo",
  "How the finish time is estimated": "Cómo se estima la hora de finalización",

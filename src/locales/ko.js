@@ -634,6 +634,7 @@ export default {
  "Slicer {time} × {k} (learned from {n} prints)": "슬라이서 {time} × {k} (출력 {n}회에서 학습됨)",
  "Slicer {time}": "슬라이서 {time}",
  "speed {n}%": "속도 {n}%",
+ "+ warm-up, usually {time} here": "+ 예열, 이 프린터는 보통 {time}",
  "measured pace {time}": "측정된 속도 {time}",
  "{n}% weight on pace": "속도 가중치 {n}%",
  "How the finish time is estimated": "완료 시간 추정 방식",

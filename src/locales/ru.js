@@ -634,6 +634,7 @@ export default {
  "Slicer {time} × {k} (learned from {n} prints)": "Слайсер {time} × {k} (по данным {n} печатей)",
  "Slicer {time}": "Слайсер {time}",
  "speed {n}%": "скорость {n}%",
+ "+ warm-up, usually {time} here": "+ разогрев, здесь обычно {time}",
  "measured pace {time}": "измеренный темп {time}",
  "{n}% weight on pace": "вес темпа {n}%",
  "How the finish time is estimated": "Как рассчитывается время завершения",
