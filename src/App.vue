@@ -64,6 +64,7 @@ import {
   SITE_URL,
 } from './store';
 import { route, go } from './router';
+import { PREFIX as LINK_PREFIX } from './themeLinks';
 import { api } from './api/moonraker';
 import { t } from './i18n';
 
@@ -135,7 +136,9 @@ watch([() => state.anchor, () => route.name], async () => {
   }
   state.anchor = ''; // not on this page: forget it instead of scrolling some later page
 });
-const view = computed(() => VIEWS[route.name] || Dashboard);
+// a link of the printer's Mainsail theme (themeLinks.js): its page in a frame
+const LinkPage = defineAsyncComponent(() => import('./views/LinkPage.vue'));
+const view = computed(() => VIEWS[route.name] || (route.name.startsWith(LINK_PREFIX) ? LinkPage : Dashboard));
 // the old settings page is a dialog now: old links and the first-run flow land on the dashboard with it open
 watch(
   () => route.name,

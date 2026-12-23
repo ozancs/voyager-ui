@@ -2131,6 +2131,7 @@ export default {
   "Sensors drawn in the graph.": "グラフに描くセンサー。",
   "Shown from Mainsail / Fluidd on this printer (port 80). If it does not load, one of them is needed.": "このプリンターの Mainsail / Fluidd (ポート 80) から表示しています。読み込めない場合はどちらかが必要です。",
   "Open in a new tab": "新しいタブで開く",
+  "This printer has no such page.": "このプリンターにはこのページがありません。",
   "Red": "赤",
   "Green": "緑",
   "Blue": "青",
