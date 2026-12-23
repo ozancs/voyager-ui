@@ -16,6 +16,7 @@ export const NAV = [
   ['calibrations', 'target', 'Calibrations'],
   ['oznlab', 'brand:sensei', 'PA Sensei'],
   ['lightspeed', 'brand:lightspeed', 'Lightspeed'],
+  ['filaload', 'brand:filaload', 'Filaload'],
   ['files', 'file', 'G-code Files', 'Files'],
   ['viewer', 'cube', 'G-code Viewer', 'Viewer'],
   ['machine', 'cpu', 'Machine'],
@@ -35,6 +36,7 @@ const hasOznlab = computed(() => state.objects.some((o) => /^(pa_sensei|oznlab_s
 const PLUGIN_PAGE = {
   oznlab: () => hasOznlab.value,
   lightspeed: () => state.objects.includes('lightspeed'),
+  filaload: () => state.objects.includes('filaload'),
   // the Wobblescope page only when the printer has Wobblescope (wobblescope.js finds it)
   wobblescope: () => hasWobblescope.value,
   // the Phase correction page only when the printer has the plugin ([phase_correction] in its config)

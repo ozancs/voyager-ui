@@ -2912,4 +2912,10 @@ export default {
   "Print history and statistics": "打印历史和统计",
   "Kept in the Moonraker database, not in the config folder. A backup stays on the printer in printer_data/backup/database.": "保存在 Moonraker 数据库中，不在 config 文件夹里。备份留在打印机的 printer_data/backup/database 中。",
   "Print cancelled: {file}": "打印已取消：{file}",
+  "Filament path": "耗材路径",
+  "Sensors offline": "传感器离线",
+  "{n} / {of} at inlet": "入口 {n} / {of}",
+  "Open Filaload": "打开 Filaload",
+  "Filaload (filament path)": "Filaload（耗材路径）",
+  "Filaload": "Filaload",
 }

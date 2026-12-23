@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.98
+
+- Filaload (filament loader): on printers that have it, its panel is a page under Lightspeed, and a dashboard card shows the filament path. Click a gate, a tube or the toolhead there to load, unload, preload, eject or choose a spool.
+
 ## 0.38.97
 
 - MMU card: load, unload, check gate, home, the MMU menu and the tool map work while a print is paused, so a failed load can be fixed by hand. They stay locked while the print is running.

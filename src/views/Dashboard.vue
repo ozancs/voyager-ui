@@ -39,6 +39,8 @@ import MacrosCard from '../components/MacrosCard.vue';
 import ThumbCard from '../components/ThumbCard.vue';
 import LedEffectsCard from '../components/LedEffectsCard.vue';
 import LightspeedCard from '../components/LightspeedCard.vue';
+import FilaloadCard from '../components/FilaloadCard.vue';
+import { hasFilaload } from '../filaload';
 import { hasLightspeed } from '../lightspeed';
 import DevicesCard from '../components/DevicesCard.vue';
 import DevicesCardCustom from '../components/DevicesCardCustom.vue';
@@ -162,6 +164,15 @@ const MODULES = {
     need: () => hasLightspeed.value,
     away: () => objectsKnown() && !hasLightspeed.value,
   },
+  filaload: {
+    c: FilaloadCard,
+    n: 'Filaload (filament path)',
+    min: [4, 6],
+    def: [9, 9],
+    plugin: true,
+    need: () => hasFilaload.value,
+    away: () => objectsKnown() && !hasFilaload.value,
+  },
   objects: { c: ObjectsCard, n: 'Objects Map', min: [2, 4], def: [4, 7] },
   mesh: { c: MiniMeshCard, n: 'Bed Mesh', min: [2, 4], def: [3, 6] },
   system: { c: SystemLoads, n: 'System Loads', min: [2, 2], def: [6, 3], scale: true },
@@ -275,6 +286,7 @@ const MODULE_ICON = {
   thumb: 'image',
   ledfx: 'bulb',
   lightspeed: 'brand:lightspeed',
+  filaload: 'brand:filaload',
   objects: 'cube',
   mesh: 'mesh',
   system: 'cpu',

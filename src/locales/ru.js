@@ -2912,4 +2912,10 @@ export default {
   "Print history and statistics": "История печати и статистика",
   "Kept in the Moonraker database, not in the config folder. A backup stays on the printer in printer_data/backup/database.": "Хранится в базе данных Moonraker, а не в папке config. Копия остаётся на принтере в printer_data/backup/database.",
   "Print cancelled: {file}": "Печать отменена: {file}",
+  "Filament path": "Путь филамента",
+  "Sensors offline": "Датчики не в сети",
+  "{n} / {of} at inlet": "{n} / {of} на входе",
+  "Open Filaload": "Открыть Filaload",
+  "Filaload (filament path)": "Filaload (путь филамента)",
+  "Filaload": "Filaload",
 }

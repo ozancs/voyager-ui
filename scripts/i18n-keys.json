@@ -2901,5 +2901,12 @@
   "Kept in the Moonraker database, not in the config folder. A backup stays on the printer in printer_data/backup/database.",
   "Back up",
   "Not during a print",
-  "Could not zip the files: {e}"
+  "Could not zip the files: {e}",
+  "Filaload",
+  "Filaload (filament path)",
+  "Filament path",
+  "{n} / {of} at inlet",
+  "Sensors offline",
+  "Open Filaload",
+  "Print cancelled: {file}"
 ]

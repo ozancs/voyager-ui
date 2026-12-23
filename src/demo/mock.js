@@ -1803,6 +1803,20 @@ try {
     status.phase_correction = pcFixture();
   }
 } catch {}
+// Filaload (filament loader): not part of the public demo either. localStorage voyager-ui-filaload-demo = 1 adds it;
+// its panel then comes from a bridge on this computer (port 8787)
+try {
+  if (localStorage.getItem('voyager-ui-filaload-demo') === '1') {
+    objects.push('filaload', 'filaload_sensors');
+    status.filaload = { active: false, gate: 0, stepper: 'aux_stepper', reason: '', remaining: 0 };
+    status.filaload_sensors = {
+      state: 'online',
+      online: true,
+      inlet: [true, true, true, false],
+      rear: [null, null, null, null],
+    };
+  }
+} catch {}
 // Lightspeed (LED effects plugin): not part of the public demo either. Set localStorage voyager-ui-lightspeed-demo
 // to 1 to get its status object: the hotend neopixel and the chamber light on Lightspeed, plus a WLED shelf strip
 // and an ESP32 node that have no Klipper object

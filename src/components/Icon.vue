@@ -1,13 +1,14 @@
 <script setup>
 // Draws an icon by name. Built-in names come from icons.js (stroke paths). Names starting with
 // 'l:' come from the Lucide subset in icons-extra.js, loaded on first use. 'brand:' names are OznLab's own plugin
-// logos in their colours (PA Sensei, Lightspeed), drawn as images so they keep those colours.
+// logos in their colours (PA Sensei, Lightspeed, Filaload), drawn as images so they keep those colours.
 import { computed } from 'vue';
 import { ICONS } from '../icons';
 import { extra, loadExtra, isExtra } from '../iconsExtra';
 import senseiLogo from '../assets/brand/pa-sensei.svg';
 import lightspeedLogo from '../assets/brand/lightspeed.svg';
-const BRAND = { sensei: senseiLogo, lightspeed: lightspeedLogo };
+import filaloadLogo from '../assets/brand/filaload.svg';
+const BRAND = { sensei: senseiLogo, lightspeed: lightspeedLogo, filaload: filaloadLogo };
 const props = defineProps({
   name: String,
   size: { type: [Number, String], default: 20 },
