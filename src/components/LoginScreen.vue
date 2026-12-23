@@ -10,7 +10,7 @@ const user = ref(api.auth.user || '');
 const pass = ref('');
 const busy = ref(false);
 const err = ref('');
-const SNIP = '[authorization]\ntrusted_clients:\n  192.168.0.0/16\n  10.0.0.0/8\n  FE80::/10\n  ::1/128';
+const SNIP = '[authorization]\ntrusted_clients:\n  192.168.0.0/16\n  10.0.0.0/8\n  FE80::/10\n  FC00::/7\n  ::1/128';
 async function submit() {
   if (!user.value || !pass.value) return;
   busy.value = true;

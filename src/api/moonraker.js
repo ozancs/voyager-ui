@@ -10,6 +10,7 @@ export class Moonraker {
     this.retry = null;
     this.lastMsg = 0; // when the socket last brought anything
     this.watch = null;
+    this.trustTimer = null; // runs while the login screen waits, see waitForTrust
     // Moonraker login (only used when Moonraker asks for it, trusted clients never see a login)
     this.auth = { token: '', refresh: '', user: '' };
     this.loadAuth();
@@ -187,8 +188,9 @@ export class Moonraker {
       this.loadAuth();
     }
     clearTimeout(this.retry);
+    this.stopTrustWait();
     const q = await this.wsQuery();
-    if (q === null) return; // waiting for the user to log in, login() connects again
+    if (q === null) return this.waitForTrust(); // login() connects again, or the address becomes trusted
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const target = host || location.host;
     // only one socket at a time: a retry and a login can both get here
@@ -230,6 +232,54 @@ export class Moonraker {
         this.emit(msg.method, msg.params);
       }
     };
+  }
+
+  // The login screen is up. A phone changes its address (IPv4 or IPv6 for a .local name, a VPN going on or off), so
+  // the refusal may be over a moment later: ask again every 5 s and when the page is looked at again, and connect
+  // once Moonraker lets this address in. Asked without a token and without touching the login, so a sign-in that is
+  // under way is not disturbed.
+  waitForTrust() {
+    this.stopTrustWait();
+    const wait = {};
+    this.trustWait = wait;
+    const check = async () => {
+      clearTimeout(this.trustTimer);
+      if (this.trustWait !== wait || wait.busy) return;
+      if (!document.hidden) {
+        wait.busy = true;
+        const ok = await this.isTrusted();
+        wait.busy = false;
+        if (this.trustWait !== wait) return; // signed in meanwhile
+        if (ok) return this.connect(this.host);
+      }
+      this.trustTimer = setTimeout(check, 5000);
+    };
+    wait.onVisible = () => !document.hidden && check();
+    document.addEventListener('visibilitychange', wait.onVisible);
+    this.trustTimer = setTimeout(check, 5000);
+  }
+  stopTrustWait() {
+    clearTimeout(this.trustTimer);
+    if (this.trustWait) document.removeEventListener('visibilitychange', this.trustWait.onVisible);
+    this.trustWait = null;
+  }
+  async isTrusted() {
+    try {
+      // answers everyone, so a waiting page does not fill Moonraker's log with refused requests
+      const r = await fetch(this.httpBase + '/access/info', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout?.(6000),
+      });
+      const info = r.ok ? (await r.json()).result || {} : {};
+      if (info.login_required || info.trusted === false) return false;
+      const s = await fetch(this.httpBase + '/server/info', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout?.(6000),
+      });
+      return s.ok;
+    } catch {
+      return false;
+    }
   }
 
   // A printer switched off at the plug never closes its socket: the browser keeps it open for minutes and the page
