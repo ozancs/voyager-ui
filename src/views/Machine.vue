@@ -60,7 +60,7 @@ const hasVars = computed(() =>
 const viewLog = ref(null);
 </script>
 <template>
-  <div class="mg">
+  <div class="mg" :class="{ editing: route.arg }">
     <div class="left">
       <FoldCard id="files"><FileBrowser /></FoldCard>
       <!-- a file opened from the list: the editor under it, until its last tab is closed -->
@@ -122,9 +122,13 @@ const viewLog = ref(null);
 <style scoped>
 .mg {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
+}
+/* a file open in the editor under the list: the left column wider to give it room */
+.mg.editing {
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
 }
 .left {
   position: relative;
