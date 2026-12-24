@@ -148,3 +148,59 @@ PHOENIX_FIXTURES.setup = {
 PHOENIX_FIXTURES.ready = { ...idleBase, setup: setup({ can_edit: true, can_use_current: true, can_jog: true }) };
 // a print being recorded: the newest checkpoint is a few seconds old
 PHOENIX_FIXTURES.recording = { ...base, phase: 'recording', recovery_available: false, reason: '' };
+
+// ---- Phoenix 0.5: the same interrupted print with the `recovery` object ----
+const recover = (o = {}) => ({
+  ...base,
+  version: '0.5.0',
+  phase: o.blocker ? 'blocked' : 'detected',
+  config_review_needed: false,
+  recovery: {
+    mode: null,
+    stage: 'offer',
+    checklist: [
+      { id: 'part_attached', checked: false },
+      { id: 'path_clear', checked: false },
+    ],
+    warnings: [],
+    blocker: null,
+    autopilot_available: true,
+    autopilot_reason: null,
+    temps: {
+      nozzle: { current: 26, target: 0, saved: 240 },
+      bed: { current: 24, target: 0, saved: 80 },
+      extras: [{ name: 'heater_generic chamber', current: 24, target: 0, saved: 40 }],
+    },
+    release_temp: 150,
+    heated: false,
+    primed: false,
+    countdown: null,
+    can: { recover: !o.blocker, lift: false, heat: false, prime: false, resume: false, cancel: false },
+    ...o,
+  },
+});
+PHOENIX_FIXTURES.recover = recover();
+PHOENIX_FIXTURES['recover-config'] = recover({
+  warnings: [
+    {
+      code: 'config_changed',
+      text: 'Changed since the saved print: [stepper_x], [tmc2209 stepper_x].',
+      position: false,
+    },
+  ],
+});
+PHOENIX_FIXTURES['recover-nohome'] = recover({
+  warnings: [
+    {
+      code: 'xy_not_homed',
+      text: 'X and Y are not homed because your homing macro also homes Z. The saved position is used.',
+      position: true,
+    },
+  ],
+  autopilot_available: false,
+  autopilot_reason: 'X and Y are not homed on this printer.',
+});
+PHOENIX_FIXTURES['recover-blocked'] = recover({
+  blocker: { code: 'file_changed', text: 'bracket_v3.gcode is not the file that was being printed.' },
+  autopilot_available: false,
+});

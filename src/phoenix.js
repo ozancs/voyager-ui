@@ -17,6 +17,8 @@ export const CHECKS = Object.freeze([
   'path_clear',
   'uncertainty_accepted',
 ]);
+// the two checks of Phoenix 0.5
+export const RECOVERY_CHECKS = Object.freeze(['part_attached', 'path_clear']);
 
 export const ph = computed(() => S('phoenix'));
 export const hasPhoenix = computed(() => (state.objects || []).includes('phoenix'));
@@ -25,7 +27,8 @@ export const phoenixKnown = computed(() => ph.value.api_version === API);
 
 // ---- commands: built only from fixed words and checked numbers, never from file names or error text ----
 export function checkCommand(item, checked) {
-  if (!CHECKS.includes(item) || typeof checked !== 'boolean') throw new Error('Invalid checklist input');
+  if (![...CHECKS, ...RECOVERY_CHECKS].includes(item) || typeof checked !== 'boolean')
+    throw new Error('Invalid checklist input');
   return `PHOENIX_CHECK ITEM=${item} VALUE=${checked ? 1 : 0}`;
 }
 export function selectCommand(index) {
@@ -88,6 +91,71 @@ export function homeXYCommand(mode) {
 }
 export const RESUME = 'PHOENIX_RESUME CLEANED=1 PATH_CLEAR=1';
 export const DISCARD = 'PHOENIX_DISCARD CONFIRM=1';
+
+// ---- recovery in Phoenix 0.5 and newer: `status.recovery` ----
+// The module says which stage it is in and what it accepts right now (`can`); the page never works that out itself.
+export const hasRecovery = computed(() => phoenixKnown.value && 'recovery' in ph.value);
+export const canRecovery = (s, action) => s?.api_version === API && s.recovery?.can?.[action] === true;
+function allow(s, action) {
+  if (!canRecovery(s, action)) throw new Error('Recovery does not accept this step now');
+}
+// Auto pilot moves and heats by itself, so it is only built after the user confirmed the part and the path
+export function recoverCommand(s, mode, confirmed = false) {
+  allow(s, 'recover');
+  if (mode === 'guided') return 'PHOENIX_RECOVER MODE=GUIDED';
+  if (mode !== 'auto') throw new Error('Invalid recovery mode');
+  if (s.recovery.autopilot_available !== true || confirmed !== true) throw new Error('Auto pilot is not confirmed');
+  return 'PHOENIX_RECOVER MODE=AUTO CONFIRM=1';
+}
+const STAGE_COMMANDS = {
+  lift: 'PHOENIX_LIFT',
+  heat: 'PHOENIX_HEAT',
+  resume: 'PHOENIX_RESUME',
+  cancel: 'PHOENIX_CANCEL',
+};
+export function stageCommand(s, action) {
+  if (!Object.hasOwn(STAGE_COMMANDS, action)) throw new Error('Invalid recovery step');
+  allow(s, action);
+  return STAGE_COMMANDS[action];
+}
+export function primeCommand(s, length) {
+  allow(s, 'prime');
+  if (![10, -2].includes(length)) throw new Error('Invalid prime length');
+  return `PHOENIX_PRIME LENGTH=${length}`;
+}
+// The column of steps. What the printer accepts now decides the current one, so a wait that was cancelled shows its
+// button again whatever stage it reports; while something runs nothing is accepted and the stage decides.
+const STEPS = { guided: ['check', 'lift', 'heat', 'prime', 'print'], auto: ['lift', 'heat', 'clean', 'print'] };
+const STEP_AT = {
+  offer: 'check',
+  checks: 'check',
+  ready: 'lift',
+  warming: 'lift',
+  lifting: 'lift',
+  homing: 'lift',
+  parking: 'lift',
+  parked: 'heat',
+  heating: 'heat',
+  heated: 'prime',
+  primed: 'print',
+  countdown: 'prime',
+  returning: 'print',
+};
+// Auto pilot has no checks and does not prime: it cleans the nozzle instead
+const AUTO_STEP = { check: 'lift', prime: 'clean' };
+function currentStep({ mode, stage, heated, primed, can = {} }) {
+  if (mode === 'auto') return stage === 'primed' ? 'clean' : AUTO_STEP[STEP_AT[stage]] || STEP_AT[stage];
+  if (heated && (can.prime || can.resume)) return primed ? 'print' : 'prime';
+  if (can.heat) return 'heat';
+  if (can.lift) return 'lift';
+  return STEP_AT[stage];
+}
+export function recoverySteps(recovery) {
+  const steps = STEPS[recovery.mode === 'auto' ? 'auto' : 'guided'];
+  // a stage this page does not know counts as the first step: Cancel stays on screen in any case
+  const now = recovery.stage === 'resumed' ? steps.length : Math.max(0, steps.indexOf(currentStep(recovery)));
+  return steps.map((id, i) => ({ id, state: i < now ? 'done' : i === now ? 'now' : 'next' }));
+}
 
 // ---- the alert: once per printer + job + phase + error ----
 // Kept in sessionStorage, so a reload, a reconnect or a status update does not bring the same toast back; a new

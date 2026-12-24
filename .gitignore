@@ -2,6 +2,7 @@ node_modules/
 dist/
 *.zip
 dist-demo/
+dist-phoenix-demo/
 *.zip.sha256
 docs/CODE_MAP.md
 CLAUDE.md

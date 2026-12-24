@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:demo": "vite build --mode demo --base ./ --outDir dist-demo",
+    "build:phoenix-demo": "vite build --config vite.phoenix-demo.config.js",
     "preview": "vite preview",
     "test": "vitest run",
     "i18n:keys": "python3 scripts/i18n_keys.py",

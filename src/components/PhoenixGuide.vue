@@ -1,23 +1,31 @@
 <script setup>
-// Explanatory drawing for the Phoenix recovery wizard (after phoenix-for-klipper's RecoveryGuide.vue): inspect,
-// clearance (a gap opens between nozzle and part), clean (at the park point), return. Not telemetry and not the
-// printer's real position, so it always says so. Colours come from the theme; no motion with reduced motion.
+// The drawing next to the recovery steps. It follows the stage the printer reports: the nozzle leaves the part, the
+// head goes to the X/Y home corner and to the park point, heats, primes and comes back. Before the lift it plays that
+// movement in a loop, so it is clear what the button will do. It is a drawing, not the measured position, and says so.
 import { t } from '../i18n';
-defineProps({ step: { type: String, default: 'inspect' } });
+defineProps({
+  stage: { type: String, required: true },
+  homes: { type: Boolean, required: true }, // false: the printer does not home X and Y, the head goes straight to park
+});
 </script>
 <template>
-  <figure class="pg" :data-step="step">
-    <svg viewBox="0 0 360 200" role="img" :aria-label="t('Illustration only, not the actual printer position')">
-      <path class="frame" d="M32 166V22h296v144M32 42h296" />
-      <path class="bed" d="M53 165h254" />
-      <path class="print" d="M118 163v-59h99v59M118 113h99m-99 10h99m-99 10h99m-99 10h99m-99 10h99" />
-      <path class="route" d="M167 102V67H270" />
-      <g class="head">
-        <rect x="153" y="68" width="28" height="21" rx="4" />
-        <path d="M161 89h12l-6 13z" />
+  <figure class="pg" :data-stage="stage" :class="{ homes }">
+    <svg viewBox="0 0 320 200" role="img" :aria-label="t('Illustration only, not the actual printer position')">
+      <path class="frame" d="M84 132V14H284V132" />
+      <path class="bed" d="M36 176H236L284 132H84Z" />
+      <path class="part" d="M124 162V112L144 94H210V144L190 162Z" />
+      <path class="layers" d="M124 122H190L210 104M124 132H190L210 114M124 142H190L210 124M124 152H190L210 134" />
+      <path class="layers" d="M124 112H190L210 94M190 112V162" />
+      <!-- Y and Z move the rail with the head on it, X moves the head along the rail -->
+      <g class="yz">
+        <path class="rail" d="M56 74H276" />
+        <g class="x">
+          <circle class="glow" cx="167" cy="98" r="16" />
+          <path class="filament" d="M167 105V126" />
+          <rect class="head" x="150" y="60" width="34" height="28" rx="4" />
+          <path class="tip" d="M160 88h14l-5 15h-4z" />
+        </g>
       </g>
-      <circle class="blob" cx="167" cy="102" r="5" />
-      <path class="check" d="m238 117 8 8 16-18" />
     </svg>
     <figcaption>{{ t('Illustration only, not the actual printer position') }}</figcaption>
   </figure>
@@ -26,122 +34,212 @@ defineProps({ step: { type: String, default: 'inspect' } });
 .pg {
   margin: 0;
   padding: 14px;
-  border: 1px solid var(--bd);
   border-radius: var(--rb);
   background: var(--s2);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  /* where the head stands, as offsets from the resume point on the part */
+  --up: -26px;
+  --home-x: 84px;
+  --home-y: 18px, -42px;
+  --park-x: -94px;
+  --park-y: -14px, -14px;
 }
 svg {
   display: block;
   width: 100%;
-  max-height: 200px;
-}
-.frame {
-  fill: none;
-  stroke: var(--s3);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-.bed {
-  stroke: var(--mu);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-.print {
-  fill: var(--s1);
-  stroke: var(--mu2);
-  stroke-width: 1.5;
-}
-.head {
-  fill: var(--ac);
-}
-.route {
-  fill: none;
-  stroke: var(--ac);
-  stroke-dasharray: 4 5;
-  opacity: 0;
-}
-.blob {
-  fill: var(--wn);
-}
-.check {
-  fill: none;
-  stroke: var(--ok);
-  stroke-width: 4;
-  opacity: 0;
 }
 figcaption {
   color: var(--mu);
   font-size: 12px;
   text-align: center;
 }
-[data-step='clearance'] .head {
-  animation: lift 4s ease-in-out infinite;
+.frame,
+.rail,
+.layers,
+.filament {
+  fill: none;
 }
-[data-step='clearance'] .route,
-[data-step='return'] .route {
-  opacity: 0.5;
+.frame {
+  stroke: var(--s3);
+  stroke-width: 5;
+  stroke-linejoin: round;
 }
-[data-step='clean'] .head {
-  transform: translate(103px, -35px);
+.bed {
+  fill: var(--s3);
+  stroke: var(--mu2);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: stroke 0.8s;
 }
-[data-step='clean'] .blob {
-  animation: clean 3s ease-in-out infinite;
+.part {
+  fill: var(--s1);
 }
-[data-step='clean'] .check {
-  opacity: 1;
+.layers {
+  stroke: var(--mu2);
+  stroke-width: 1.2;
 }
-[data-step='return'] .head {
-  animation: back 4s ease-in-out infinite;
+.rail {
+  stroke: var(--mu2);
+  stroke-width: 4;
+  stroke-linecap: round;
 }
-[data-step='return'] .blob {
+.head {
+  fill: var(--ac);
+}
+.tip {
+  fill: var(--mu);
+  transition: fill 0.8s;
+}
+.glow {
+  fill: var(--heat);
   opacity: 0;
+  transition: opacity 0.8s;
 }
-@keyframes lift {
-  0%,
-  15% {
-    transform: translate(0, 0);
+.filament {
+  stroke: var(--heat);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 21;
+  stroke-dashoffset: 21;
+}
+.x,
+.yz {
+  transition: transform 1.6s ease-in-out;
+}
+
+[data-stage='lifting'] .yz {
+  transform: translate(0, var(--up));
+}
+/* X first, then Y */
+[data-stage='homing'] .x {
+  transform: translateX(var(--home-x));
+}
+[data-stage='homing'] .yz {
+  transform: translate(var(--home-y));
+  transition-delay: 1.6s;
+}
+:is([data-stage='parking'], [data-stage='parked'], [data-stage='heating'], [data-stage='heated']) .x,
+:is([data-stage='primed'], [data-stage='countdown']) .x {
+  transform: translateX(var(--park-x));
+}
+:is([data-stage='parking'], [data-stage='parked'], [data-stage='heating'], [data-stage='heated']) .yz,
+:is([data-stage='primed'], [data-stage='countdown']) .yz {
+  transform: translate(var(--park-y));
+}
+/* back over the part first, down last */
+[data-stage='returning'] .yz {
+  animation: down 3.6s ease-in-out both;
+}
+@keyframes down {
+  from {
+    transform: translate(var(--park-y));
   }
-  40% {
-    transform: translate(0, -35px);
-  }
-  70%,
-  100% {
-    transform: translate(103px, -35px);
+  45%,
+  60% {
+    transform: translate(0, var(--up));
   }
 }
-@keyframes back {
-  0%,
-  15% {
-    transform: translate(103px, -35px);
-  }
-  55% {
-    transform: translate(0, -35px);
-  }
-  85%,
-  100% {
-    transform: translate(0, 0);
+
+:is([data-stage='warming'], [data-stage='heating'], [data-stage='heated']) .glow,
+:is([data-stage='primed'], [data-stage='countdown'], [data-stage='returning']) .glow {
+  opacity: 0.35;
+}
+:is([data-stage='warming'], [data-stage='heating'], [data-stage='heated']) .tip,
+:is([data-stage='primed'], [data-stage='countdown'], [data-stage='returning']) .tip {
+  fill: var(--heat);
+}
+:is([data-stage='heating'], [data-stage='heated'], [data-stage='primed']) .bed,
+:is([data-stage='countdown'], [data-stage='returning']) .bed {
+  stroke: var(--heat);
+}
+:is([data-stage='warming'], [data-stage='heating']) .glow {
+  animation: pulse 1.8s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.12;
   }
 }
-@keyframes clean {
+[data-stage='primed'] .filament {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.2s ease-in;
+}
+
+/* before the click: the whole movement, over and over */
+[data-stage='ready'] .x {
+  animation: show-x 8s ease-in-out infinite;
+}
+[data-stage='ready'] .yz {
+  animation: show-yz 8s ease-in-out infinite;
+}
+[data-stage='ready'].homes .x {
+  animation-name: show-x-home;
+}
+[data-stage='ready'].homes .yz {
+  animation-name: show-yz-home;
+}
+@keyframes show-x {
   0%,
-  25% {
-    opacity: 1;
+  30% {
+    transform: none;
   }
-  65%,
-  100% {
-    opacity: 0;
+  60%,
+  92% {
+    transform: translateX(var(--park-x));
+  }
+}
+@keyframes show-yz {
+  0%,
+  8% {
+    transform: none;
+  }
+  26%,
+  30% {
+    transform: translate(0, var(--up));
+  }
+  60%,
+  92% {
+    transform: translate(var(--park-y));
+  }
+}
+@keyframes show-x-home {
+  0%,
+  22% {
+    transform: none;
+  }
+  38%,
+  58% {
+    transform: translateX(var(--home-x));
+  }
+  78%,
+  94% {
+    transform: translateX(var(--park-x));
+  }
+}
+@keyframes show-yz-home {
+  0%,
+  6% {
+    transform: none;
+  }
+  18%,
+  38% {
+    transform: translate(0, var(--up));
+  }
+  54%,
+  58% {
+    transform: translate(var(--home-y));
+  }
+  78%,
+  94% {
+    transform: translate(var(--park-y));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .head,
-  .blob {
+  .pg * {
     animation: none !important;
-  }
-  [data-step='clearance'] .head {
-    transform: translate(0, -35px);
+    transition: none !important;
   }
 }
 </style>
