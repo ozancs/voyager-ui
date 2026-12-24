@@ -2918,4 +2918,12 @@ export default {
   "Open Filaload": "Abrir Filaload",
   "Filaload (filament path)": "Filaload (ruta del filamento)",
   "Filaload": "Filaload",
+ "Match other windows": "Igualar las otras ventanas",
+ "Match": "Igualar",
+ "Before match": "Antes de igualar",
+ "Each browser keeps its own dashboard. This gives the dashboard of this window to all the others.": "Cada navegador tiene su propio panel. Esto da el panel de esta ventana a todos los demás.",
+ "Every other browser, OrcaSlicer, tablet and phone gets the dashboard of this window. Their current layouts stay under Saved layouts in Customize.": "Los demás navegadores, OrcaSlicer, la tableta y el teléfono reciben el panel de esta ventana. Sus diseños actuales quedan en los diseños guardados de Personalizar.",
+ "Layout sent. Open windows take it over within a few seconds.": "Diseño enviado. Las ventanas abiertas lo aplican en unos segundos.",
+ "No other window has its own layout yet. New ones start with this one.": "Ninguna otra ventana tiene aún su propio diseño. Las nuevas empiezan con este.",
+ "The other windows have their own layouts back.": "Las otras ventanas han recuperado sus diseños.",
 }

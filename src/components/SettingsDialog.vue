@@ -39,6 +39,9 @@ import {
   exportSettingsBackup,
   importedDeviceLayouts,
   deviceLayout,
+  matchOtherWindows,
+  undoMatch,
+  layoutMatch,
   sharedLayoutSnapshot,
   restoreSharedLayout,
   printerName,
@@ -463,6 +466,28 @@ function toggleSensor(key, s) {
 }
 // ---- backup / restore / reset ----
 const confirmReset = ref(false);
+const askMatch = ref(false);
+const matching = ref(false);
+async function runMatch(undo) {
+  askMatch.value = false;
+  matching.value = true;
+  try {
+    if (undo) {
+      await undoMatch();
+      toast(t('The other windows have their own layouts back.'));
+    } else {
+      const n = await matchOtherWindows();
+      toast(
+        n
+          ? t('Layout sent. Open windows take it over within a few seconds.')
+          : t('No other window has its own layout yet. New ones start with this one.'),
+      );
+    }
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+  matching.value = false;
+}
 const restoreFile = ref(null);
 const pending = ref(null);
 // one file for every printer in the printer list (backupAll.js)
@@ -866,6 +891,34 @@ const consoleSample = (() => {
                 <button class="btn acc" @click="customize">
                   <Icon name="customize" :size="16" />{{ t('Customize') }}
                 </button>
+              </div>
+              <div class="rw">
+                <div class="k">
+                  <b>{{ t('Match other windows') }}</b
+                  ><span>{{
+                    askMatch
+                      ? t(
+                          'Every other browser, OrcaSlicer, tablet and phone gets the dashboard of this window. Their current layouts stay under Saved layouts in Customize.',
+                        )
+                      : t(
+                          'Each browser keeps its own dashboard. This gives the dashboard of this window to all the others.',
+                        )
+                  }}</span>
+                </div>
+                <div class="sync-actions">
+                  <template v-if="askMatch">
+                    <button class="btn" @click="askMatch = false">{{ t('Cancel') }}</button>
+                    <button class="btn acc" @click="runMatch(false)">{{ t('Match') }}</button>
+                  </template>
+                  <template v-else>
+                    <button v-if="layoutMatch" class="btn" :disabled="matching" @click="runMatch(true)">
+                      <Icon name="rot" :size="16" />{{ t('Undo') }}
+                    </button>
+                    <button class="btn" :disabled="matching || !state.settingsLoaded" @click="askMatch = true">
+                      <Icon name="copy" :size="16" />{{ t('Match other windows') }}
+                    </button>
+                  </template>
+                </div>
               </div>
               <div class="rw">
                 <div class="k">

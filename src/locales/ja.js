@@ -2918,4 +2918,12 @@ export default {
   "Open Filaload": "Filaloadを開く",
   "Filaload (filament path)": "Filaload（フィラメント経路）",
   "Filaload": "Filaload",
+ "Match other windows": "他のウィンドウを合わせる",
+ "Match": "合わせる",
+ "Before match": "合わせる前",
+ "Each browser keeps its own dashboard. This gives the dashboard of this window to all the others.": "ダッシュボードはブラウザーごとに別々です。このウィンドウのダッシュボードを他のすべてに適用します。",
+ "Every other browser, OrcaSlicer, tablet and phone gets the dashboard of this window. Their current layouts stay under Saved layouts in Customize.": "他のブラウザー、OrcaSlicer、タブレット、スマートフォンがこのウィンドウのダッシュボードになります。今のレイアウトはカスタマイズの保存済みレイアウトに残ります。",
+ "Layout sent. Open windows take it over within a few seconds.": "レイアウトを送信しました。開いているウィンドウには数秒で反映されます。",
+ "No other window has its own layout yet. New ones start with this one.": "独自のレイアウトを持つウィンドウはまだありません。新しいウィンドウはこのレイアウトで始まります。",
+ "The other windows have their own layouts back.": "他のウィンドウのレイアウトを元に戻しました。",
 }

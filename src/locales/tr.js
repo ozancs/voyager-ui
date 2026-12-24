@@ -2936,4 +2936,12 @@ export default {
   "Open Filaload": "Filaload'u aç",
   "Filaload (filament path)": "Filaload (filament yolu)",
   "Filaload": "Filaload",
+ "Match other windows": "Diğer pencereleri eşitle",
+ "Match": "Eşitle",
+ "Before match": "Eşitlemeden önce",
+ "Each browser keeps its own dashboard. This gives the dashboard of this window to all the others.": "Her tarayıcının kendi panosu var. Bu, bu penceredeki panoyu diğerlerinin hepsine verir.",
+ "Every other browser, OrcaSlicer, tablet and phone gets the dashboard of this window. Their current layouts stay under Saved layouts in Customize.": "Diğer tüm tarayıcılar, OrcaSlicer, tablet ve telefon bu pencerenin panosunu alır. Şu anki düzenleri Özelleştir içindeki kayıtlı düzenlerde kalır.",
+ "Layout sent. Open windows take it over within a few seconds.": "Düzen gönderildi. Açık pencereler birkaç saniye içinde alır.",
+ "No other window has its own layout yet. New ones start with this one.": "Henüz kendi düzeni olan başka pencere yok. Yeniler bu düzenle başlar.",
+ "The other windows have their own layouts back.": "Diğer pencereler kendi düzenlerine döndü.",
 }

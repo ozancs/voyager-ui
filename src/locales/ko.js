@@ -2918,4 +2918,12 @@ export default {
   "Open Filaload": "Filaload 열기",
   "Filaload (filament path)": "Filaload (필라멘트 경로)",
   "Filaload": "Filaload",
+ "Match other windows": "다른 창 맞추기",
+ "Match": "맞추기",
+ "Before match": "맞추기 전",
+ "Each browser keeps its own dashboard. This gives the dashboard of this window to all the others.": "브라우저마다 대시보드가 따로 있습니다. 이 창의 대시보드를 다른 모든 창에 적용합니다.",
+ "Every other browser, OrcaSlicer, tablet and phone gets the dashboard of this window. Their current layouts stay under Saved layouts in Customize.": "다른 모든 브라우저, OrcaSlicer, 태블릿, 휴대폰이 이 창의 대시보드를 받습니다. 현재 레이아웃은 사용자 지정의 저장된 레이아웃에 남습니다.",
+ "Layout sent. Open windows take it over within a few seconds.": "레이아웃을 보냈습니다. 열려 있는 창에는 몇 초 안에 적용됩니다.",
+ "No other window has its own layout yet. New ones start with this one.": "아직 자체 레이아웃이 있는 다른 창이 없습니다. 새 창은 이 레이아웃으로 시작합니다.",
+ "The other windows have their own layouts back.": "다른 창의 레이아웃을 되돌렸습니다.",
 }

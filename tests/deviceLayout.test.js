@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { pickLayout, withOwnLayout, toStored, fitToDevice, sameBrowserId, browserSig } from '../src/deviceLayout';
+import {
+  pickLayout,
+  withOwnLayout,
+  toStored,
+  fitToDevice,
+  sameBrowserId,
+  browserSig,
+  matchedRecord,
+} from '../src/deviceLayout';
 
 const KEYS = ['layout', 'layoutWidths', 'hiddenCards'];
 const DEF = { layout: null, layoutWidths: null, hiddenCards: [] };
@@ -106,5 +114,32 @@ describe('browserSig', () => {
     expect(browserSig(nav, scr)).toBe(browserSig({ ...nav }, { ...scr }));
     expect(browserSig(nav, scr)).not.toBe(browserSig({ ...nav, userAgent: 'Other' }, scr));
     expect(browserSig(nav, scr)).not.toBe(browserSig(nav, { width: 1280, height: 800 }));
+  });
+});
+
+describe('match other windows', () => {
+  const def = { layout: null, layoutWidths: null, mobileOrder: null };
+  const snap = { layout: [{ i: 'temps', w: 4 }], layoutWidths: { idle: 1900 }, mobileOrder: null };
+  const entry = {
+    name: 'Phone',
+    t: 1,
+    sig: 's',
+    data: { layout: [{ i: 'temps', w: 12 }], mobileOrder: ['webcam'], layoutBackups: [{ t: 1, label: 'x', data: {} }] },
+  };
+
+  it('puts the layout in, keeps the old one as a saved layout and forgets the width', () => {
+    const r = matchedRecord(entry, snap, ['mobileOrder'], def, 50);
+    expect(r).toMatchObject({ name: 'Phone', sig: 's', t: 50, matched: 50 });
+    expect(r.data.layout).toEqual(snap.layout);
+    expect(r.data.layoutWidths).toBe(null);
+    expect(r.data.layoutBackups.map((b) => b.label)).toEqual(['Before match', 'x']);
+    expect(r.data.layoutBackups[0].data.layout[0].w).toBe(12);
+    expect(entry.data.layout[0].w).toBe(12);
+  });
+
+  it('copies the phone arrangement only when this window has one', () => {
+    expect(matchedRecord(entry, snap, ['mobileOrder'], def).data.mobileOrder).toEqual(['webcam']);
+    const mine = { ...snap, mobileOrder: ['temps'] };
+    expect(matchedRecord(entry, mine, ['mobileOrder'], def).data.mobileOrder).toEqual(['temps']);
   });
 });

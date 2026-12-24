@@ -2918,4 +2918,12 @@ export default {
   "Open Filaload": "打开 Filaload",
   "Filaload (filament path)": "Filaload（耗材路径）",
   "Filaload": "Filaload",
+ "Match other windows": "同步到其他窗口",
+ "Match": "同步",
+ "Before match": "同步之前",
+ "Each browser keeps its own dashboard. This gives the dashboard of this window to all the others.": "每个浏览器都有自己的仪表盘。此操作会把本窗口的仪表盘应用到其他所有窗口。",
+ "Every other browser, OrcaSlicer, tablet and phone gets the dashboard of this window. Their current layouts stay under Saved layouts in Customize.": "其他所有浏览器、OrcaSlicer、平板和手机都会使用本窗口的仪表盘。它们当前的布局会保留在自定义的已保存布局中。",
+ "Layout sent. Open windows take it over within a few seconds.": "布局已发送。打开的窗口会在几秒内应用。",
+ "No other window has its own layout yet. New ones start with this one.": "还没有其他窗口有自己的布局。新窗口将以此布局开始。",
+ "The other windows have their own layouts back.": "其他窗口已恢复各自的布局。",
 }

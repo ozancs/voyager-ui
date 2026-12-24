@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.99
+
+- Settings > Dashboard > Match other windows: gives the dashboard of this window to every other browser, OrcaSlicer, tablet and phone. Open windows take it over within a few seconds, each keeps its old layout under Saved layouts, and Undo puts them all back.
+- Machine page: the left column is wider only while a file is open in the editor, and the open folder is kept when Moonraker is away for a moment.
+
 ## 0.38.98
 
 - Filaload (filament loader): on printers that have it, its panel is a page under Lightspeed, and a dashboard card shows the filament path. Click a gate, a tube or the toolhead there to load, unload, preload, eject or choose a spool.

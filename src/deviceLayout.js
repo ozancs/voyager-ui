@@ -70,6 +70,20 @@ export function toStored(shown, shared, device, keys, now = Date.now()) {
   return v;
 }
 
+// "Match other windows": another device's record with this window's layout put in it. What it showed goes to its own
+// saved layouts, the widths are forgotten so it fits its own screen, and `matched` tells a window that is open right
+// now to take it over. Phone settings never arranged in this window (still the defaults) leave the other device's alone.
+export function matchedRecord(entry, snapshot, phoneKeys, defaults, now = Date.now()) {
+  const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  const { layoutBackups, ...old } = compactLayoutHistory(clone(entry?.data)) || {};
+  const data = clone(snapshot);
+  delete data.layoutBackups;
+  data.layoutWidths = null;
+  for (const k of phoneKeys) if (same(snapshot[k], defaults[k])) data[k] = old[k] ?? clone(defaults[k]);
+  data.layoutBackups = [{ t: now, label: 'Before match', data: old }, ...(layoutBackups || [])].slice(0, 5);
+  return { ...entry, t: now, matched: now, data };
+}
+
 // The same browser on another address. A browser keeps its device id per address (localStorage belongs to an
 // origin), so a printer opened through another printer's page (Voyager's printer switch) and at its own address
 // counts as two devices, each with its own layout. Each record therefore carries a signature of the browser (sig:

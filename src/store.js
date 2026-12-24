@@ -25,8 +25,10 @@ import {
   compactStoredHistories,
   sameBrowserId,
   browserSig,
+  matchedRecord,
 } from './deviceLayout';
 import {
+  LAYOUT_NAMESPACE,
   readDeviceLayouts,
   readStoredSettings,
   writeDeviceLayout,
@@ -448,6 +450,78 @@ export function importedDeviceLayouts(layouts) {
 export async function restoreDeviceLayouts(layouts) {
   return applyDeviceLayouts(api, importedDeviceLayouts(layouts));
 }
+
+// ---------- Settings > Dashboard > Match other windows ----------
+const PHONE_KEYS = [
+  'mobileOrder',
+  'mobileHidden',
+  'mobileExtra',
+  'stripPhoneHidden',
+  'stripPhoneShown',
+  'stripPhoneOrder',
+  'bottomNavOrder',
+];
+export const layoutMatch = ref(null); // what the last match replaced, for Undo
+// this window's layout for every browser that has one of its own, and for browsers opened later (the shared layout)
+export async function matchOtherWindows() {
+  const { [deviceInfo.id]: own, ...others } = await readDeviceLayouts(api);
+  const snap = layoutSnapshot();
+  const defaults = DEFAULT_SETTINGS();
+  const now = Date.now();
+  const changes = {};
+  for (const [id, entry] of Object.entries(others))
+    if (entry?.data) changes[id] = matchedRecord(entry, snap, PHONE_KEYS, defaults, now);
+  const shared = sharedLayoutSnapshot();
+  layoutMatch.value = { layouts: Object.fromEntries(Object.keys(changes).map((id) => [id, others[id]])), shared };
+  await applyDeviceLayouts(api, changes);
+  restoreSharedLayout({ ...snap, layoutBackups: shared.layoutBackups });
+  saveSettings();
+  return Object.keys(changes).length;
+}
+export async function undoMatch() {
+  const m = layoutMatch.value;
+  if (!m) return;
+  const now = Date.now();
+  await applyDeviceLayouts(
+    api,
+    Object.fromEntries(Object.entries(m.layouts).map(([id, e]) => [id, { ...e, t: now, matched: now }])),
+  );
+  restoreSharedLayout(m.shared);
+  saveSettings();
+  layoutMatch.value = null;
+}
+// The other side: Moonraker does not announce database changes, so an open window looks at the time of its own record
+// (one number) now and then, and before it saves, or its older copy would go over the layout it was just given.
+let ownT = null; // that time as this window last read or wrote it, null: no record yet
+let ownMatched = null;
+let matchBusy = false;
+function seenOwnRecord(rec) {
+  ownT = rec?.t ?? null;
+  ownMatched = rec?.matched ?? null;
+}
+async function takeMatchedLayout() {
+  if (phonePreview || matchBusy || ownT == null || !state.connected || !state.settingsLoaded || state.editDash)
+    return false;
+  matchBusy = true;
+  try {
+    const get = async (key) => (await api.call('server.database.get_item', { namespace: LAYOUT_NAMESPACE, key })).value;
+    if ((await get(deviceInfo.id + '.t')) === ownT) return false;
+    const rec = await get(deviceInfo.id);
+    if (state.editDash || !state.settingsLoaded) return false;
+    const known = ownMatched;
+    seenOwnRecord(rec);
+    if (!rec?.data || !rec.matched || rec.matched === known) return false;
+    const defaults = DEFAULT_SETTINGS();
+    for (const k of LAYOUT_KEYS) state.settings[k] = JSON.parse(JSON.stringify(rec.data[k] ?? defaults[k] ?? null));
+    return true;
+  } catch {
+    return false;
+  } finally {
+    matchBusy = false;
+  }
+}
+setInterval(() => !document.hidden && takeMatchedLayout(), 10000);
+document.addEventListener('visibilitychange', () => !document.hidden && takeMatchedLayout());
 
 export const state = reactive({
   connected: false,
@@ -1446,8 +1520,12 @@ export function saveSettings() {
   lsSet(APP + '-settings', value); // the local copy is written at once, the DB write is debounced
   saveTimer = setTimeout(async () => {
     try {
+      // a layout this window was given meanwhile is taken over first; that change saves again
+      if (await takeMatchedLayout()) return;
+      if (!state.settingsLoaded || version !== saveVersion) return;
       const v = forStorage(state.settings);
       await writeDeviceLayout(api, deviceInfo.id, v.deviceLayouts[deviceInfo.id]);
+      seenOwnRecord(v.deviceLayouts[deviceInfo.id]);
       if (!state.settingsLoaded || version !== saveVersion) return;
       delete v.deviceLayouts; // never write other browsers' records through the shared settings
       v.migratedCarbon = true;
@@ -1522,6 +1600,7 @@ async function loadSettings() {
   state.settingsLoaded = true;
   // a layout saved before browsers were signed gets this browser's signature, so other addresses can find it
   const own = cur?.deviceLayouts?.[deviceInfo.id];
+  seenOwnRecord(own);
   if (own?.data && own.sig !== deviceInfo.sig)
     writeDeviceLayout(api, deviceInfo.id, { ...own, sig: deviceInfo.sig }).catch(() => {});
 }

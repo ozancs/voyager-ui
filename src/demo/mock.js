@@ -2342,6 +2342,10 @@ function baseHandle(m) {
           ),
         };
       const k = p.namespace + '/' + p.key;
+      // "record.field": one field of a record, as Moonraker answers it
+      const [rec, field] = String(p.key).split('.');
+      if (!db[k] && field && db[p.namespace + '/' + rec]?.[field] !== undefined)
+        return { value: db[p.namespace + '/' + rec][field] };
       if (!db[k]) throw { code: 404, message: "Namespace '" + p.namespace + "' not found" };
       return { value: db[k] };
     }

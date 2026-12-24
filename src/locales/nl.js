@@ -2918,4 +2918,12 @@ export default {
   "Open Filaload": "Filaload openen",
   "Filaload (filament path)": "Filaload (filamentpad)",
   "Filaload": "Filaload",
+ "Match other windows": "Andere vensters gelijkmaken",
+ "Match": "Gelijkmaken",
+ "Before match": "Voor het gelijkmaken",
+ "Each browser keeps its own dashboard. This gives the dashboard of this window to all the others.": "Elke browser heeft een eigen dashboard. Hiermee krijgen alle andere het dashboard van dit venster.",
+ "Every other browser, OrcaSlicer, tablet and phone gets the dashboard of this window. Their current layouts stay under Saved layouts in Customize.": "Alle andere browsers, OrcaSlicer, tablet en telefoon krijgen het dashboard van dit venster. Hun huidige indelingen blijven bij de opgeslagen indelingen in Aanpassen.",
+ "Layout sent. Open windows take it over within a few seconds.": "Indeling verzonden. Open vensters nemen die binnen enkele seconden over.",
+ "No other window has its own layout yet. New ones start with this one.": "Nog geen ander venster heeft een eigen indeling. Nieuwe beginnen met deze.",
+ "The other windows have their own layouts back.": "De andere vensters hebben hun eigen indeling terug.",
 }

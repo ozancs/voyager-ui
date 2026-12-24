@@ -2908,5 +2908,13 @@
   "{n} / {of} at inlet",
   "Sensors offline",
   "Open Filaload",
-  "Print cancelled: {file}"
+  "Print cancelled: {file}",
+  "The other windows have their own layouts back.",
+  "Layout sent. Open windows take it over within a few seconds.",
+  "No other window has its own layout yet. New ones start with this one.",
+  "Match other windows",
+  "Every other browser, OrcaSlicer, tablet and phone gets the dashboard of this window. Their current layouts stay under Saved layouts in Customize.",
+  "Each browser keeps its own dashboard. This gives the dashboard of this window to all the others.",
+  "Match",
+  "Before match"
 ]
