@@ -283,10 +283,10 @@
     "warnings": [],
     "blocker": {
      "code": "position_lost",
-     "text": "An older Phoenix version was moving the head when Klipper stopped, so its X and Y position is unknown, and X and Y cannot be homed. Allow homing with home_xy: True in [phoenix] or PHOENIX_HOME_XY MODE=G28 CONFIRM=1, or discard this recovery."
+     "text": "An older Phoenix version was moving the head when Klipper stopped, so its X and Y position is unknown, and X and Y cannot be homed. If X/Y homing was switched off, allow it (home_xy: True in [phoenix], or PHOENIX_HOME_XY MODE=G28 CONFIRM=1). Otherwise discard this recovery."
     },
     "autopilot_available": false,
-    "autopilot_reason": "An older Phoenix version was moving the head when Klipper stopped, so its X and Y position is unknown, and X and Y cannot be homed. Allow homing with home_xy: True in [phoenix] or PHOENIX_HOME_XY MODE=G28 CONFIRM=1, or discard this recovery.",
+    "autopilot_reason": "An older Phoenix version was moving the head when Klipper stopped, so its X and Y position is unknown, and X and Y cannot be homed. If X/Y homing was switched off, allow it (home_xy: True in [phoenix], or PHOENIX_HOME_XY MODE=G28 CONFIRM=1). Otherwise discard this recovery.",
     "autopilot_reason_code": "blocked",
     "temps": {
      "nozzle": {
@@ -321,7 +321,7 @@
    "filename": "print.gcode",
    "file_size": 106091,
    "reason": "unclean_shutdown",
-   "error": "An older Phoenix version was moving the head when Klipper stopped, so its X and Y position is unknown, and X and Y cannot be homed. Allow homing with home_xy: True in [phoenix] or PHOENIX_HOME_XY MODE=G28 CONFIRM=1, or discard this recovery.",
+   "error": "An older Phoenix version was moving the head when Klipper stopped, so its X and Y position is unknown, and X and Y cannot be homed. If X/Y homing was switched off, allow it (home_xy: True in [phoenix], or PHOENIX_HOME_XY MODE=G28 CONFIRM=1). Otherwise discard this recovery.",
    "profile_ready": true,
    "checks": {
     "bed_attached": false,
