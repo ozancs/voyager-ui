@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.100
+
+- Phoenix recovery (Phoenix 0.5 and newer): a new window with one button per step. Choose Guided or Auto pilot, tick two checks, then Lift and home, Heat, Prime and Start printing; each step turns green when it is done and opens the next. Auto pilot does all of it after one confirmation, without priming, and counts down before it prints so that you can pick off ooze. Warnings and the reason a print cannot be recovered are shown in plain words, and nothing has to be typed in the console. Printers with an older Phoenix keep the old window.
+- Phoenix card: says when something is not being recorded during a print.
+
 ## 0.38.99
 
 - Settings > Dashboard > Match other windows: gives the dashboard of this window to every other browser, OrcaSlicer, tablet and phone. Open windows take it over within a few seconds, each keeps its old layout under Saved layouts, and Undo puts them all back.
