@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { readSnapshots } from './phoenixSnapshots';
 
 vi.mock('../src/store', () => ({
   state: {},
@@ -10,10 +12,30 @@ vi.mock('../src/store', () => ({
   unnotify: vi.fn(),
 }));
 vi.mock('../src/printers', () => ({ currentHost: () => '' }));
-vi.mock('../src/i18n', () => ({ t: (s) => s }));
+vi.mock('../src/i18n', () => ({
+  t: (s, values = {}) => s.replace(/\{(\w+)\}/g, (whole, name) => values[name] ?? whole),
+}));
 
-const { checkCommand, canRecovery, recoverCommand, stageCommand, primeCommand, recoverySteps } =
-  await import('../src/phoenix.js');
+const {
+  checkCommand,
+  selectCommand,
+  canRecovery,
+  recoverCommand,
+  stageCommand,
+  primeCommand,
+  recoverySteps,
+  recoveryScreen,
+  recoveryWarnings,
+  warningText,
+  blockerText,
+  autopilotReason,
+  errorText,
+  recordingNotes,
+  homesXY,
+  heatingPart,
+  canDiscard,
+  phoenixView,
+} = await import('../src/phoenix.js');
 const { PHOENIX_FIXTURES } = await import('../src/demo/phoenixFixtures.js');
 const { phoenixSim } = await import('../src/demo/phoenixSim.js');
 
@@ -90,6 +112,148 @@ describe('Phoenix recovery steps', () => {
   });
 });
 
+// The sentences are the ones in phoenix_recovery.py, phoenix_restore.py and phoenix_homing.py
+describe('Phoenix warnings, blockers and errors', () => {
+  const w = (code, text) => warningText({ code, text });
+  it('keeps the names and numbers of the module', () => {
+    expect(w('config_changed', 'Changed since the saved print: [printer], [stepper_x].').detail).toBe(
+      '[printer], [stepper_x]',
+    );
+    expect(w('config_changed', 'This record is from an old Phoenix version and cannot show whether …')).toEqual({
+      text: 'This record is from an older Phoenix. It cannot show whether the printer settings changed.',
+      detail: '',
+    });
+    expect(w('accessory_missing', 'No longer on this printer, so not restored: heater_generic x, fan.').detail).toBe(
+      'heater_generic x, fan',
+    );
+    expect(
+      w('exclusion_skipped', 'Excluded objects that cannot be excluded again and will be printed: a_1.').detail,
+    ).toBe('a_1');
+    expect(w('heater_slow', 'heater_generic c did not reach 60 C in 10 minutes. The print …').detail).toBe(
+      'heater_generic c',
+    );
+    expect(
+      w('clearance_reduced', 'Close to the top of the Z travel: the nozzle passes only 1.4 mm above …').text,
+    ).toContain('only 1.4 mm');
+    expect(w('lift_interrupted', 'Klipper restarted … The print may continue up to 5.0 mm too high.').text).toContain(
+      'up to 5.0 mm',
+    );
+    expect(w('state_partial', 'The setting of pressure advance could not be restored.').detail).toBe(
+      'pressure advance',
+    );
+    const rest = 'The saved position is used, so do not move the head.';
+    for (const [why, detail] of [
+      [' (home_xy: False)', 'home_xy: False'],
+      [', as chosen with PHOENIX_HOME_XY', 'as chosen with PHOENIX_HOME_XY'],
+      [
+        ', because your homing macro runs M84 and X/Y are sensorless',
+        'because your homing macro runs M84 and X/Y are sensorless',
+      ],
+    ])
+      expect(w('xy_not_homed', `X and Y are not homed${why}. ${rest}`).detail).toBe(detail);
+  });
+  it('shows the text of a code it does not know', () => {
+    expect(w('new_code', 'Something new.')).toEqual({ text: 'Something new.', detail: '' });
+    expect(w('constructor', 'x').text).toBe('x');
+    expect(blockerText({ code: 'new_code', text: 'Stop.' }).text).toBe('Stop.');
+  });
+  it('says what a blocker is about', () => {
+    const b = (code, text) => blockerText({ code, text });
+    expect(b('file_missing', 'a b.gcode is no longer on the printer.').detail).toBe('a b.gcode');
+    expect(b('file_missing', 'The G-code file cannot be read: no access.').detail).toBe('no access');
+    expect(b('file_changed', 'a.gcode is not the file that was being printed.').detail).toBe('a.gcode');
+    expect(b('no_room', 'There is not enough Z travel left to lift the nozzle: only 0.40 mm above …').text).toContain(
+      'only 0.40 mm',
+    );
+    expect(b('out_of_range', 'The saved X position (310.00) is outside the travel limits …').detail).toBe(
+      'X position (310.00)',
+    );
+    expect(b('z_changed', 'XY homing lowered Z.').detail).toBe('XY homing lowered Z.');
+  });
+  it('explains why Auto pilot is off', () => {
+    const position = { code: 'z_unheld', text: 'The motors were off.', position: true };
+    const other = { code: 'xy_not_homed', text: 'X and Y are not homed (home_xy: False). The …', position: true };
+    expect(autopilotReason({ autopilot_available: true })).toBe('');
+    expect(autopilotReason({ warnings: [position, other], autopilot_reason: other.text })).toMatch(/^X and Y are not/);
+    expect(autopilotReason({ autopilot_reason: 'Phoenix is still checking the saved print.' })).toContain('checking');
+    expect(autopilotReason({ blocker: { code: 'print_running', text: 'x' }, autopilot_reason: 'x' })).toMatch(
+      /^Another/,
+    );
+    expect(autopilotReason({ autopilot_reason: 'New reason.' })).toBe('New reason.');
+    expect(errorText('The target of heater_bed was lowered, so Phoenix stopped waiting.')).toContain('heater_bed');
+    expect(errorText('Anything else')).toBe('Anything else');
+  });
+  it('homes X and Y unless the status or a warning says otherwise', () => {
+    const at = (home_xy, ...codes) => homesXY({ home_xy, recovery: { warnings: codes.map((code) => ({ code })) } });
+    expect([at('g28'), at('macro', 'z_unheld', 'lift_interrupted')]).toEqual([true, true]);
+    expect([at('off'), at('g28', 'xy_not_homed'), at('g28', 'xy_uncertain')]).toEqual([false, false, false]);
+  });
+  it('shows during the steps what the person at the printer needs', () => {
+    const recovery = {
+      stage: 'heating',
+      warnings: ['config_changed', 'heater_slow', 'storage_failed', 'z_unheld'].map((code) => ({
+        code,
+        text: '',
+        position: code === 'z_unheld',
+      })),
+    };
+    const codes = (stage, phase) => recoveryWarnings({ phase, recovery: { ...recovery, stage } }).map((x) => x.code);
+    expect(codes('offer', 'detected')).toHaveLength(4);
+    expect(codes('heating', 'heating')).toEqual(['heater_slow', 'storage_failed', 'z_unheld']);
+    expect(codes('resumed', 'recording')).toEqual(['z_unheld']);
+  });
+});
+
+describe('Phoenix without a recovery', () => {
+  it('has a screen for every phase, also when `recovery` is null', () => {
+    const at = (phase) => recoveryScreen({ api_version: 1, phase, recovery: null });
+    expect(['idle', 'starting', 'recording', 'blocked', 'detected', undefined].map(at)).toEqual([
+      'none',
+      'starting',
+      'recording',
+      'attention',
+      'none',
+      'none',
+    ]);
+    expect(recoveryScreen({})).toBe('none');
+    expect(recoveryWarnings({ phase: 'idle', recovery: null })).toEqual([]);
+  });
+  it('offers Discard only when the printer takes it', () => {
+    const at = (stage, more) => ({ phase: 'detected', recovery: { stage }, ...more });
+    expect(['offer', 'ready', 'heating', 'countdown'].every((s) => canDiscard(at(s), false))).toBe(true);
+    expect(canDiscard(at('lifting'), false) || canDiscard(at('returning'), false)).toBe(false);
+    expect(canDiscard(at('resumed', { phase: 'recording' }), false)).toBe(false);
+    expect(canDiscard(at('heated', { busy: true }), false)).toBe(false);
+    expect(canDiscard({ phase: 'blocked', recovery: null }, true)).toBe(false);
+    expect(canDiscard({ phase: 'blocked', recovery: null }, false)).toBe(true);
+    expect(canDiscard({ phase: 'idle', recovery: null }, false)).toBe(false);
+  });
+  it('shows on the card what is not recorded, one line per reason', () => {
+    const notes = (recording_warning) => recordingNotes({ recording_warning });
+    expect(notes(null)).toEqual([]);
+    expect(notes(PHOENIX_FIXTURES['recording-warning'].recording_warning)).toHaveLength(2);
+    // the reason inside is free text and does not add lines
+    expect(notes('Checkpoints cannot be saved: bed tilt correction. Phoenix keeps trying.')).toHaveLength(1);
+    expect(notes('Something new.')).toEqual(['Something new.']);
+    const view = (phase) =>
+      phoenixView({ phase, recording_warning: 'Recording has not started yet: x. Phoenix keeps trying.' });
+    expect(view('starting')).toMatchObject({
+      tone: 'ac',
+      notes: ['Recording has not started yet. Phoenix keeps trying.'],
+    });
+    expect(view('recording').tone).toBe('ok');
+  });
+  it('names the part of the heating', () => {
+    const at = (bed, nozzleTarget, chamber = 40) =>
+      heatingPart({
+        nozzle: { current: 150, target: nozzleTarget, saved: 240 },
+        bed: { current: bed, target: 80, saved: 80 },
+        extras: [{ current: chamber, target: 40, saved: 40 }],
+      });
+    expect([at(50, 150), at(80, 150, 20), at(79, 150), at(80, 240)]).toEqual(['bed', 'bed', 'soak', 'nozzle']);
+  });
+});
+
 // the demo printer is what the wizard is reviewed against, so its flow is checked from the offer to the print
 describe('Phoenix recovery on the demo printer', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -103,12 +267,20 @@ describe('Phoenix recovery on the demo printer', () => {
       print_stats: { state: 'error' },
     };
     const seen = [];
+    const statuses = [];
     const pushStatus = (o) => {
       for (const [k, v] of Object.entries(o)) Object.assign(st[k], v);
-      const stage = st.phoenix.recovery.stage;
-      if (seen.at(-1) !== stage) seen.push(stage);
+      const stage = st.phoenix.recovery?.stage;
+      if (stage && seen.at(-1) !== stage) seen.push(stage);
+      if (stage && o.phoenix) statuses.push(structuredClone(st.phoenix));
     };
-    return { st, seen, send: phoenixSim(st, { pushStatus, emitLines: () => {} }), r: () => st.phoenix.recovery };
+    return {
+      st,
+      seen,
+      statuses,
+      send: phoenixSim(st, { pushStatus, emitLines: () => {} }),
+      r: () => st.phoenix.recovery,
+    };
   };
   it('walks the guided steps', async () => {
     const { st, seen, send, r } = printer('recover');
@@ -135,7 +307,7 @@ describe('Phoenix recovery on the demo printer', () => {
   it('runs Auto pilot to the print, and Cancel hands over to Guided', async () => {
     const auto = printer('recover');
     auto.send(recoverCommand(auto.st.phoenix, 'auto', true));
-    await vi.advanceTimersByTimeAsync(80000);
+    await vi.advanceTimersByTimeAsync(100000);
     expect(auto.r().stage).toBe('resumed');
     expect(auto.seen).toContain('countdown');
     expect(auto.seen).not.toContain('primed');
@@ -155,7 +327,8 @@ describe('Phoenix recovery on the demo printer', () => {
     expect(st.phoenix.recovery.stage).toBe('warming');
     send('PHOENIX_DISCARD CONFIRM=1');
     await vi.advanceTimersByTimeAsync(60000);
-    expect(st.phoenix.phase).toBe('idle');
+    expect(st.phoenix).toMatchObject({ phase: 'idle', recovery: null, job_id: null, checkpoints: [] });
+    expect(() => send('PHOENIX_LIFT')).toThrow();
   });
   it('does not home when the printer cannot, and does not offer Auto pilot then', async () => {
     const { st, seen, send } = printer('recover-nohome');
@@ -167,5 +340,130 @@ describe('Phoenix recovery on the demo printer', () => {
     await vi.advanceTimersByTimeAsync(30000);
     expect(seen).toContain('parked');
     expect(seen).not.toContain('homing');
+  });
+  const guided = (p) => {
+    p.send(recoverCommand(p.st.phoenix, 'guided'));
+    p.send(checkCommand('part_attached', true));
+    p.send(checkCommand('path_clear', true));
+  };
+  it('heats the nozzle last', async () => {
+    const p = printer('recover');
+    guided(p);
+    p.send('PHOENIX_LIFT');
+    await vi.advanceTimersByTimeAsync(30000);
+    p.send('PHOENIX_HEAT');
+    while (p.st.extruder.target < 240) {
+      expect(p.st.extruder.target).toBe(150);
+      await vi.advanceTimersByTimeAsync(500);
+    }
+    expect(p.st.heater_bed.temperature).toBeGreaterThanOrEqual(78);
+    expect(p.st['heater_generic chamber'].temperature).toBeGreaterThanOrEqual(38);
+    expect(p.r().stage).toBe('heating');
+  });
+  it('ends a wait when a heater is lowered, in the stage before it', async () => {
+    const p = printer('recover');
+    guided(p);
+    p.send('PHOENIX_LIFT');
+    p.st.heater_bed.target = 0;
+    await vi.advanceTimersByTimeAsync(500);
+    expect(p.r().stage).toBe('ready');
+    expect(p.st.phoenix.error).toContain('heater_bed');
+
+    const auto = printer('recover');
+    auto.send(recoverCommand(auto.st.phoenix, 'auto', true));
+    while (auto.r().stage !== 'countdown') await vi.advanceTimersByTimeAsync(500);
+    auto.st.extruder.target = 100;
+    await vi.advanceTimersByTimeAsync(500);
+    expect(auto.r()).toMatchObject({ stage: 'parked', mode: 'guided', heated: false, countdown: null });
+  });
+  it('asks for both checks again after another resume point was picked', async () => {
+    const p = printer('recover');
+    guided(p);
+    p.send(selectCommand(1));
+    expect(p.r()).toMatchObject({ stage: 'checks', autopilot_available: false });
+    expect(p.r().checklist.some((c) => c.checked)).toBe(false);
+    expect(autopilotReason(p.r())).toContain('still checking');
+    await vi.advanceTimersByTimeAsync(500);
+    expect(p.r().autopilot_available).toBe(true);
+    expect(() => p.send(selectCommand(3))).toThrow(); // a lower layer
+  });
+  it('waits while another print runs', async () => {
+    const p = printer('recover');
+    p.st.print_stats.state = 'printing';
+    await vi.advanceTimersByTimeAsync(500);
+    expect(p.st.phoenix.phase).toBe('blocked');
+    expect(p.r().blocker.code).toBe('print_running');
+    expect(phoenixView(p.st.phoenix).tone).toBe('mu');
+    p.st.print_stats.state = 'complete';
+    await vi.advanceTimersByTimeAsync(500);
+    expect(p.st.phoenix).toMatchObject({ phase: 'detected', error: null });
+  });
+  it('stays at resumed until the recovered print ends', async () => {
+    const p = printer('recover');
+    p.send(recoverCommand(p.st.phoenix, 'auto', true));
+    await vi.advanceTimersByTimeAsync(200000);
+    expect(recoveryScreen(p.st.phoenix)).toBe('running');
+    p.st.print_stats.state = 'complete';
+    await vi.advanceTimersByTimeAsync(500);
+    expect(p.st.phoenix).toMatchObject({ phase: 'idle', recovery: null });
+  });
+  it('is parked where the lift ended without a park point, and heats before it resumes when needed', async () => {
+    const p = printer('recover-nopark');
+    guided(p);
+    p.send('PHOENIX_LIFT');
+    await vi.advanceTimersByTimeAsync(30000);
+    expect(p.st.phoenix.plan.park.slice(0, 2)).toEqual(p.st.phoenix.assumed_position.slice(0, 2));
+    p.send('PHOENIX_RESUME CLEANED=1 PATH_CLEAR=1');
+    expect(p.r().stage).toBe('heating');
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(p.r().stage).toBe('resumed');
+  });
+
+  // everything that follows from the stage has to be what the real module reports at the same stage
+  it('reports each stage like the module', async () => {
+    const shape = ({ recovery: r, ...s }) => ({
+      phase: s.phase,
+      busy: s.busy,
+      recovery_available: s.recovery_available,
+      plan: s.plan === null ? null : Object.keys(s.plan).sort(),
+      checks: Object.values(s.checks).filter(Boolean).length,
+      ticked: r.checklist.filter((c) => c.checked).length,
+      can: r.can,
+      heated: r.heated,
+      primed: r.primed,
+      keys: Object.keys(r).sort(),
+    });
+    const key = ({ busy, recovery: r }) =>
+      [r.mode, r.stage, busy, r.primed, r.checklist.filter((c) => c.checked).length].join(' ');
+    const directory = fileURLToPath(new URL('./fixtures/phoenix', import.meta.url));
+    const real = new Map(
+      readSnapshots(directory)
+        .filter(({ name, status: s }) => /^(guided|autopilot)\.json/.test(name) && s.recovery)
+        // Phoenix leaves Auto pilot for a moment when the recovered print ends
+        .filter(({ name, status: s }) => !(name.startsWith('autopilot') && s.recovery.mode === 'guided'))
+        .map(({ status: s }) => [key(s), shape(s)]),
+    );
+    const p = printer('recover');
+    guided(p);
+    p.send('PHOENIX_LIFT');
+    await vi.advanceTimersByTimeAsync(30000);
+    p.send('PHOENIX_HEAT');
+    await vi.advanceTimersByTimeAsync(60000);
+    for (const length of [10, -2]) {
+      p.send(primeCommand(p.st.phoenix, length));
+      await vi.advanceTimersByTimeAsync(3000);
+    }
+    p.send('PHOENIX_RESUME');
+    await vi.advanceTimersByTimeAsync(10000);
+    const auto = printer('recover');
+    auto.send(recoverCommand(auto.st.phoenix, 'auto', true));
+    await vi.advanceTimersByTimeAsync(200000);
+    const compared = new Set();
+    for (const s of [...p.statuses, ...auto.statuses]) {
+      if (!real.has(key(s))) continue;
+      expect(shape(s), key(s)).toEqual(real.get(key(s)));
+      compared.add(key(s));
+    }
+    expect([...real.keys()].filter((k) => !compared.has(k) && !k.startsWith(' offer'))).toEqual([]);
   });
 });

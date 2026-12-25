@@ -6,9 +6,10 @@
 import { ref, computed, watch } from 'vue';
 import Modal from './Modal.vue';
 import Icon from './Icon.vue';
+import PhoenixNotes from './PhoenixNotes.vue';
 import PhoenixGuide from './PhoenixGuide.vue';
 import PhoenixWizardLegacy from './PhoenixWizardLegacy.vue';
-import { state, gcode, fmtDate, fmtClock, prettyName } from '../store';
+import { state, gcode, isPrinting, fmtDate, fmtClock, prettyName } from '../store';
 import {
   ph,
   hasRecovery,
@@ -20,6 +21,15 @@ import {
   stageCommand,
   primeCommand,
   recoverySteps,
+  recoveryScreen,
+  recoveryWarnings,
+  homesXY,
+  heatingPart,
+  blockerText,
+  autopilotReason,
+  errorText,
+  canDiscard,
+  otherPrintRuns,
   DISCARD,
 } from '../phoenix';
 import { t } from '../i18n';
@@ -52,55 +62,32 @@ const canCancel = computed(() => online.value && canRecovery(p.value, 'cancel'))
 
 // ---- what is on screen ----
 const autoAsked = ref(false); // Auto pilot was picked and waits for its one confirmation
-watch(stage, () => (autoAsked.value = false));
+watch([stage, () => r.value.autopilot_available], () => (autoAsked.value = false));
 const screen = computed(() => {
-  const { phase } = p.value;
-  if (r.value.blocker || phase === 'blocked') return 'blocked';
-  if (phase === 'recording') return 'running';
-  if (phase === 'idle') return 'none';
-  if (autoAsked.value && !auto.value) return 'confirm';
-  return stage.value === 'offer' ? 'offer' : 'steps';
+  const now = recoveryScreen(p.value);
+  return autoAsked.value && !auto.value && ['offer', 'steps'].includes(now) ? 'confirm' : now;
 });
+const blocker = computed(() => r.value.blocker && blockerText(r.value.blocker));
+const warnings = computed(() => recoveryWarnings(p.value));
 
 // ---- offer ----
 const points = computed(() => (p.value.checkpoints || []).filter((c) => c.selectable !== false));
 const point = computed(() => (p.value.checkpoints || [])[p.value.selected_index || 0]);
 const morePoints = ref(false);
+// a print whose slicer reports no layers has only the height of the nozzle
+const height = computed(() => point.value?.layer_z ?? point.value?.machine_position?.[2]);
 const mm = (v) => (Number.isFinite(v) ? v.toFixed(2) + ' mm' : '--');
 const start = (mode) => send(recoverCommand(p.value, mode, autoAsked.value));
 
-// The module's sentences are English: the known ones are written here so they can be translated, any other is shown
-// as it comes. The changed settings are named only in the module's own text.
-const WARNING_TEXT = {
-  config_changed: () => t('The printer settings changed since this print. It continues with the new ones.'),
-  mesh_not_exact: () => t('The bed mesh of this print could not be restored exactly. The closest one is used.'),
-  state_partial: () => t('A few saved print settings are unknown to this Klipper and are left out.'),
-  accessory_missing: () => t('A heater or fan of this print no longer exists and is skipped.'),
-  exclusion_skipped: () => t('An object you excluded could not be excluded again. It will be printed.'),
-  xy_not_homed: () => t('X and Y are not homed on this printer. The saved position is used, so do not move the head.'),
-  lift_interrupted: () =>
-    t('Klipper restarted while the nozzle was going up. The print may continue a little too high.'),
-};
-const warnings = computed(() =>
-  (r.value.warnings || []).map((w) => ({
-    ...w,
-    text: WARNING_TEXT[w.code]?.() || w.text,
-    detail: w.code === 'config_changed' ? w.text : '',
-  })),
-);
-// once the steps have begun only a warning about the position still matters to the person at the printer
-const shownWarnings = computed(() =>
-  screen.value === 'steps' ? warnings.value.filter((w) => w.position) : warnings.value,
-);
-
 // ---- the steps ----
-const homes = computed(() => !warnings.value.some((w) => w.code === 'xy_not_homed'));
+const homes = computed(() => homesXY(p.value));
+const parks = computed(() => p.value.profile_ready !== false); // without a park point the head stays where the lift ends
 const steps = computed(() => recoverySteps(r.value));
 // a step shows its button while the printer accepts it or rests right before it, otherwise what is happening
 const asks = (action, before) => !auto.value && (canRecovery(p.value, action) || stage.value === before);
 const TITLE = {
   check: () => t('Check the printer'),
-  lift: () => (homes.value ? t('Lift and home') : t('Lift and park')),
+  lift: () => (homes.value ? t('Lift and home') : parks.value ? t('Lift and park') : t('Lift the nozzle')),
   heat: () => t('Heat the bed and nozzle'),
   prime: () => t('Prime the nozzle'),
   clean: () => t('Clean the nozzle'),
@@ -118,7 +105,16 @@ const LIFT_TEXT = {
   warming: () => t('Warming the nozzle to {n} °C so it comes off the part', { n: Math.round(r.value.release_temp) }),
   lifting: () => t('Lifting the nozzle off the part'),
   homing: () => t('Homing X and Y'),
-  parking: () => t('Moving to the park point'),
+  parking: () => (parks.value ? t('Moving to the park point') : t('Staying here, no park point is saved')),
+};
+const liftPlan = () => {
+  if (homes.value)
+    return parks.value
+      ? t('The nozzle goes up, X and Y are homed, then the head parks. Z is not homed.')
+      : t('The nozzle goes up, then X and Y are homed. Z is not homed.');
+  return parks.value
+    ? t('The nozzle goes up, then the head parks. Nothing is homed.')
+    : t('The nozzle goes up and stays there. Nothing is homed.');
 };
 const lifted = ref([]);
 watch(
@@ -136,23 +132,24 @@ const heated = (h) => Math.min(1, Math.max(0, (h.current - ROOM) / Math.max(1, h
 const heaters = computed(() => {
   const { nozzle, bed, extras = [] } = r.value.temps || {};
   return [
-    { name: t('Hotend'), ...nozzle },
     { name: prettyName('heater_bed'), ...bed },
     ...extras.map((x) => ({ ...x, name: prettyName(x.name) })),
+    { name: t('Hotend'), ...nozzle }, // it heats last
   ]
     .filter((h) => h.saved > 0)
     .map((h) => ({ ...h, warm: h.current >= h.saved - 2, share: heated(h) }));
 });
+const HEATING_TEXT = {
+  bed: () => t('The nozzle waits for the others, so that it does not drip meanwhile.'),
+  soak: () => t('The bed is warm. It soaks for a moment before the nozzle heats.'),
+  nozzle: () => t('The nozzle is heating.'),
+};
 const degrees = (v) => Math.round(v ?? 0) + '°';
 const heatSummary = computed(() => heaters.value.map((h) => degrees(h.saved)).join(' · '));
 
 // ---- discard ----
 const askDiscard = ref(false);
-// not while the head moves; heating and Auto pilot's countdown can be dropped
-const MOVING = ['lifting', 'homing', 'parking', 'returning'];
-const discardable = computed(
-  () => !['running', 'none'].includes(screen.value) && (screen.value === 'blocked' || !MOVING.includes(stage.value)),
-);
+const discardable = computed(() => canDiscard(p.value, isPrinting.value));
 function discard() {
   askDiscard.value = false;
   sendNow(DISCARD);
@@ -167,17 +164,42 @@ function discard() {
       <span>{{ t('The buttons come back when the printer is connected again. Nothing is repeated.') }}</span>
     </div>
 
-    <div v-if="screen === 'blocked'" class="note dg">
-      <b>{{ t('This print cannot be continued') }}</b>
-      <span class="esc">{{ r.blocker?.text || p.error }}</span>
-      <span class="mu">{{ t('Fix the cause and open this window again, or discard the recovery.') }}</span>
+    <!-- records on the printer's disk; Phoenix goes on with what it has -->
+    <div v-if="p.storage_error && p.storage_error !== p.error" class="note wn">
+      <b>{{ t('Recovery records could not be saved') }}</b>
+      <span class="esc">{{ p.storage_error }}</span>
     </div>
-    <div v-else-if="screen === 'running'" class="note ok">
-      <b>{{ t('The print is running again') }}</b>
-      <span>{{ t('Watch the first layers closely.') }}</span>
+    <div v-if="p.journal_fallback && r.stage && screen !== 'running'" class="note wn">
+      <span>{{
+        t('The newest record was damaged, an older one is shown. The resume point may be further back.')
+      }}</span>
     </div>
-    <div v-else-if="screen === 'none'" class="note ok">
-      <b>{{ t('No interrupted print') }}</b>
+
+    <div v-if="screen === 'blocked'" class="note" :class="otherPrintRuns(p) ? 'wn' : 'dg'">
+      <b>{{ otherPrintRuns(p) ? t('The interrupted print waits') : t('This print cannot be continued') }}</b>
+      <span>{{ blocker.text }}</span>
+      <span v-if="blocker.detail" class="mu esc">{{ blocker.detail }}</span>
+      <span v-if="blocker.hint" class="mu">{{ blocker.hint }}</span>
+    </div>
+    <div v-else-if="screen === 'attention'" class="note dg">
+      <b>{{ t('Print recovery needs attention') }}</b>
+      <span class="esc">{{ p.error || t('Recovery stopped. Review the printer before doing anything else.') }}</span>
+    </div>
+    <template v-else-if="screen === 'running'">
+      <div class="note ok">
+        <b>{{ t('The print is running again') }}</b>
+        <span>{{ t('Watch the first layers closely.') }}</span>
+      </div>
+      <PhoenixNotes :warnings="warnings" />
+    </template>
+    <div v-else-if="['recording', 'starting', 'none'].includes(screen)" class="note ok">
+      <b>{{
+        screen === 'recording'
+          ? t('Phoenix is recording this print')
+          : screen === 'starting'
+            ? t('Phoenix is starting…')
+            : t('No interrupted print')
+      }}</b>
     </div>
 
     <div v-else class="body">
@@ -186,24 +208,17 @@ function discard() {
           <h3>{{ t('An interrupted print was found. Recover it?') }}</h3>
           <b class="esc">{{ p.filename }}</b>
           <span class="mu">
-            {{ t('Height reached: {n}', { n: mm(point?.layer_z) }) }} · {{ t('Last record') }}:
+            {{ t('Height reached: {n}', { n: mm(height) }) }} · {{ t('Last record') }}:
             {{ fmtDate(point?.saved_at) }}
           </span>
         </div>
         <div v-if="p.error" class="note dg">
-          <span class="esc">{{ p.error }}</span>
+          <span class="esc">{{ errorText(p.error) }}</span>
         </div>
-        <div v-for="w in shownWarnings" :key="w.code" class="note wn">
-          <span>{{ w.text }}</span>
-          <span v-if="w.detail" class="mu esc">{{ w.detail }}</span>
-        </div>
+        <PhoenixNotes :warnings="warnings" />
 
         <!-- how to recover it -->
         <template v-if="screen === 'offer'">
-          <div v-if="!p.profile_ready" class="note wn">
-            <b>{{ t('The recovery profile is not set up yet') }}</b>
-            <span>{{ t('Finish Phoenix setup and review the park point before preparing recovery.') }}</span>
-          </div>
           <div class="choices">
             <button class="choice" :disabled="!may('recover')" @click="start('guided')">
               <Icon name="list" :size="24" />
@@ -216,7 +231,7 @@ function discard() {
               <span v-if="r.autopilot_available" class="mu">{{
                 t('Does every step by itself and starts the print. No priming.')
               }}</span>
-              <span v-else class="mu">{{ r.autopilot_reason || t('Not available for this print.') }}</span>
+              <span v-else class="mu">{{ autopilotReason(r) }}</span>
             </button>
           </div>
           <button
@@ -255,7 +270,7 @@ function discard() {
           </ul>
           <div class="row">
             <button class="btn lg" @click="autoAsked = false">{{ t('Back') }}</button>
-            <button class="btn lg acc go" :disabled="!may('recover')" @click="start('auto')">
+            <button class="btn lg acc go" :disabled="!may('recover') || !r.autopilot_available" @click="start('auto')">
               {{ t('Both are true, start Auto pilot') }}
             </button>
           </div>
@@ -298,11 +313,7 @@ function discard() {
 
                   <template v-else-if="s.id === 'lift'">
                     <template v-if="asks('lift', 'ready')">
-                      <span class="mu">{{
-                        homes
-                          ? t('The nozzle goes up, X and Y are homed, then the head parks. Z is not homed.')
-                          : t('The nozzle goes up, then the head parks. Nothing is homed.')
-                      }}</span>
+                      <span class="mu">{{ liftPlan() }}</span>
                       <div class="row">
                         <button class="btn lg acc go" :disabled="!may('lift')" @click="run('lift')">
                           <Icon name="up" :size="18" :stroke="2.4" />{{ TITLE.lift() }}
@@ -326,6 +337,11 @@ function discard() {
                         <span class="mono">{{ degrees(h.current) }} / {{ degrees(h.saved) }}</span>
                       </li>
                     </ul>
+                    <span class="mu" role="status">{{
+                      stage === 'heating'
+                        ? HEATING_TEXT[heatingPart(r.temps)]()
+                        : t('The bed and chamber heat first, the nozzle last.')
+                    }}</span>
                     <div v-if="asks('heat', 'parked')" class="row">
                       <button class="btn lg acc go" :disabled="!may('heat')" @click="run('heat')">
                         <Icon name="flame" :size="18" />{{ t('Heat') }}
@@ -387,7 +403,7 @@ function discard() {
           </button>
         </template>
       </div>
-      <PhoenixGuide class="guide" :stage="stage" :homes="homes" />
+      <PhoenixGuide class="guide" :stage="stage" :homes="homes" :parks="parks" />
     </div>
 
     <template #foot>

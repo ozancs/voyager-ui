@@ -1707,8 +1707,8 @@ if (PROFILE.heaters) {
 if (PROFILE.strict) globalThis.__demoOnly = new Set(objects);
 PROFILE.setup?.();
 // Phoenix print recovery: not part of the public demo. For testing the recovery wizard, set localStorage
-// voyager-ui-phoenix-demo to recover, recover-config, recover-nohome or recover-blocked; to detected, prepared,
-// review or blocked for a Phoenix older than 0.5; or to unknown (an API version this UI does not know)
+// voyager-ui-phoenix-demo to a name in phoenixFixtures.js: recover and recover-..., recording-warning or idle-v5 for
+// Phoenix 0.5, the others for an older Phoenix; or to unknown (an API version this UI does not know)
 let phoenixDemo = '';
 try {
   phoenixDemo = localStorage.getItem('voyager-ui-phoenix-demo') || '';
@@ -1718,14 +1718,14 @@ if (PHOENIX_FIXTURES[phoenixDemo] || phoenixDemo === 'unknown') {
   status.phoenix = JSON.parse(JSON.stringify(PHOENIX_FIXTURES[phoenixDemo] || PHOENIX_FIXTURES.detected));
   if (phoenixDemo === 'unknown') status.phoenix.api_version = 2;
   phoenixRecovery = phoenixSim(status, { pushStatus, emitLines });
-  if (phoenixDemo === 'recording') {
+  if (phoenixDemo.startsWith('recording')) {
     // a fresh checkpoint every few seconds while the demo print runs
     setInterval(() => {
       const c = status.phoenix.checkpoints.map((x) => ({ ...x }));
       c[0].saved_at = Date.now() / 1000;
       pushStatus({ phoenix: { checkpoints: c } });
     }, 4000);
-  } else if (['setup', 'ready'].includes(phoenixDemo)) idle(26, 24);
+  } else if (['setup', 'ready', 'idle-v5'].includes(phoenixDemo)) idle(26, 24);
   else {
     idle(26, 24);
     status.print_stats.state = 'error';

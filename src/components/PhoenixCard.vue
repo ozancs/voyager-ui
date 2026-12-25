@@ -23,6 +23,7 @@ const view = usePhoenixView(); // the same status as the Phoenix tile above the 
       /></span>
       <b class="ti">{{ view.title }}</b>
       <span v-if="view.sub" class="sub mono">{{ view.sub }}</span>
+      <span v-for="note in view.notes" :key="note" class="note">{{ note }}</span>
       <button v-if="view.act" class="btn sm" :class="view.tone === 'mu' ? '' : 'acc'" @click="view.act[1]()">
         {{ view.act[0] }}
       </button>
@@ -85,6 +86,12 @@ const view = usePhoenixView(); // the same status as the Phoenix tile above the 
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.note {
+  font-size: 11.5px;
+  color: var(--mu);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .btn.sm {
   margin-top: 2px;

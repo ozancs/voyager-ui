@@ -6,13 +6,22 @@ import { state } from '../../store';
 import { i18n, setLang } from '../../i18n';
 import { openWizard } from '../../phoenix';
 
-defineProps({ scenario: { type: String, required: true } });
+defineProps({ scenario: { type: String, required: true }, settle: { type: Number, required: true } });
 const SCENARIOS = {
   recover: 'Normal',
   'recover-config': 'Settings changed',
+  'recover-old': 'Old record',
   'recover-nohome': 'X/Y not homed',
+  'recover-nopark': 'No park point',
+  'recover-paused': 'Power cut in a pause',
   'recover-blocked': 'Blocked',
   detected: 'Older Phoenix',
+};
+// things that happen at the printer during a recovery
+const bedOff = () => (state.status.heater_bed.target = 0);
+const otherPrint = () => {
+  const { print_stats } = state.status;
+  print_stats.state = print_stats.state === 'printing' ? 'complete' : 'printing';
 };
 function play(name) {
   location.hash = name;
@@ -27,6 +36,11 @@ function play(name) {
         {{ label }}
       </button>
     </div>
+    <div class="seg">
+      <button @click="bedOff">Turn the bed heater off</button>
+      <button :class="{ on: state.status.print_stats.state === 'printing' }" @click="otherPrint">Print running</button>
+    </div>
+    <small>Simulation: heating is faster, and Auto pilot settles for {{ settle }} s (a printer: 15 s)</small>
     <span class="grow"></span>
     <div class="seg">
       <button v-for="lang in ['en', 'tr']" :key="lang" :class="{ on: i18n.lang === lang }" @click="setLang(lang)">
@@ -53,7 +67,7 @@ function play(name) {
 <style>
 /* the dialog starts under the bar, as it does under the top bar of the real page */
 :root {
-  --tb-bottom: 64px;
+  --tb-bottom: 104px;
 }
 /* the wizard opens with the page, where the browser would draw a focus ring around the whole dialog */
 .md:focus {
@@ -73,6 +87,9 @@ function play(name) {
   min-height: 56px;
   padding: 8px 16px;
   background: var(--s1);
+}
+small {
+  color: var(--mu);
 }
 main {
   height: 100vh;

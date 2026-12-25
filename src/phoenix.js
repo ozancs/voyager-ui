@@ -157,6 +157,214 @@ export function recoverySteps(recovery) {
   return steps.map((id, i) => ({ id, state: i < now ? 'done' : i === now ? 'now' : 'next' }));
 }
 
+// ---- what the module says, in the user's language ----
+// Phoenix writes plain English and gives warnings and blockers a stable code. The sentence is picked by the code; the
+// names and numbers inside the module's text are kept as `detail` (or put into the sentence). A code this page does
+// not know shows the module's text as it comes.
+const part = (text, pattern) => String(text ?? '').match(pattern)?.[1] || '';
+const WARNINGS = {
+  config_changed: (s) =>
+    /old Phoenix version/.test(s)
+      ? { text: t('This record is from an older Phoenix. It cannot show whether the printer settings changed.') }
+      : {
+          text: t('The printer settings changed since this print. It continues with the new ones.'),
+          detail: part(s, /: (.+)\.$/),
+        },
+  mesh_not_exact: () => ({
+    text: t('The bed mesh of this print could not be restored exactly. The closest one is used.'),
+  }),
+  state_partial: () => ({ text: t('A few saved print settings are unknown to this Klipper and are left out.') }),
+  accessory_missing: (s) => ({
+    text: t('A heater or fan of this print no longer exists and is skipped.'),
+    detail: part(s, /not restored: (.+)\.$/),
+  }),
+  exclusion_skipped: (s) => ({
+    text: t('An object you excluded could not be excluded again. It will be printed.'),
+    detail: part(s, /printed: (.+)\.$/),
+  }),
+  xy_not_homed: (s) => ({
+    text: t('X and Y are not homed on this printer. The saved position is used, so do not move the head.'),
+    detail: part(s, /not homed(?:, | \()(.+?)\)?\. The saved/),
+  }),
+  xy_uncertain: () => ({
+    text: t('Klipper restarted while the head was moving sideways. The print may continue in the wrong place.'),
+  }),
+  lift_interrupted: (s) => ({
+    text: t('Klipper restarted while the nozzle was moving up or down. The print may continue up to {n} mm too high.', {
+      n: part(s, /up to ([\d.]+) mm/) || '?',
+    }),
+  }),
+  z_unheld: () => ({
+    text: t(
+      'The motors were off while the nozzle was above the print. If the gantry or the bed sank, the print continues at the wrong height.',
+    ),
+  }),
+  no_park_point: () => ({
+    text: t('No park point is saved. The head stays where it is after the lift; heat and clean the nozzle there.'),
+  }),
+  clearance_reduced: (s) => ({
+    text: t('The print is close to the top of the Z travel. The nozzle passes only {n} mm above it.', {
+      n: part(s, /only ([\d.]+) mm/) || '?',
+    }),
+  }),
+  heater_slow: (s) => ({
+    text: t('A heater did not get warm enough in time. The print continues without waiting for it.'),
+    detail: part(s, /^(.+?) did not reach/),
+  }),
+  storage_failed: () => ({
+    text: t('The recovery state cannot be saved to disk. After a restart Phoenix would not know how far it got.'),
+  }),
+  // recorded with the print; the dashboard card shows the same lines while it is being printed
+  skew: () => ({ text: t('Skew correction is not restored in a recovery.') }),
+  thermal_z: () => ({ text: t('Thermal Z adjustment: a recovered print can sit slightly off.') }),
+  bed_tilt: () => ({ text: t('A bed tilt calibration that was not saved is lost after a restart.') }),
+  mesh_offset: () => ({ text: t('The bed mesh offset is not restored in a recovery.') }),
+  extra_axis: () => ({ text: t('The position of the extra axis is not restored in a recovery.') }),
+  accessory_unreadable: () => ({ text: t('A fan or heater could not be read and is not restored in a recovery.') }),
+};
+export function warningText({ code, text } = {}) {
+  // a setting that failed while the print was being put back; the same sentence under several codes
+  const setting = part(text, /^The setting of (.+) could not be restored/);
+  if (setting) return { text: t('A setting of this print could not be restored.'), detail: setting };
+  const known = Object.hasOwn(WARNINGS, code) ? WARNINGS[code](text) : { text: text || code };
+  return { detail: '', ...known };
+}
+
+const DISCARD_ONLY = () => t('It can only be discarded.');
+const AFTER_RESTART = () => t('Fix the cause and restart Klipper, or discard the recovery.');
+const SAME_FILE = () => t('Put the same file back and this goes on by itself, or discard the recovery.');
+const BLOCKERS = {
+  no_checkpoint: () => ({
+    text: t('The print stopped before Phoenix saved a recovery point.'),
+    hint: DISCARD_ONLY(),
+  }),
+  file_missing: (s) => ({
+    text: t('The G-code file is no longer on the printer.'),
+    detail: part(s, /^(.+) is no longer/) || part(s, /cannot be read: (.+)\.$/),
+    hint: SAME_FILE(),
+  }),
+  file_changed: (s) => ({
+    text: t('The G-code file is not the one that was being printed.'),
+    detail: part(s, /^(.+) is not the file/),
+    hint: SAME_FILE(),
+  }),
+  record_invalid: (s) => ({ text: t('The saved record cannot be used.'), detail: s, hint: DISCARD_ONLY() }),
+  unsupported_printer: (s) => ({
+    text: t('Phoenix cannot recover prints on this printer.'),
+    detail: s,
+    hint: AFTER_RESTART(),
+  }),
+  no_room: (s) => ({
+    text: t('There is not enough Z travel left to lift the nozzle: only {n} mm above the print.', {
+      n: part(s, /only ([\d.]+) mm/) || '?',
+    }),
+    hint: AFTER_RESTART(),
+  }),
+  out_of_range: (s) => ({
+    text: t('The saved position is outside the travel limits of the printer.'),
+    detail: part(s, /saved (\w position \(.+?\))/),
+    hint: AFTER_RESTART(),
+  }),
+  z_changed: (s) => ({
+    text: t('Homing X and Y changed the Z position, so the height of the print is lost.'),
+    detail: s,
+    hint: DISCARD_ONLY(),
+  }),
+  z_homing: () => ({
+    text: t('The homing routine of this printer tried to home Z above the print. Phoenix stopped it.'),
+    hint: DISCARD_ONLY(),
+  }),
+  print_running: () => ({
+    text: t('Another print is running. This one can be recovered only while nothing else prints.'),
+  }),
+};
+export function blockerText({ code, text } = {}) {
+  const known = Object.hasOwn(BLOCKERS, code) ? BLOCKERS[code](text) : { text: text || code, hint: AFTER_RESTART() };
+  return { detail: '', hint: '', ...known };
+}
+export const otherPrintRuns = (s) => s?.recovery?.blocker?.code === 'print_running';
+
+// The reason comes as text only: the blocker, "still checking", or the text of one of the position warnings
+export function autopilotReason(recovery) {
+  const { autopilot_available, autopilot_reason: reason, blocker, warnings } = recovery || {};
+  if (autopilot_available) return '';
+  if (blocker) return blockerText(blocker).text;
+  if (/still checking/.test(reason)) return t('Phoenix is still checking the saved print.');
+  const warning = (warnings || []).find((w) => w.position && w.text === reason);
+  return warning ? warningText(warning).text : reason || t('Not available for this print.');
+}
+
+// why the last step ended early; the module's other errors are shown as they come
+export function errorText(error) {
+  if (!error) return '';
+  const heater = part(error, /^The target of (.+) was lowered/);
+  if (heater) return t('The target of {name} was lowered, so the recovery stopped waiting.', { name: heater });
+  if (/^The motors were switched off/.test(error)) return t('The motors were switched off. Start the recovery again.');
+  return error;
+}
+
+// `recording_warning` is one text: a problem with saving, or the sentences of everything that is not recorded
+const RECORDING_NOTES = [
+  [/Recording has not started yet/, () => t('Recording has not started yet. Phoenix keeps trying.')],
+  [/Checkpoints cannot be saved/, () => t('Recovery points cannot be saved. Phoenix keeps trying.')],
+  [/The last checkpoint was skipped/, () => t('The last recovery point was skipped. Phoenix keeps trying.')],
+  [/skew correction/, () => WARNINGS.skew().text],
+  [/thermal Z adjustment/, () => WARNINGS.thermal_z().text],
+  [/bed tilt correction/, () => WARNINGS.bed_tilt().text],
+  [/BED_MESH_OFFSET/, () => WARNINGS.mesh_offset().text],
+  [/GCODE_AXIS/, () => WARNINGS.extra_axis().text],
+  [/fan or an extra heater could not be read/, () => WARNINGS.accessory_unreadable().text],
+];
+export function recordingNotes(s) {
+  const warning = s?.recording_warning;
+  if (!warning) return [];
+  // the reason after "cannot be saved:" is free text and must not match the lines below it
+  const known = RECORDING_NOTES.filter(([pattern]) => pattern.test(warning)).map(([, text]) => text());
+  return !known.length ? [warning] : /Phoenix keeps trying\.$/.test(warning) ? known.slice(0, 1) : known;
+}
+
+// ---- which screen the recovery window shows ----
+// `recovery` is null while Phoenix is idle, starting or records an ordinary print; it stays at `resumed` until the
+// recovered print ends. `attention`: Phoenix is blocked, but not because of the waiting print.
+export function recoveryScreen(s) {
+  const recovery = s?.recovery;
+  if (recovery?.blocker) return 'blocked';
+  if (s?.phase === 'blocked') return 'attention';
+  if (s?.phase === 'recording') return recovery ? 'running' : 'recording';
+  if (s?.phase === 'starting') return 'starting';
+  if (!recovery || !s.phase || s.phase === 'idle') return 'none';
+  return recovery.stage === 'offer' ? 'offer' : 'steps';
+}
+export const homesXY = (s) =>
+  s?.home_xy !== 'off' && !(s?.recovery?.warnings || []).some((w) => ['xy_not_homed', 'xy_uncertain'].includes(w.code));
+// Once the steps have begun only what matters at the printer stays: the position, and what turns up on the way. When
+// the print runs again, what could not be put back.
+const SHOWN_LATER = {
+  steps: ['heater_slow', 'storage_failed'],
+  running: ['exclusion_skipped', 'state_partial', 'accessory_missing', 'mesh_not_exact'],
+};
+export function recoveryWarnings(s) {
+  const later = SHOWN_LATER[recoveryScreen(s)];
+  return (s?.recovery?.warnings || [])
+    .filter((w) => !later || w.position || later.includes(w.code))
+    .map((w) => ({ ...w, ...warningText(w) }));
+}
+// not while the head moves, and not during another print: the module refuses both
+const MOVING = ['lifting', 'homing', 'parking', 'returning'];
+export function canDiscard(s, printing) {
+  if (s?.busy || printing || otherPrintRuns(s)) return false;
+  const screen = recoveryScreen(s);
+  return (
+    ['blocked', 'attention', 'offer'].includes(screen) || (screen === 'steps' && !MOVING.includes(s.recovery.stage))
+  );
+}
+// Heating goes bed and chamber, then the bed soak, then the nozzle, so that it does not drip meanwhile
+export function heatingPart({ nozzle, bed, extras = [] } = {}) {
+  if (!nozzle?.saved || nozzle.target >= nozzle.saved - 0.5) return 'nozzle';
+  if ([bed, ...extras].some((h) => h?.saved && h.current < h.saved - 2)) return 'bed';
+  return bed?.saved ? 'soak' : 'nozzle';
+}
+
 // ---- the alert: once per printer + job + phase + error ----
 // Kept in sessionStorage, so a reload, a reconnect or a status update does not bring the same toast back; a new
 // job, another phase or another printer (another address) does.
@@ -191,65 +399,95 @@ export function usePhoenixView() {
     const s = Math.max(0, now.value - last.value.saved_at);
     return s < 90 ? t('{n} s ago', { n: Math.round(s) }) : t('{n} min ago', { n: Math.round(s / 60) });
   });
-  const setupDone = computed(() => p.value.setup?.complete !== false);
-  const GOING = ['preparing', 'prepared', 'heating', 'returning'];
-  // one view per situation: tone (colour + icon, never colour alone), title, the line under it, the button
-  return computed(() => {
-    const s = p.value;
-    if (!phoenixKnown.value)
-      return { tone: 'mu', icon: 'info', title: t('Unsupported version'), sub: 'API ' + (s.api_version ?? '?') };
-    if (s.phase === 'detected')
-      return {
-        tone: 'wn',
-        icon: 'warn',
-        title: t('Interrupted print'),
-        sub: s.filename || '',
-        act: [t('Review recovery'), openWizard],
-      };
-    if (s.phase === 'blocked')
-      return {
-        tone: 'dg',
-        icon: 'warn',
-        title: t('Needs attention'),
-        sub: '',
-        act: [t('Review recovery'), openWizard],
-      };
-    if (GOING.includes(s.phase))
-      return { tone: 'ac', icon: 'refresh', title: t('Recovering'), sub: '', act: [t('Open'), openWizard] };
-    if (demoOn.value)
-      return { tone: 'ac', icon: 'play', title: t('Demo'), sub: t('Not a real print'), act: [t('Open'), openDemo] };
-    if (s.phase === 'recording')
-      return {
-        tone: 'ok',
-        icon: 'check',
-        title: t('Recording'),
-        sub: last.value
-          ? t('Saved {when}', { when: since.value }) + ' · Z ' + Number(last.value.gcode_position?.[2] ?? 0).toFixed(2)
-          : t('Waiting for the first save'),
-      };
-    if (!setupDone.value)
-      return {
-        tone: 'wn',
-        icon: 'wrench',
-        title: t('Setup needed'),
-        sub: t('Prints are not protected yet'),
-        act: [t('Finish setup'), openSetup],
-      };
-    return { tone: 'ok', icon: 'check', title: t('Ready'), sub: t('Records your next print'), link: true };
-  });
+  return computed(() => phoenixView(p.value, { known: phoenixKnown.value, since: since.value, demo: demoOn.value }));
+}
+const GOING = ['preparing', 'prepared', 'heating', 'returning'];
+// one view per situation: tone (colour + icon, never colour alone), title, the line under it, the button, and while
+// recording the notes about what a recovery could not bring back
+export function phoenixView(s, { known = true, since = '', demo = false } = {}) {
+  if (!known)
+    return { tone: 'mu', icon: 'info', title: t('Unsupported version'), sub: 'API ' + (s.api_version ?? '?') };
+  if (s.phase === 'detected')
+    return {
+      tone: 'wn',
+      icon: 'warn',
+      title: t('Interrupted print'),
+      sub: s.filename || '',
+      act: [t('Review recovery'), openWizard],
+    };
+  // the interrupted print only waits here, nothing needs attention
+  if (otherPrintRuns(s))
+    return {
+      tone: 'mu',
+      icon: 'info',
+      title: t('Interrupted print'),
+      sub: s.filename || '',
+      act: [t('Open'), openWizard],
+    };
+  if (s.phase === 'blocked')
+    return {
+      tone: 'dg',
+      icon: 'warn',
+      title: t('Needs attention'),
+      sub: '',
+      act: [t('Review recovery'), openWizard],
+    };
+  if (GOING.includes(s.phase))
+    return { tone: 'ac', icon: 'refresh', title: t('Recovering'), sub: '', act: [t('Open'), openWizard] };
+  if (demo)
+    return { tone: 'ac', icon: 'play', title: t('Demo'), sub: t('Not a real print'), act: [t('Open'), openDemo] };
+  if (s.phase === 'starting')
+    return {
+      tone: 'ac',
+      icon: 'refresh',
+      title: t('Phoenix is starting…'),
+      sub: '',
+      notes: recordingNotes(s),
+      link: true,
+    };
+  const last = (s.checkpoints || [])[0];
+  if (s.phase === 'recording')
+    return {
+      tone: 'ok',
+      icon: 'check',
+      title: t('Recording'),
+      sub: last
+        ? t('Saved {when}', { when: since }) + ' · Z ' + Number(last.gcode_position?.[2] ?? 0).toFixed(2)
+        : t('Waiting for the first save'),
+      notes: recordingNotes(s),
+    };
+  if (s.setup?.complete === false)
+    return {
+      tone: 'wn',
+      icon: 'wrench',
+      title: t('Setup needed'),
+      sub: t('Prints are not protected yet'),
+      act: [t('Finish setup'), openSetup],
+    };
+  return { tone: 'ok', icon: 'check', title: t('Ready'), sub: t('Records your next print'), link: true };
 }
 
+function blockedHint(error) {
+  const { blocker } = ph.value.recovery || {};
+  return (
+    (blocker && blockerText(blocker).text) ||
+    error ||
+    t('Recovery stopped. Review the printer before doing anything else.')
+  );
+}
 export function startPhoenix() {
   watch(
     () => {
       const s = ph.value;
-      return hasPhoenix.value && s.api_version != null ? [s.api_version, s.phase, s.job_id, s.error] : null;
+      if (!hasPhoenix.value || s.api_version == null) return null;
+      // an interrupted print that waits for another one to finish is not a problem to alert about
+      return [s.api_version, otherPrintRuns(s) ? 'waiting' : s.phase, s.job_id, s.error];
     },
     (v) => {
       if (!v) return;
       const [ver, phase, job, err] = v;
       // a recovery already under way (after a reload or on another device): a way back into the wizard
-      const going = ['preparing', 'prepared', 'heating', 'returning'].includes(phase);
+      const going = GOING.includes(phase);
       if (!going && !['detected', 'blocked'].includes(phase)) {
         // recovered, discarded or a new print: the old alert has nothing left to say
         unnotify('phoenix:');
@@ -268,7 +506,7 @@ export function startPhoenix() {
         ver !== API
           ? t('Phoenix API version {v} is not supported by this Voyager version.', { v: ver })
           : blocked
-            ? err || t('Recovery stopped. Review the printer before doing anything else.')
+            ? blockedHint(err)
             : going
               ? t('Open it to see the current step.')
               : t('Possible power loss or restart. Review the print before recovering it.');

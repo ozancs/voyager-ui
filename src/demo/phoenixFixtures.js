@@ -150,11 +150,33 @@ PHOENIX_FIXTURES.ready = { ...idleBase, setup: setup({ can_edit: true, can_use_c
 PHOENIX_FIXTURES.recording = { ...base, phase: 'recording', recovery_available: false, reason: '' };
 
 // ---- Phoenix 0.5: the same interrupted print with the `recovery` object ----
-const recover = (o = {}) => ({
+const v5 = {
   ...base,
   version: '0.5.0',
-  phase: o.blocker ? 'blocked' : 'detected',
   config_review_needed: false,
+  recording_warning: null,
+  capabilities: { ...base.capabilities, automatic_resume: true },
+};
+const analysis = (applicable) => ({
+  schema: 2,
+  applicable,
+  last_checkpoint: applicable
+    ? { id: base.checkpoints[0].id, saved_at: base.checkpoints[0].saved_at, offset: base.checkpoints[0].offset }
+    : null,
+  assumed_position: applicable ? base.assumed_position : null,
+  position_source: applicable ? { x: 'recorded', y: 'recorded', z: 'recorded' } : null,
+  candidate_resume_offset: applicable ? base.checkpoints[0].offset : null,
+});
+const recover = (o = {}, status = {}) => ({
+  ...v5,
+  phase: o.blocker ? 'blocked' : 'detected',
+  recovery_available: !o.blocker,
+  error: o.blocker?.text ?? null,
+  // the four checks that 0.5 dropped always read true
+  checks: { ...all, bed_attached: false, path_clear: false },
+  // an older point is offered only while it lies on the same layer
+  checkpoints: base.checkpoints.map((c) => ({ ...c, selectable: c.layer_z === base.checkpoints[0].layer_z })),
+  analysis: analysis(true),
   recovery: {
     mode: null,
     stage: 'offer',
@@ -178,29 +200,80 @@ const recover = (o = {}) => ({
     can: { recover: !o.blocker, lift: false, heat: false, prime: false, resume: false, cancel: false },
     ...o,
   },
+  ...status,
+});
+const warned = (code, text, position = false) => ({
+  warnings: [{ code, text, position }],
+  ...(position && { autopilot_available: false, autopilot_reason: text }),
 });
 PHOENIX_FIXTURES.recover = recover();
-PHOENIX_FIXTURES['recover-config'] = recover({
-  warnings: [
-    {
-      code: 'config_changed',
-      text: 'Changed since the saved print: [stepper_x], [tmc2209 stepper_x].',
-      position: false,
+PHOENIX_FIXTURES['recover-config'] = recover(
+  warned('config_changed', 'Changed since the saved print: [stepper_x], [tmc2209 stepper_x].'),
+);
+PHOENIX_FIXTURES['recover-old'] = recover(
+  warned(
+    'config_changed',
+    'This record is from an old Phoenix version and cannot show whether the printer settings changed since the print.',
+  ),
+);
+PHOENIX_FIXTURES['recover-nohome'] = recover(
+  warned(
+    'xy_not_homed',
+    'X and Y are not homed, because your homing macro also homes Z and X/Y are sensorless. The saved position is used, so do not move the head.',
+    true,
+  ),
+  { home_xy: 'off' },
+);
+PHOENIX_FIXTURES['recover-nopark'] = recover(
+  warned(
+    'no_park_point',
+    'No park point is saved. The head stays where it is after the lift; heat and clean the nozzle there.',
+  ),
+  {
+    profile_ready: false,
+    setup: setup({
+      complete: false,
+      profile_ready: false,
+      steps: base.setup.steps.map((x) => (x.id === 'park' ? { ...x, state: 'needs_action' } : x)),
+    }),
+  },
+);
+// the power went while the print was paused: the head was parked above the print and nothing held it there
+PHOENIX_FIXTURES['recover-paused'] = recover(
+  warned(
+    'z_unheld',
+    'The motors were off while the nozzle was above the print. If the gantry or the bed sank meanwhile, the print continues too low or too high.',
+    true,
+  ),
+  {
+    assumed_position: [10, 10, 30.6],
+    analysis: {
+      ...analysis(true),
+      assumed_position: [10, 10, 30.6],
+      position_source: { x: 'paused', y: 'paused', z: 'paused' },
     },
-  ],
-});
-PHOENIX_FIXTURES['recover-nohome'] = recover({
-  warnings: [
-    {
-      code: 'xy_not_homed',
-      text: 'X and Y are not homed because your homing macro also homes Z. The saved position is used.',
-      position: true,
-    },
-  ],
-  autopilot_available: false,
-  autopilot_reason: 'X and Y are not homed on this printer.',
-});
+  },
+);
 PHOENIX_FIXTURES['recover-blocked'] = recover({
   blocker: { code: 'file_changed', text: 'bracket_v3.gcode is not the file that was being printed.' },
   autopilot_available: false,
+  autopilot_reason: 'bracket_v3.gcode is not the file that was being printed.',
 });
+// an ordinary print and an idle printer with Phoenix 0.5: `recovery` is there, but null
+PHOENIX_FIXTURES['recording-warning'] = {
+  ...v5,
+  phase: 'recording',
+  recovery_available: false,
+  reason: '',
+  recovery: null,
+  analysis: { ...analysis(true), candidate_resume_offset: null },
+  recording_warning:
+    'This print uses skew correction, which cannot be restored on this Klipper. A fan or an extra heater could not be read. Its setting is not restored.',
+};
+PHOENIX_FIXTURES['idle-v5'] = {
+  ...v5,
+  ...PHOENIX_FIXTURES.ready,
+  version: '0.5.0',
+  recovery: null,
+  analysis: analysis(false),
+};

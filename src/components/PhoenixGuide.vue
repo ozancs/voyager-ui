@@ -6,10 +6,11 @@ import { t } from '../i18n';
 defineProps({
   stage: { type: String, required: true },
   homes: { type: Boolean, required: true }, // false: the printer does not home X and Y, the head goes straight to park
+  parks: { type: Boolean, default: true }, // false: no park point, the head stays where the lift or the homing ended
 });
 </script>
 <template>
-  <figure class="pg" :data-stage="stage" :class="{ homes }">
+  <figure class="pg" :data-stage="stage" :class="{ homes, stay: !parks }">
     <svg viewBox="0 0 320 200" role="img" :aria-label="t('Illustration only, not the actual printer position')">
       <path class="frame" d="M84 132V14H284V132" />
       <path class="bed" d="M36 176H236L284 132H84Z" />
@@ -45,6 +46,14 @@ defineProps({
   --home-y: 18px, -42px;
   --park-x: -94px;
   --park-y: -14px, -14px;
+}
+.pg.stay {
+  --park-x: 0px;
+  --park-y: 0px, -26px;
+}
+.pg.stay.homes {
+  --park-x: var(--home-x);
+  --park-y: var(--home-y);
 }
 svg {
   display: block;

@@ -19,6 +19,7 @@ import { phoenixSim } from '../phoenixSim';
 import DemoPage from './DemoPage.vue';
 
 const scenario = Object.hasOwn(PHOENIX_FIXTURES, location.hash.slice(1)) ? location.hash.slice(1) : 'recover';
+const DEMO_SETTLE = 5; // seconds; a printer waits 15 by default
 const heater = (temperature) => ({ temperature, target: 0, can_extrude: true });
 state.connected = true;
 state.klippy = 'ready';
@@ -36,7 +37,7 @@ state.phoenixOpen = true;
 const pushStatus = (o) => {
   for (const [k, v] of Object.entries(o)) Object.assign(state.status[k], v);
 };
-const phoenix = phoenixSim(state.status, { pushStatus, emitLines: () => {} });
+const phoenix = phoenixSim(state.status, { pushStatus, emitLines: () => {}, settle: DEMO_SETTLE });
 api.gcode = async (script) => {
   // the wizard for older modules heats the nozzle with the normal heater command
   const heat = script.match(/^SET_HEATER_TEMPERATURE HEATER=extruder TARGET=(\d+)$/);
@@ -44,4 +45,4 @@ api.gcode = async (script) => {
   else await phoenix(script);
 };
 
-loadLang(i18n.lang).then(() => createApp(DemoPage, { scenario }).mount('#app'));
+loadLang(i18n.lang).then(() => createApp(DemoPage, { scenario, settle: DEMO_SETTLE }).mount('#app'));
