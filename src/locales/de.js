@@ -3052,4 +3052,8 @@ export default {
  "The bed heater was turned down, so heating stopped. Press {button} to go on.": "Die Bettheizung wurde heruntergedreht, daher stoppte das Heizen. Weiter mit „{button}“.",
  "The nozzle heater was turned down, so heating stopped. Press {button} to go on.": "Die Düsenheizung wurde heruntergedreht, daher stoppte das Heizen. Weiter mit „{button}“.",
  "{name} was turned down, so heating stopped. Press {button} to go on.": "{name} wurde heruntergedreht, daher stoppte das Heizen. Weiter mit „{button}“.",
+ "Klipper stopped while an older Phoenix was moving the head. The X and Y position is lost, and X and Y cannot be homed.": "Klipper hat angehalten, während ein älteres Phoenix den Kopf bewegte. Die X- und Y-Position ist verloren, und X und Y können nicht referenziert werden.",
+ "If homing X and Y is switched off, switch it on: set home_xy: True under [phoenix] in the config and restart Klipper, or run PHOENIX_HOME_XY MODE=G28 CONFIRM=1 in the console. Otherwise delete the record.": "Falls das Referenzieren von X und Y ausgeschaltet ist, schalte es ein: Setze home_xy: True unter [phoenix] in der Konfiguration und starte Klipper neu, oder führe PHOENIX_HOME_XY MODE=G28 CONFIRM=1 in der Konsole aus. Sonst lösche den Eintrag.",
+ "The homing routine of this printer tried to lower the nozzle. Phoenix stopped it. Start the recovery again.": "Die Homing-Routine dieses Druckers wollte die Düse absenken. Phoenix hat sie gestoppt. Starte die Wiederherstellung erneut.",
+ "Klipper has shut down. Restart it, then recover the print.": "Klipper wurde heruntergefahren. Starte es neu und stelle dann den Druck wieder her.",
 }

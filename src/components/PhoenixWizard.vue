@@ -65,7 +65,7 @@ const run = (action) => send(stageCommand(p.value, action));
 // Cancel and Discard have to work while another command is still being answered, so they do not wait for `sending`
 const sendNow = (command) => gcode(command, { force: true }).catch(() => {}); // an error is shown by gcode()
 const canCancel = computed(() => online.value && canRecovery(p.value, 'cancel'));
-// Auto pilot was stopped here while the head was moving: the printer answers when that movement has ended
+// Auto pilot was stopped here just before a movement: if the head was faster, the printer answers when it has ended
 const stopped = ref(false);
 function cancel() {
   stopped.value = auto.value && isMoving(p.value);
@@ -208,8 +208,8 @@ const HEATING_TEXT = {
 };
 const heatSummary = computed(() => heaters.value.map((h) => Math.round(h.goal) + '°').join(' · '));
 const error = computed(() => errorText(p.value.error, stage.value === 'ready' ? TITLE.lift() : t('Heat'), heaterName));
-// Auto pilot's countdown; the module reports it only while it runs
-const countdown = computed(() => r.value.autopilot_countdown || 10);
+// the length of Auto pilot's countdown, in whole seconds as the module counts them
+const countdown = computed(() => Math.ceil(r.value.autopilot_countdown || 10));
 // where the drawing glows: a nozzle that only waits for the other heaters does not
 const nozzleHeats = computed(
   () => stage.value === 'warming' || (stage.value === 'heating' && heatingPart(r.value.temps) === 'nozzle'),

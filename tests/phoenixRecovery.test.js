@@ -182,21 +182,24 @@ describe('Phoenix warnings, blockers and errors', () => {
     expect(b('z_changed', 'XY homing lowered Z.').detail).toBe('XY homing lowered Z.');
   });
   it('explains why Auto pilot is off', () => {
-    const position = { code: 'z_unheld', text: 'The motors were off.', position: true };
-    const other = { code: 'xy_not_homed', text: 'X and Y are not homed (home_xy: False). The …', position: true };
     expect(autopilotReason({ autopilot_available: true })).toBe('');
-    expect(autopilotReason({ warnings: [position, other], autopilot_reason: other.text })).toMatch(
-      /X and Y are not homed. Use Guided/,
-    );
-    expect(autopilotReason({ autopilot_reason: 'Phoenix is still checking the saved print.' })).toContain('checking');
-    expect(autopilotReason({ blocker: { code: 'print_running', text: 'x' }, autopilot_reason: 'x' })).toMatch(
-      /^Another/,
-    );
-    expect(autopilotReason({ autopilot_reason: 'New reason.' })).toBe('New reason.');
+    const reason = (autopilot_reason_code, more) =>
+      autopilotReason({ autopilot_reason_code, autopilot_reason: 'New reason.', ...more });
+    expect(reason('xy_not_homed')).toMatch(/X and Y are not homed. Use Guided/);
+    expect(reason('checking')).toContain('still checking');
+    expect(reason('blocked', { blocker: { code: 'print_running', text: 'x' } })).toMatch(/^Another/);
+    expect(reason('new_code')).toBe('New reason.');
     const lowered = (name) =>
       errorText(`The target of ${name} was lowered, so Phoenix stopped waiting.`, 'Heat', () => 'Chamber');
     expect(lowered('heater_bed')).toBe('The bed heater was turned down, so heating stopped. Press Heat to go on.');
     expect(lowered('heater_generic chamber')).toMatch(/^Chamber was turned down/);
+    // Klipper adds where the move would have ended
+    expect(errorText('The homing routine tried to lower the nozzle: 5.000 5.000 20.100 [0.000]')).toMatch(
+      /Phoenix stopped it. Start the recovery again.$/,
+    );
+    expect(errorText('Klipper has shut down. Restart it to recover the print.')).toMatch(
+      /^Klipper has shut down. Rest/,
+    );
     expect(errorText('Anything else')).toBe('Anything else');
   });
   it('homes X and Y unless the status or a warning says otherwise', () => {
@@ -265,14 +268,21 @@ describe('Phoenix without a recovery', () => {
     expect(canDiscard({ phase: 'idle', recovery: null }, false)).toBe(false);
   });
   it('shows on the card what is not recorded, one line per reason', () => {
-    const notes = (recording_warning) => recordingNotes({ recording_warning });
-    expect(notes(null)).toEqual([]);
-    expect(notes(PHOENIX_FIXTURES['recording-warning'].recording_warning)).toHaveLength(2);
-    // the reason inside is free text and does not add lines
-    expect(notes('Checkpoints cannot be saved: bed tilt correction. Phoenix keeps trying.')).toHaveLength(1);
+    const notes = (recording_warning, recording_warning_codes) =>
+      recordingNotes({ recording_warning, recording_warning_codes });
+    expect(notes(null, [])).toEqual([]);
+    expect(recordingNotes(PHOENIX_FIXTURES['recording-warning'])).toEqual([
+      'Skew correction is not restored in a recovery.',
+      'A fan or heater could not be read and is not restored in a recovery.',
+    ]);
+    expect(notes('Checkpoints cannot be saved: x.', ['storage_failed'])).toEqual([
+      'Recovery points cannot be saved. Phoenix keeps trying.',
+    ]);
+    // a code this page does not know: the module's text, once and complete
+    expect(notes('Skew. Something new.', ['skew', 'new_code'])).toEqual(['Skew. Something new.']);
     expect(notes('Something new.')).toEqual(['Something new.']);
     const view = (phase) =>
-      phoenixView({ phase, recording_warning: 'Recording has not started yet: x. Phoenix keeps trying.' });
+      phoenixView({ phase, recording_warning: 'Recording has …', recording_warning_codes: ['not_started'] });
     expect(view('starting')).toMatchObject({
       tone: 'ac',
       notes: ['Recording has not started yet. Phoenix keeps trying.'],
@@ -360,10 +370,44 @@ describe('Phoenix recovery on the demo printer', () => {
     const p = printer('recover');
     p.send(recoverCommand(p.st.phoenix, 'auto', true));
     while (p.r().stage !== 'homing') await vi.advanceTimersByTimeAsync(500);
-    p.send(stageCommand(p.st.phoenix, 'cancel'));
+    expect(() => stageCommand(p.st.phoenix, 'cancel')).toThrow(); // the window offers no Cancel now
+    p.send('PHOENIX_CANCEL'); // from the console, or sent just before the movement began
     expect(p.r()).toMatchObject({ mode: 'auto', stage: 'homing' });
     await vi.advanceTimersByTimeAsync(20000);
     expect(p.r()).toMatchObject({ mode: 'guided', stage: 'parked' });
+  });
+  it('cancels or discards a movement that has not begun', async () => {
+    const p = printer('recover');
+    p.st.extruder.temperature = 200; // nothing to warm, so the lift comes at once
+    guided(p);
+    p.send('PHOENIX_LIFT');
+    expect(p.r()).toMatchObject({ stage: 'lifting', can: { cancel: true } });
+    expect(p.st.phoenix.busy).toBe(false);
+    p.send(stageCommand(p.st.phoenix, 'cancel'));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(p.r()).toMatchObject({ stage: 'ready', mode: 'guided' });
+
+    p.send('PHOENIX_LIFT');
+    await vi.advanceTimersByTimeAsync(30000);
+    p.send('PHOENIX_HEAT');
+    await vi.advanceTimersByTimeAsync(60000);
+    p.send('PHOENIX_RESUME');
+    p.send(stageCommand(p.st.phoenix, 'cancel'));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(p.r()).toMatchObject({ stage: 'heated', heated: true });
+    p.send('PHOENIX_RESUME');
+    p.send('PHOENIX_DISCARD CONFIRM=1');
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(p.st.phoenix).toMatchObject({ phase: 'idle', busy: false, recovery: null });
+  });
+  it('counts down as long as the printer is set to', async () => {
+    const p = printer('recover');
+    p.r().autopilot_countdown = 25;
+    p.send(recoverCommand(p.st.phoenix, 'auto', true));
+    while (p.r().stage !== 'countdown') await vi.advanceTimersByTimeAsync(500);
+    expect(p.r().countdown).toBe(25);
+    await vi.advanceTimersByTimeAsync(24000);
+    expect(p.r().stage).toBe('countdown');
   });
   it('stays discarded while the heaters are still climbing', async () => {
     const { st, send } = printer('recover');

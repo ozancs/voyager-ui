@@ -3052,4 +3052,8 @@ export default {
  "The bed heater was turned down, so heating stopped. Press {button} to go on.": "热床加热器被调低，加热已停止。按“{button}”继续。",
  "The nozzle heater was turned down, so heating stopped. Press {button} to go on.": "喷嘴加热器被调低，加热已停止。按“{button}”继续。",
  "{name} was turned down, so heating stopped. Press {button} to go on.": "{name} 被调低，加热已停止。按“{button}”继续。",
+ "Klipper stopped while an older Phoenix was moving the head. The X and Y position is lost, and X and Y cannot be homed.": "旧版 Phoenix 移动打印头时 Klipper 停止了。X 和 Y 的位置已丢失，而且无法对 X 和 Y 归位。",
+ "If homing X and Y is switched off, switch it on: set home_xy: True under [phoenix] in the config and restart Klipper, or run PHOENIX_HOME_XY MODE=G28 CONFIRM=1 in the console. Otherwise delete the record.": "如果 X 和 Y 归位已关闭，请将其打开：在配置的 [phoenix] 下设置 home_xy: True 并重启 Klipper，或在控制台运行 PHOENIX_HOME_XY MODE=G28 CONFIRM=1。否则请删除记录。",
+ "The homing routine of this printer tried to lower the nozzle. Phoenix stopped it. Start the recovery again.": "此打印机的归位程序试图降低喷嘴，Phoenix 已将其停止。请重新开始恢复。",
+ "Klipper has shut down. Restart it, then recover the print.": "Klipper 已停机。请先重启，然后恢复打印。",
 }

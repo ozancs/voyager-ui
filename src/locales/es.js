@@ -3052,4 +3052,8 @@ export default {
  "The bed heater was turned down, so heating stopped. Press {button} to go on.": "Se bajó el calentador de la cama y el calentamiento se detuvo. Pulsa {button} para seguir.",
  "The nozzle heater was turned down, so heating stopped. Press {button} to go on.": "Se bajó el calentador de la boquilla y el calentamiento se detuvo. Pulsa {button} para seguir.",
  "{name} was turned down, so heating stopped. Press {button} to go on.": "Se bajó {name} y el calentamiento se detuvo. Pulsa {button} para seguir.",
+ "Klipper stopped while an older Phoenix was moving the head. The X and Y position is lost, and X and Y cannot be homed.": "Klipper se detuvo mientras un Phoenix anterior movía el cabezal. Se perdió la posición de X e Y, y no se puede hacer home de X e Y.",
+ "If homing X and Y is switched off, switch it on: set home_xy: True under [phoenix] in the config and restart Klipper, or run PHOENIX_HOME_XY MODE=G28 CONFIRM=1 in the console. Otherwise delete the record.": "Si el home de X e Y está desactivado, actívalo: pon home_xy: True en [phoenix] en la configuración y reinicia Klipper, o ejecuta PHOENIX_HOME_XY MODE=G28 CONFIRM=1 en la consola. Si no, elimina el registro.",
+ "The homing routine of this printer tried to lower the nozzle. Phoenix stopped it. Start the recovery again.": "La rutina de home de esta impresora intentó bajar la boquilla. Phoenix la detuvo. Inicia la recuperación de nuevo.",
+ "Klipper has shut down. Restart it, then recover the print.": "Klipper se ha detenido. Reinícialo y luego recupera la impresión.",
 }

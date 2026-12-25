@@ -21,7 +21,7 @@ const PHASE = {
 const BEFORE_LIFT = ['offer', 'checks', 'ready'];
 const PARKED = ['parked', 'heated', 'primed'];
 const MOVING = ['lifting', 'homing', 'parking', 'returning'];
-const STEP_BACK = { warming: 'ready', heating: 'parked', countdown: 'heated' }; // where a wait falls back to
+const WAITING = ['warming', 'heating', 'countdown'];
 const POSITION_WARNINGS = ['xy_not_homed', 'xy_uncertain', 'lift_interrupted', 'z_unheld'];
 // the six checks of Phoenix 0.4: four always read true, two mirror the new ones
 const LEGACY_CHECKS = {
@@ -37,8 +37,8 @@ const TICK = 500;
 const ROOM = 24;
 const RATE = { extruder: 14, heater_bed: 4, 'heater_generic chamber': 2 }; // °C per tick
 
-// settle and countdown are the module's defaults (autopilot_settle, autopilot_countdown), in seconds
-export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdown = 10 }) {
+// settle is the module's default (autopilot_settle), in seconds
+export function phoenixSim(status, { pushStatus, emitLines, settle = 15 }) {
   const p = () => status.phoenix;
   const r = () => p().recovery;
   const modern = 'recovery' in p(); // null while nothing waits, so the key decides
@@ -62,6 +62,7 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdo
   let deadline = 0;
   let resumeWhenHeated = false;
   let priming = false;
+  let moving = false; // the head really moves; until then a movement stage can be cancelled
   let plan = null;
   let error = null; // why the last step ended early
 
@@ -84,20 +85,32 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdo
     };
   };
   const printing = () => ['printing', 'paused'].includes(status.print_stats.state);
-  const positionWarning = (warnings) =>
-    POSITION_WARNINGS.map((code) => warnings.find((w) => w.code === code)).find(Boolean)?.text ?? null;
+  const waiting = ({ stage, mode }) => WAITING.includes(stage) || (mode === 'auto' && stage === 'heated');
+  const isBusy = (stage) => (moving && MOVING.includes(stage)) || priming;
+  // why Auto pilot is not offered; null when it is
+  function refusal({ blocker, warnings }) {
+    if (blocker) return { code: 'blocked', text: blocker.text };
+    if (!inspected) return { code: 'checking', text: 'Phoenix is still checking the saved print.' };
+    return POSITION_WARNINGS.map((code) => warnings.find((w) => w.code === code)).find(Boolean) ?? null;
+  }
+  // the resting stage that an ended wait, or a movement that has not begun, falls back to
+  function restingStage({ stage, mode, heated, primed }) {
+    if (['warming', 'lifting'].includes(stage)) return 'ready';
+    if (!waiting({ stage, mode }) && !MOVING.includes(stage)) return stage;
+    return !heated ? 'parked' : primed ? 'primed' : 'heated';
+  }
   function allowed({ stage, mode, blocker }) {
     const guided = mode !== 'auto';
     const hot = guided && ['heated', 'primed'].includes(stage);
     const can = {
       recover: BEFORE_LIFT.includes(stage),
-      lift: guided && stage === 'ready',
+      lift: stage === 'ready',
       heat: guided && stage === 'parked',
       prime: hot,
       resume: hot,
-      cancel: guided ? stage in STEP_BACK : ![...BEFORE_LIFT, 'returning'].includes(stage),
+      cancel: waiting({ stage, mode }) || MOVING.includes(stage),
     };
-    const free = !blocker && !priming;
+    const free = !blocker && !isBusy(stage);
     return Object.fromEntries(Object.entries(can).map(([action, ok]) => [action, free && ok]));
   }
   // every change of the recovery goes through here: the rest of the status follows from it
@@ -114,9 +127,10 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdo
             text: 'Another print is running. This one can be recovered only while nothing else prints.',
           }
         : null);
-    next.autopilot_reason =
-      next.blocker?.text ?? (inspected ? positionWarning(next.warnings) : 'Phoenix is still checking the saved print.');
-    next.autopilot_available = next.autopilot_reason === null;
+    const refused = refusal(next);
+    next.autopilot_available = !refused;
+    next.autopilot_reason = refused?.text ?? null;
+    next.autopilot_reason_code = refused?.code ?? null;
     next.can = allowed(next);
     const phase = next.blocker ? 'blocked' : PHASE[next.stage];
     const ticked = (id) => next.checklist.find((c) => c.id === id).checked;
@@ -124,7 +138,7 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdo
       phoenix: {
         recovery: next,
         phase,
-        busy: MOVING.includes(next.stage) || priming,
+        busy: isBusy(next.stage),
         recovery_available: phase === 'detected',
         checks: Object.fromEntries(
           Object.entries(LEGACY_CHECKS).map(([old, id]) => [old, !resumed && (id === null || ticked(id))]),
@@ -144,28 +158,28 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdo
   // a wait that cannot go on ends in the stage before it, in Guided, and says why
   function fail(message, heated) {
     resumeWhenHeated = false;
-    const stage = r().stage === 'warming' ? 'ready' : !heated ? 'parked' : r().primed ? 'primed' : 'heated';
-    set({ stage, heated, mode: 'guided', countdown: null }, { error: message });
+    set({ stage: restingStage({ ...r(), heated }), heated, mode: 'guided', countdown: null }, { error: message });
     emitLines(['!! Phoenix: ' + message]);
   }
 
   function tick() {
-    const { stage, mode } = r();
+    const { stage } = r();
     if (stage === 'resumed') {
       if (['complete', 'cancelled'].includes(status.print_stats.state)) forget();
       else set({});
       return;
     }
     inspected = true;
-    if (!(stage in STEP_BACK) && !(mode === 'auto' && stage === 'heated')) return set({});
+    if (!waiting(r())) return set({});
     if (printing()) return fail('Another print is running.', r().heated);
     const lowered = Object.keys(holding).find((name) => status[name].target < holding[name] - 0.5);
     if (lowered) return fail(`The target of ${lowered} was lowered, so Phoenix stopped waiting.`, false);
     if (stage === 'warming' && reached('extruder', r().release_temp)) return lift();
     if (stage === 'heating') return watchHeating();
     if (stage === 'heated' && seconds() >= deadline) {
-      deadline = seconds() + countdown;
-      return set({ stage: 'countdown', countdown });
+      const { autopilot_countdown } = r();
+      deadline = seconds() + autopilot_countdown;
+      return set({ stage: 'countdown', countdown: Math.ceil(autopilot_countdown) });
     }
     if (stage === 'countdown') {
       if (seconds() >= deadline) return comeBack();
@@ -198,8 +212,17 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdo
     heatTo('extruder', r().release_temp);
     set({ stage: 'warming' });
   }
+  // The stage is shown a moment before the head moves; Cancel and Discard still win then
+  async function beginMove(stage, patch = {}) {
+    set({ stage, ...patch });
+    await wait(0);
+    if (r()?.stage !== stage) return false;
+    moving = true;
+    set({ stage });
+    return true;
+  }
   async function lift() {
-    set({ stage: 'lifting' });
+    if (!(await beginMove('lifting'))) return;
     await wait(2500);
     if (p().home_xy !== 'off') {
       set({ stage: 'homing' });
@@ -207,6 +230,7 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdo
     }
     set({ stage: 'parking' });
     if (p().profile_ready) await wait(2500);
+    moving = false;
     set({ stage: 'parked' });
     say('parked. Z was not homed; it keeps the saved height.');
     if (r().mode === 'auto' && r().autopilot_available) startHeating();
@@ -229,13 +253,14 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdo
   }
   async function comeBack() {
     resumeWhenHeated = false;
-    set({ stage: 'returning', heated: true, countdown: null });
+    if (!(await beginMove('returning', { heated: true, countdown: null }))) return;
     await wait(4500);
     pushStatus({ print_stats: { state: 'printing' } });
     // an older point was chosen: the newer ones are gone, a second recovery must not jump forward to them
     const checkpoints = p()
       .checkpoints.slice(p().selected_index)
       .map((c, index) => ({ ...c, index }));
+    moving = false;
     set({ stage: 'resumed' }, { checkpoints, selected_index: 0 });
     say('print resumed.');
   }
@@ -272,7 +297,7 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdo
     }
     if (!STEPS[name]) return undefined;
     // a movement holds the printer's command queue, so Cancel is answered only when it has ended
-    if (name === 'CANCEL' && MOVING.includes(r()?.stage)) return wait(100).then(() => recoveryCommand(name, S));
+    if (name === 'CANCEL' && moving) return wait(100).then(() => recoveryCommand(name, S));
     if (p().busy) refuse('Phoenix is still working. Wait for the current step to finish.');
     if (!r() || r().stage === 'resumed') refuse('There is no interrupted print to recover.');
     return STEPS[name](S) ?? 'ok';
@@ -353,11 +378,11 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdo
       resumeWhenHeated = true;
       startHeating();
     },
-    // a wait ends at once; the heaters stay on
+    // a wait, or a movement that has not begun, ends at once; the heaters stay on
     CANCEL() {
       if (!r().can.cancel) refuse('There is nothing to cancel.');
       resumeWhenHeated = false;
-      set({ mode: 'guided', countdown: null, stage: STEP_BACK[r().stage] ?? r().stage });
+      set({ mode: 'guided', countdown: null, stage: restingStage(r()) });
     },
   };
   STEPS.PREPARE = STEPS.LIFT;

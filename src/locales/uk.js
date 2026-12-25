@@ -3052,4 +3052,8 @@ export default {
  "The bed heater was turned down, so heating stopped. Press {button} to go on.": "Нагрів столу зменшили, тому нагрівання зупинилося. Натисніть «{button}», щоб продовжити.",
  "The nozzle heater was turned down, so heating stopped. Press {button} to go on.": "Нагрів сопла зменшили, тому нагрівання зупинилося. Натисніть «{button}», щоб продовжити.",
  "{name} was turned down, so heating stopped. Press {button} to go on.": "Нагрів «{name}» зменшили, тому нагрівання зупинилося. Натисніть «{button}», щоб продовжити.",
+ "Klipper stopped while an older Phoenix was moving the head. The X and Y position is lost, and X and Y cannot be homed.": "Klipper зупинився, коли старіший Phoenix рухав головку. Положення X та Y втрачено, а пошук нуля X та Y неможливий.",
+ "If homing X and Y is switched off, switch it on: set home_xy: True under [phoenix] in the config and restart Klipper, or run PHOENIX_HOME_XY MODE=G28 CONFIRM=1 in the console. Otherwise delete the record.": "Якщо пошук нуля X та Y вимкнено, увімкніть його: вкажіть home_xy: True у розділі [phoenix] конфігурації й перезапустіть Klipper або виконайте PHOENIX_HOME_XY MODE=G28 CONFIRM=1 у консолі. Інакше видаліть запис.",
+ "The homing routine of this printer tried to lower the nozzle. Phoenix stopped it. Start the recovery again.": "Процедура пошуку нуля цього принтера намагалася опустити сопло. Phoenix її зупинив. Почніть відновлення знову.",
+ "Klipper has shut down. Restart it, then recover the print.": "Klipper аварійно зупинився. Перезапустіть його, потім відновіть друк.",
 }

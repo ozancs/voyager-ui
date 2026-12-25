@@ -3052,4 +3052,8 @@ export default {
  "The bed heater was turned down, so heating stopped. Press {button} to go on.": "ベッドの設定温度が下げられ、加熱が止まりました。「{button}」を押すと続きます。",
  "The nozzle heater was turned down, so heating stopped. Press {button} to go on.": "ノズルの設定温度が下げられ、加熱が止まりました。「{button}」を押すと続きます。",
  "{name} was turned down, so heating stopped. Press {button} to go on.": "{name} の設定温度が下げられ、加熱が止まりました。「{button}」を押すと続きます。",
+ "Klipper stopped while an older Phoenix was moving the head. The X and Y position is lost, and X and Y cannot be homed.": "古い Phoenix がヘッドを動かしている間に Klipper が停止しました。X と Y の位置は失われ、X と Y の原点復帰もできません。",
+ "If homing X and Y is switched off, switch it on: set home_xy: True under [phoenix] in the config and restart Klipper, or run PHOENIX_HOME_XY MODE=G28 CONFIRM=1 in the console. Otherwise delete the record.": "X と Y の原点復帰がオフの場合はオンにしてください。設定の [phoenix] に home_xy: True を書いて Klipper を再起動するか、コンソールで PHOENIX_HOME_XY MODE=G28 CONFIRM=1 を実行します。それ以外の場合は記録を削除してください。",
+ "The homing routine of this printer tried to lower the nozzle. Phoenix stopped it. Start the recovery again.": "このプリンターの原点復帰処理がノズルを下げようとしたため、Phoenix が止めました。復旧をもう一度始めてください。",
+ "Klipper has shut down. Restart it, then recover the print.": "Klipper がシャットダウンしました。再起動してから印刷を復旧してください。",
 }

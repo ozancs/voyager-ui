@@ -1,12 +1,1066 @@
 [
-{"label":"starting","command_before":"(Klipper start)","status":{"api_version":1,"version":"0.5.0","phase":"starting","busy":true,"recovery_available":false,"recovery":null,"error":null}},
-{"label":"idle","command_before":"(Klipper start)","status":{"api_version":1,"version":"0.5.0","phase":"idle","revision":1,"busy":false,"recovery_available":false,"recovery":null,"config_review_needed":false,"home_xy":"g28","job_id":null,"filename":null,"file_size":null,"reason":"","error":null,"profile_ready":false,"checks":{"bed_attached":false,"path_clear":false,"axes_unmoved":false,"plate_unmoved":false,"nozzle_free":false,"uncertainty_accepted":false},"setup":{"complete":false,"profile_ready":false,"profile_error":null,"park":[10.0,10.0],"clearance":5.0,"hooks":{"start":[],"end":[]},"slicer_confirmed":false,"homed_axes":"xyz","can_edit":true,"can_use_current":true,"can_jog":true,"current_position":[0.0,0.0,0.5],"steps":[{"id":"module","state":"ok","message":"Phoenix module loaded"},{"id":"printer","state":"ok","message":"Printer configuration supported"},{"id":"hooks","state":"needs_action","message":"Rerun setup to connect macros, or add PHOENIX_START/PHOENIX_END in your slicer"},{"id":"park","state":"needs_action","message":"Choose a clear park point on an empty bed"},{"id":"test","state":"manual","message":"Verify recording on a small supervised test print"}]},"demo":{"phase":"off","home_xy_available":true,"home_modes":["keep","xy"],"park_source":"example","homed_axes":"xyz","heaters_off":true,"can_start":false},"analysis":{"schema":2,"applicable":false,"last_checkpoint":null,"assumed_position":null,"position_source":null,"candidate_resume_offset":null},"startup_timing":null,"selected_index":0,"checkpoints":[],"assumed_position":null,"plan":null,"recording_warning":null,"storage_error":null,"journal_fallback":false,"uncertainties":["axes_assumed_unchanged","queued_motion","z_hop","sample_gap"],"capabilities":{"z_homing":false,"z_hop":true,"checkpoint_selection":true,"arbitrary_line_selection":false,"automatic_resume":true}}},
-{"label":"idle #2","command_before":"PHOENIX_SETUP_PROFILE X=10 Y=10 CONFIRM=1","status":{"api_version":1,"version":"0.5.0","phase":"idle","revision":2,"busy":false,"recovery_available":false,"recovery":null,"config_review_needed":false,"home_xy":"g28","job_id":null,"filename":null,"file_size":null,"reason":"","error":null,"profile_ready":true,"checks":{"bed_attached":false,"path_clear":false,"axes_unmoved":false,"plate_unmoved":false,"nozzle_free":false,"uncertainty_accepted":false},"setup":{"complete":false,"profile_ready":true,"profile_error":null,"park":[10.0,10.0],"clearance":5.0,"hooks":{"start":[],"end":[]},"slicer_confirmed":false,"homed_axes":"xyz","can_edit":true,"can_use_current":true,"can_jog":true,"current_position":[0.0,0.0,0.5],"steps":[{"id":"module","state":"ok","message":"Phoenix module loaded"},{"id":"printer","state":"ok","message":"Printer configuration supported"},{"id":"hooks","state":"needs_action","message":"Rerun setup to connect macros, or add PHOENIX_START/PHOENIX_END in your slicer"},{"id":"park","state":"ok","message":"Park point saved"},{"id":"test","state":"manual","message":"Verify recording on a small supervised test print"}]},"demo":{"phase":"off","home_xy_available":true,"home_modes":["keep","xy"],"park_source":"saved_profile","homed_axes":"xyz","heaters_off":true,"can_start":false},"analysis":{"schema":2,"applicable":false,"last_checkpoint":null,"assumed_position":null,"position_source":null,"candidate_resume_offset":null},"startup_timing":null,"selected_index":0,"checkpoints":[],"assumed_position":null,"plan":null,"recording_warning":null,"storage_error":null,"journal_fallback":false,"uncertainties":["axes_assumed_unchanged","queued_motion","z_hop","sample_gap"],"capabilities":{"z_homing":false,"z_hop":true,"checkpoint_selection":true,"arbitrary_line_selection":false,"automatic_resume":true}}},
-{"label":"idle #3","command_before":"PHOENIX_SETUP_SLICER CONFIRM=1","status":{"api_version":1,"version":"0.5.0","phase":"idle","revision":3,"busy":false,"recovery_available":false,"recovery":null,"config_review_needed":false,"home_xy":"g28","job_id":null,"filename":null,"file_size":null,"reason":"","error":null,"profile_ready":true,"checks":{"bed_attached":false,"path_clear":false,"axes_unmoved":false,"plate_unmoved":false,"nozzle_free":false,"uncertainty_accepted":false},"setup":{"complete":true,"profile_ready":true,"profile_error":null,"park":[10.0,10.0],"clearance":5.0,"hooks":{"start":[],"end":[]},"slicer_confirmed":true,"homed_axes":"xyz","can_edit":true,"can_use_current":true,"can_jog":true,"current_position":[0.0,0.0,0.5],"steps":[{"id":"module","state":"ok","message":"Phoenix module loaded"},{"id":"printer","state":"ok","message":"Printer configuration supported"},{"id":"hooks","state":"ok","message":"Print hooks found/confirmed"},{"id":"park","state":"ok","message":"Park point saved"},{"id":"test","state":"manual","message":"Verify recording on a small supervised test print"}]},"demo":{"phase":"off","home_xy_available":true,"home_modes":["keep","xy"],"park_source":"saved_profile","homed_axes":"xyz","heaters_off":true,"can_start":false},"analysis":{"schema":2,"applicable":false,"last_checkpoint":null,"assumed_position":null,"position_source":null,"candidate_resume_offset":null},"startup_timing":null,"selected_index":0,"checkpoints":[],"assumed_position":null,"plan":null,"recording_warning":null,"storage_error":null,"journal_fallback":false,"uncertainties":["axes_assumed_unchanged","queued_motion","z_hop","sample_gap"],"capabilities":{"z_homing":false,"z_hop":true,"checkpoint_selection":true,"arbitrary_line_selection":false,"automatic_resume":true}}},
-{"label":"starting #2","command_before":"PHOENIX_START","status":{"api_version":1,"version":"0.5.0","phase":"starting","revision":4,"busy":true,"recovery_available":false,"recovery":null,"config_review_needed":false,"home_xy":"g28","job_id":null,"filename":null,"file_size":null,"reason":"","error":null,"profile_ready":true,"checks":{"bed_attached":false,"path_clear":false,"axes_unmoved":false,"plate_unmoved":false,"nozzle_free":false,"uncertainty_accepted":false},"setup":{"complete":true,"profile_ready":true,"profile_error":null,"park":[10.0,10.0],"clearance":5.0,"hooks":{"start":[],"end":[]},"slicer_confirmed":true,"homed_axes":"xyz","can_edit":false,"can_use_current":false,"can_jog":false,"current_position":[0.0,0.0,0.5],"steps":[{"id":"module","state":"ok","message":"Phoenix module loaded"},{"id":"printer","state":"ok","message":"Printer configuration supported"},{"id":"hooks","state":"ok","message":"Print hooks found/confirmed"},{"id":"park","state":"ok","message":"Park point saved"},{"id":"test","state":"manual","message":"Verify recording on a small supervised test print"}]},"demo":{"phase":"off","home_xy_available":true,"home_modes":["keep","xy"],"park_source":"saved_profile","homed_axes":"xyz","heaters_off":false,"can_start":false},"analysis":{"schema":2,"applicable":false,"last_checkpoint":null,"assumed_position":null,"position_source":null,"candidate_resume_offset":null},"startup_timing":null,"selected_index":0,"checkpoints":[],"assumed_position":null,"plan":null,"recording_warning":null,"storage_error":null,"journal_fallback":false,"uncertainties":["axes_assumed_unchanged","queued_motion","z_hop","sample_gap"],"capabilities":{"z_homing":false,"z_hop":true,"checkpoint_selection":true,"arbitrary_line_selection":false,"automatic_resume":true}}},
-{"label":"recording","command_before":"PHOENIX_START","status":{"api_version":1,"version":"0.5.0","phase":"recording","revision":5,"busy":false,"recovery_available":false,"recovery":null,"config_review_needed":false,"home_xy":"g28","job_id":"6dcd01fae972464c83d9f6318740ae27","filename":"print.gcode","file_size":106091,"reason":"","error":null,"profile_ready":true,"checks":{"bed_attached":false,"path_clear":false,"axes_unmoved":false,"plate_unmoved":false,"nozzle_free":false,"uncertainty_accepted":false},"setup":{"complete":true,"profile_ready":true,"profile_error":null,"park":[10.0,10.0],"clearance":5.0,"hooks":{"start":[],"end":[]},"slicer_confirmed":true,"homed_axes":"xyz","can_edit":false,"can_use_current":false,"can_jog":false,"current_position":[0.0,0.0,0.5],"steps":[{"id":"module","state":"ok","message":"Phoenix module loaded"},{"id":"printer","state":"ok","message":"Printer configuration supported"},{"id":"hooks","state":"ok","message":"Print hooks found/confirmed"},{"id":"park","state":"ok","message":"Park point saved"},{"id":"test","state":"manual","message":"Verify recording on a small supervised test print"}]},"demo":{"phase":"off","home_xy_available":true,"home_modes":["keep","xy"],"park_source":"saved_profile","homed_axes":"xyz","heaters_off":false,"can_start":false},"analysis":{"schema":2,"applicable":false,"last_checkpoint":null,"assumed_position":null,"position_source":null,"candidate_resume_offset":null},"startup_timing":{"replaced_recovery":false,"writer_drain_ms":0.004,"file_hash_ms":1.598,"journal_slot_1_ms":3.274,"journal_slot_2_ms":2.655,"fence_clear_ms":0.03,"total_ms":8.089},"selected_index":0,"checkpoints":[],"assumed_position":null,"plan":null,"recording_warning":null,"storage_error":null,"journal_fallback":false,"uncertainties":["axes_assumed_unchanged","queued_motion","z_hop","sample_gap"],"capabilities":{"z_homing":false,"z_hop":true,"checkpoint_selection":true,"arbitrary_line_selection":false,"automatic_resume":true}}},
-{"label":"recording #2","command_before":"PHOENIX_START","status":{"api_version":1,"version":"0.5.0","phase":"recording","revision":5,"busy":false,"recovery_available":false,"recovery":null,"config_review_needed":false,"home_xy":"g28","job_id":"6dcd01fae972464c83d9f6318740ae27","filename":"print.gcode","file_size":106091,"reason":"","error":null,"profile_ready":true,"checks":{"bed_attached":false,"path_clear":false,"axes_unmoved":false,"plate_unmoved":false,"nozzle_free":false,"uncertainty_accepted":false},"setup":{"complete":true,"profile_ready":true,"profile_error":null,"park":[10.0,10.0],"clearance":5.0,"hooks":{"start":[],"end":[]},"slicer_confirmed":true,"homed_axes":"xyz","can_edit":false,"can_use_current":false,"can_jog":false,"current_position":[120.0,120.0,0.2],"steps":[{"id":"module","state":"ok","message":"Phoenix module loaded"},{"id":"printer","state":"ok","message":"Printer configuration supported"},{"id":"hooks","state":"ok","message":"Print hooks found/confirmed"},{"id":"park","state":"ok","message":"Park point saved"},{"id":"test","state":"manual","message":"Verify recording on a small supervised test print"}]},"demo":{"phase":"off","home_xy_available":true,"home_modes":["keep","xy"],"park_source":"saved_profile","homed_axes":"xyz","heaters_off":false,"can_start":false},"analysis":{"schema":2,"applicable":true,"last_checkpoint":{"id":"5363b59924a0","saved_at":1798165459.3753622,"offset":863},"assumed_position":[120.0,120.0,0.2],"position_source":{"x":"recorded","y":"recorded","z":"recorded"},"candidate_resume_offset":null},"startup_timing":{"replaced_recovery":false,"writer_drain_ms":0.004,"file_hash_ms":1.598,"journal_slot_1_ms":3.274,"journal_slot_2_ms":2.655,"fence_clear_ms":0.03,"total_ms":8.089},"selected_index":0,"checkpoints":[{"id":"5363b59924a0","index":0,"saved_at":1798165459.3753622,"offset":863,"machine_position":[120.0,120.0,0.2],"gcode_position":[120.0,120.0,0.2],"layer_z":0.2,"z_above_layer":0.0,"extruder_target":210.0,"bed_target":60.0,"selectable":true}],"assumed_position":[120.0,120.0,0.2],"plan":null,"recording_warning":null,"storage_error":null,"journal_fallback":false,"uncertainties":["axes_assumed_unchanged","queued_motion","z_hop","sample_gap"],"capabilities":{"z_homing":false,"z_hop":true,"checkpoint_selection":true,"arbitrary_line_selection":false,"automatic_resume":true}}},
-{"label":"idle #4","command_before":"PHOENIX_END","status":{"api_version":1,"version":"0.5.0","phase":"idle","revision":6,"busy":false,"recovery_available":false,"recovery":null,"config_review_needed":false,"home_xy":"g28","job_id":null,"filename":null,"file_size":null,"reason":"","error":null,"profile_ready":true,"checks":{"bed_attached":false,"path_clear":false,"axes_unmoved":false,"plate_unmoved":false,"nozzle_free":false,"uncertainty_accepted":false},"setup":{"complete":true,"profile_ready":true,"profile_error":null,"park":[10.0,10.0],"clearance":5.0,"hooks":{"start":[],"end":[]},"slicer_confirmed":true,"homed_axes":"xyz","can_edit":false,"can_use_current":false,"can_jog":false,"current_position":[120.0,120.0,1.2],"steps":[{"id":"module","state":"ok","message":"Phoenix module loaded"},{"id":"printer","state":"ok","message":"Printer configuration supported"},{"id":"hooks","state":"ok","message":"Print hooks found/confirmed"},{"id":"park","state":"ok","message":"Park point saved"},{"id":"test","state":"manual","message":"Verify recording on a small supervised test print"}]},"demo":{"phase":"off","home_xy_available":true,"home_modes":["keep","xy"],"park_source":"saved_profile","homed_axes":"xyz","heaters_off":false,"can_start":false},"analysis":{"schema":2,"applicable":false,"last_checkpoint":null,"assumed_position":null,"position_source":null,"candidate_resume_offset":null},"startup_timing":{"replaced_recovery":false,"writer_drain_ms":0.004,"file_hash_ms":1.598,"journal_slot_1_ms":3.274,"journal_slot_2_ms":2.655,"fence_clear_ms":0.03,"total_ms":8.089},"selected_index":0,"checkpoints":[],"assumed_position":null,"plan":null,"recording_warning":null,"storage_error":null,"journal_fallback":false,"uncertainties":["axes_assumed_unchanged","queued_motion","z_hop","sample_gap"],"capabilities":{"z_homing":false,"z_hop":true,"checkpoint_selection":true,"arbitrary_line_selection":false,"automatic_resume":true}}},
-{"label":"starting #3","command_before":"(Klipper start)","status":{"api_version":1,"version":"0.5.0","phase":"starting","busy":true,"recovery_available":false,"recovery":null,"error":null}},
-{"label":"idle #5","command_before":"(Klipper start)","status":{"api_version":1,"version":"0.5.0","phase":"idle","revision":1,"busy":false,"recovery_available":false,"recovery":null,"config_review_needed":false,"home_xy":"g28","job_id":null,"filename":null,"file_size":null,"reason":"","error":null,"profile_ready":true,"checks":{"bed_attached":false,"path_clear":false,"axes_unmoved":false,"plate_unmoved":false,"nozzle_free":false,"uncertainty_accepted":false},"setup":{"complete":true,"profile_ready":true,"profile_error":null,"park":[10.0,10.0],"clearance":5.0,"hooks":{"start":[],"end":[]},"slicer_confirmed":true,"homed_axes":"","can_edit":true,"can_use_current":false,"can_jog":false,"current_position":[0.0,0.0,0.0],"steps":[{"id":"module","state":"ok","message":"Phoenix module loaded"},{"id":"printer","state":"ok","message":"Printer configuration supported"},{"id":"hooks","state":"ok","message":"Print hooks found/confirmed"},{"id":"park","state":"ok","message":"Park point saved"},{"id":"test","state":"manual","message":"Verify recording on a small supervised test print"}]},"demo":{"phase":"off","home_xy_available":true,"home_modes":["keep","xy"],"park_source":"saved_profile","homed_axes":"","heaters_off":true,"can_start":false},"analysis":{"schema":2,"applicable":false,"last_checkpoint":null,"assumed_position":null,"position_source":null,"candidate_resume_offset":null},"startup_timing":null,"selected_index":0,"checkpoints":[],"assumed_position":null,"plan":null,"recording_warning":null,"storage_error":null,"journal_fallback":false,"uncertainties":["axes_assumed_unchanged","queued_motion","z_hop","sample_gap"],"capabilities":{"z_homing":false,"z_hop":true,"checkpoint_selection":true,"arbitrary_line_selection":false,"automatic_resume":true}}}
+ {
+  "label": "starting",
+  "command_before": "(Klipper start)",
+  "status": {
+   "api_version": 1,
+   "version": "0.5.0",
+   "phase": "starting",
+   "busy": true,
+   "recovery_available": false,
+   "recovery": null,
+   "error": null
+  }
+ },
+ {
+  "label": "idle",
+  "command_before": "(Klipper start)",
+  "status": {
+   "api_version": 1,
+   "version": "0.5.0",
+   "phase": "idle",
+   "revision": 1,
+   "busy": false,
+   "recovery_available": false,
+   "recovery": null,
+   "config_review_needed": false,
+   "home_xy": "g28",
+   "job_id": null,
+   "filename": null,
+   "file_size": null,
+   "reason": "",
+   "error": null,
+   "profile_ready": false,
+   "checks": {
+    "bed_attached": false,
+    "path_clear": false,
+    "axes_unmoved": false,
+    "plate_unmoved": false,
+    "nozzle_free": false,
+    "uncertainty_accepted": false
+   },
+   "setup": {
+    "complete": false,
+    "profile_ready": false,
+    "profile_error": null,
+    "park": [
+     10.0,
+     10.0
+    ],
+    "clearance": 5.0,
+    "hooks": {
+     "start": [],
+     "end": []
+    },
+    "slicer_confirmed": false,
+    "homed_axes": "xyz",
+    "can_edit": true,
+    "can_use_current": true,
+    "can_jog": true,
+    "current_position": [
+     0.0,
+     0.0,
+     0.5
+    ],
+    "steps": [
+     {
+      "id": "module",
+      "state": "ok",
+      "message": "Phoenix module loaded"
+     },
+     {
+      "id": "printer",
+      "state": "ok",
+      "message": "Printer configuration supported"
+     },
+     {
+      "id": "hooks",
+      "state": "needs_action",
+      "message": "Rerun setup to connect macros, or add PHOENIX_START/PHOENIX_END in your slicer"
+     },
+     {
+      "id": "park",
+      "state": "needs_action",
+      "message": "Choose a clear park point on an empty bed"
+     },
+     {
+      "id": "test",
+      "state": "manual",
+      "message": "Verify recording on a small supervised test print"
+     }
+    ]
+   },
+   "demo": {
+    "phase": "off",
+    "home_xy_available": true,
+    "home_modes": [
+     "keep",
+     "xy"
+    ],
+    "park_source": "example",
+    "homed_axes": "xyz",
+    "heaters_off": true,
+    "can_start": false
+   },
+   "analysis": {
+    "schema": 2,
+    "applicable": false,
+    "last_checkpoint": null,
+    "assumed_position": null,
+    "position_source": null,
+    "candidate_resume_offset": null
+   },
+   "startup_timing": null,
+   "selected_index": 0,
+   "checkpoints": [],
+   "assumed_position": null,
+   "plan": null,
+   "recording_warning": null,
+   "recording_warning_codes": [],
+   "storage_error": null,
+   "journal_fallback": false,
+   "uncertainties": [
+    "axes_assumed_unchanged",
+    "queued_motion",
+    "z_hop",
+    "sample_gap"
+   ],
+   "capabilities": {
+    "z_homing": false,
+    "z_hop": true,
+    "checkpoint_selection": true,
+    "arbitrary_line_selection": false,
+    "automatic_resume": true
+   }
+  }
+ },
+ {
+  "label": "idle #2",
+  "command_before": "PHOENIX_SETUP_PROFILE X=10 Y=10 CONFIRM=1",
+  "status": {
+   "api_version": 1,
+   "version": "0.5.0",
+   "phase": "idle",
+   "revision": 2,
+   "busy": false,
+   "recovery_available": false,
+   "recovery": null,
+   "config_review_needed": false,
+   "home_xy": "g28",
+   "job_id": null,
+   "filename": null,
+   "file_size": null,
+   "reason": "",
+   "error": null,
+   "profile_ready": true,
+   "checks": {
+    "bed_attached": false,
+    "path_clear": false,
+    "axes_unmoved": false,
+    "plate_unmoved": false,
+    "nozzle_free": false,
+    "uncertainty_accepted": false
+   },
+   "setup": {
+    "complete": false,
+    "profile_ready": true,
+    "profile_error": null,
+    "park": [
+     10.0,
+     10.0
+    ],
+    "clearance": 5.0,
+    "hooks": {
+     "start": [],
+     "end": []
+    },
+    "slicer_confirmed": false,
+    "homed_axes": "xyz",
+    "can_edit": true,
+    "can_use_current": true,
+    "can_jog": true,
+    "current_position": [
+     0.0,
+     0.0,
+     0.5
+    ],
+    "steps": [
+     {
+      "id": "module",
+      "state": "ok",
+      "message": "Phoenix module loaded"
+     },
+     {
+      "id": "printer",
+      "state": "ok",
+      "message": "Printer configuration supported"
+     },
+     {
+      "id": "hooks",
+      "state": "needs_action",
+      "message": "Rerun setup to connect macros, or add PHOENIX_START/PHOENIX_END in your slicer"
+     },
+     {
+      "id": "park",
+      "state": "ok",
+      "message": "Park point saved"
+     },
+     {
+      "id": "test",
+      "state": "manual",
+      "message": "Verify recording on a small supervised test print"
+     }
+    ]
+   },
+   "demo": {
+    "phase": "off",
+    "home_xy_available": true,
+    "home_modes": [
+     "keep",
+     "xy"
+    ],
+    "park_source": "saved_profile",
+    "homed_axes": "xyz",
+    "heaters_off": true,
+    "can_start": false
+   },
+   "analysis": {
+    "schema": 2,
+    "applicable": false,
+    "last_checkpoint": null,
+    "assumed_position": null,
+    "position_source": null,
+    "candidate_resume_offset": null
+   },
+   "startup_timing": null,
+   "selected_index": 0,
+   "checkpoints": [],
+   "assumed_position": null,
+   "plan": null,
+   "recording_warning": null,
+   "recording_warning_codes": [],
+   "storage_error": null,
+   "journal_fallback": false,
+   "uncertainties": [
+    "axes_assumed_unchanged",
+    "queued_motion",
+    "z_hop",
+    "sample_gap"
+   ],
+   "capabilities": {
+    "z_homing": false,
+    "z_hop": true,
+    "checkpoint_selection": true,
+    "arbitrary_line_selection": false,
+    "automatic_resume": true
+   }
+  }
+ },
+ {
+  "label": "idle #3",
+  "command_before": "PHOENIX_SETUP_SLICER CONFIRM=1",
+  "status": {
+   "api_version": 1,
+   "version": "0.5.0",
+   "phase": "idle",
+   "revision": 3,
+   "busy": false,
+   "recovery_available": false,
+   "recovery": null,
+   "config_review_needed": false,
+   "home_xy": "g28",
+   "job_id": null,
+   "filename": null,
+   "file_size": null,
+   "reason": "",
+   "error": null,
+   "profile_ready": true,
+   "checks": {
+    "bed_attached": false,
+    "path_clear": false,
+    "axes_unmoved": false,
+    "plate_unmoved": false,
+    "nozzle_free": false,
+    "uncertainty_accepted": false
+   },
+   "setup": {
+    "complete": true,
+    "profile_ready": true,
+    "profile_error": null,
+    "park": [
+     10.0,
+     10.0
+    ],
+    "clearance": 5.0,
+    "hooks": {
+     "start": [],
+     "end": []
+    },
+    "slicer_confirmed": true,
+    "homed_axes": "xyz",
+    "can_edit": true,
+    "can_use_current": true,
+    "can_jog": true,
+    "current_position": [
+     0.0,
+     0.0,
+     0.5
+    ],
+    "steps": [
+     {
+      "id": "module",
+      "state": "ok",
+      "message": "Phoenix module loaded"
+     },
+     {
+      "id": "printer",
+      "state": "ok",
+      "message": "Printer configuration supported"
+     },
+     {
+      "id": "hooks",
+      "state": "ok",
+      "message": "Print hooks found/confirmed"
+     },
+     {
+      "id": "park",
+      "state": "ok",
+      "message": "Park point saved"
+     },
+     {
+      "id": "test",
+      "state": "manual",
+      "message": "Verify recording on a small supervised test print"
+     }
+    ]
+   },
+   "demo": {
+    "phase": "off",
+    "home_xy_available": true,
+    "home_modes": [
+     "keep",
+     "xy"
+    ],
+    "park_source": "saved_profile",
+    "homed_axes": "xyz",
+    "heaters_off": true,
+    "can_start": false
+   },
+   "analysis": {
+    "schema": 2,
+    "applicable": false,
+    "last_checkpoint": null,
+    "assumed_position": null,
+    "position_source": null,
+    "candidate_resume_offset": null
+   },
+   "startup_timing": null,
+   "selected_index": 0,
+   "checkpoints": [],
+   "assumed_position": null,
+   "plan": null,
+   "recording_warning": null,
+   "recording_warning_codes": [],
+   "storage_error": null,
+   "journal_fallback": false,
+   "uncertainties": [
+    "axes_assumed_unchanged",
+    "queued_motion",
+    "z_hop",
+    "sample_gap"
+   ],
+   "capabilities": {
+    "z_homing": false,
+    "z_hop": true,
+    "checkpoint_selection": true,
+    "arbitrary_line_selection": false,
+    "automatic_resume": true
+   }
+  }
+ },
+ {
+  "label": "starting #2",
+  "command_before": "PHOENIX_START",
+  "status": {
+   "api_version": 1,
+   "version": "0.5.0",
+   "phase": "starting",
+   "revision": 4,
+   "busy": true,
+   "recovery_available": false,
+   "recovery": null,
+   "config_review_needed": false,
+   "home_xy": "g28",
+   "job_id": null,
+   "filename": null,
+   "file_size": null,
+   "reason": "",
+   "error": null,
+   "profile_ready": true,
+   "checks": {
+    "bed_attached": false,
+    "path_clear": false,
+    "axes_unmoved": false,
+    "plate_unmoved": false,
+    "nozzle_free": false,
+    "uncertainty_accepted": false
+   },
+   "setup": {
+    "complete": true,
+    "profile_ready": true,
+    "profile_error": null,
+    "park": [
+     10.0,
+     10.0
+    ],
+    "clearance": 5.0,
+    "hooks": {
+     "start": [],
+     "end": []
+    },
+    "slicer_confirmed": true,
+    "homed_axes": "xyz",
+    "can_edit": false,
+    "can_use_current": false,
+    "can_jog": false,
+    "current_position": [
+     0.0,
+     0.0,
+     0.5
+    ],
+    "steps": [
+     {
+      "id": "module",
+      "state": "ok",
+      "message": "Phoenix module loaded"
+     },
+     {
+      "id": "printer",
+      "state": "ok",
+      "message": "Printer configuration supported"
+     },
+     {
+      "id": "hooks",
+      "state": "ok",
+      "message": "Print hooks found/confirmed"
+     },
+     {
+      "id": "park",
+      "state": "ok",
+      "message": "Park point saved"
+     },
+     {
+      "id": "test",
+      "state": "manual",
+      "message": "Verify recording on a small supervised test print"
+     }
+    ]
+   },
+   "demo": {
+    "phase": "off",
+    "home_xy_available": true,
+    "home_modes": [
+     "keep",
+     "xy"
+    ],
+    "park_source": "saved_profile",
+    "homed_axes": "xyz",
+    "heaters_off": false,
+    "can_start": false
+   },
+   "analysis": {
+    "schema": 2,
+    "applicable": false,
+    "last_checkpoint": null,
+    "assumed_position": null,
+    "position_source": null,
+    "candidate_resume_offset": null
+   },
+   "startup_timing": null,
+   "selected_index": 0,
+   "checkpoints": [],
+   "assumed_position": null,
+   "plan": null,
+   "recording_warning": null,
+   "recording_warning_codes": [],
+   "storage_error": null,
+   "journal_fallback": false,
+   "uncertainties": [
+    "axes_assumed_unchanged",
+    "queued_motion",
+    "z_hop",
+    "sample_gap"
+   ],
+   "capabilities": {
+    "z_homing": false,
+    "z_hop": true,
+    "checkpoint_selection": true,
+    "arbitrary_line_selection": false,
+    "automatic_resume": true
+   }
+  }
+ },
+ {
+  "label": "recording",
+  "command_before": "PHOENIX_START",
+  "status": {
+   "api_version": 1,
+   "version": "0.5.0",
+   "phase": "recording",
+   "revision": 5,
+   "busy": false,
+   "recovery_available": false,
+   "recovery": null,
+   "config_review_needed": false,
+   "home_xy": "g28",
+   "job_id": "af71702a127f43ea9043c9d50a7eacfd",
+   "filename": "print.gcode",
+   "file_size": 106091,
+   "reason": "",
+   "error": null,
+   "profile_ready": true,
+   "checks": {
+    "bed_attached": false,
+    "path_clear": false,
+    "axes_unmoved": false,
+    "plate_unmoved": false,
+    "nozzle_free": false,
+    "uncertainty_accepted": false
+   },
+   "setup": {
+    "complete": true,
+    "profile_ready": true,
+    "profile_error": null,
+    "park": [
+     10.0,
+     10.0
+    ],
+    "clearance": 5.0,
+    "hooks": {
+     "start": [],
+     "end": []
+    },
+    "slicer_confirmed": true,
+    "homed_axes": "xyz",
+    "can_edit": false,
+    "can_use_current": false,
+    "can_jog": false,
+    "current_position": [
+     0.0,
+     0.0,
+     0.5
+    ],
+    "steps": [
+     {
+      "id": "module",
+      "state": "ok",
+      "message": "Phoenix module loaded"
+     },
+     {
+      "id": "printer",
+      "state": "ok",
+      "message": "Printer configuration supported"
+     },
+     {
+      "id": "hooks",
+      "state": "ok",
+      "message": "Print hooks found/confirmed"
+     },
+     {
+      "id": "park",
+      "state": "ok",
+      "message": "Park point saved"
+     },
+     {
+      "id": "test",
+      "state": "manual",
+      "message": "Verify recording on a small supervised test print"
+     }
+    ]
+   },
+   "demo": {
+    "phase": "off",
+    "home_xy_available": true,
+    "home_modes": [
+     "keep",
+     "xy"
+    ],
+    "park_source": "saved_profile",
+    "homed_axes": "xyz",
+    "heaters_off": false,
+    "can_start": false
+   },
+   "analysis": {
+    "schema": 2,
+    "applicable": false,
+    "last_checkpoint": null,
+    "assumed_position": null,
+    "position_source": null,
+    "candidate_resume_offset": null
+   },
+   "startup_timing": {
+    "replaced_recovery": false,
+    "writer_drain_ms": 0.004,
+    "file_hash_ms": 1.193,
+    "journal_slot_1_ms": 3.448,
+    "journal_slot_2_ms": 2.807,
+    "fence_clear_ms": 0.031,
+    "total_ms": 8.136
+   },
+   "selected_index": 0,
+   "checkpoints": [],
+   "assumed_position": null,
+   "plan": null,
+   "recording_warning": null,
+   "recording_warning_codes": [],
+   "storage_error": null,
+   "journal_fallback": false,
+   "uncertainties": [
+    "axes_assumed_unchanged",
+    "queued_motion",
+    "z_hop",
+    "sample_gap"
+   ],
+   "capabilities": {
+    "z_homing": false,
+    "z_hop": true,
+    "checkpoint_selection": true,
+    "arbitrary_line_selection": false,
+    "automatic_resume": true
+   }
+  }
+ },
+ {
+  "label": "recording #2",
+  "command_before": "PHOENIX_START",
+  "status": {
+   "api_version": 1,
+   "version": "0.5.0",
+   "phase": "recording",
+   "revision": 5,
+   "busy": false,
+   "recovery_available": false,
+   "recovery": null,
+   "config_review_needed": false,
+   "home_xy": "g28",
+   "job_id": "af71702a127f43ea9043c9d50a7eacfd",
+   "filename": "print.gcode",
+   "file_size": 106091,
+   "reason": "",
+   "error": null,
+   "profile_ready": true,
+   "checks": {
+    "bed_attached": false,
+    "path_clear": false,
+    "axes_unmoved": false,
+    "plate_unmoved": false,
+    "nozzle_free": false,
+    "uncertainty_accepted": false
+   },
+   "setup": {
+    "complete": true,
+    "profile_ready": true,
+    "profile_error": null,
+    "park": [
+     10.0,
+     10.0
+    ],
+    "clearance": 5.0,
+    "hooks": {
+     "start": [],
+     "end": []
+    },
+    "slicer_confirmed": true,
+    "homed_axes": "xyz",
+    "can_edit": false,
+    "can_use_current": false,
+    "can_jog": false,
+    "current_position": [
+     120.0,
+     120.0,
+     0.2
+    ],
+    "steps": [
+     {
+      "id": "module",
+      "state": "ok",
+      "message": "Phoenix module loaded"
+     },
+     {
+      "id": "printer",
+      "state": "ok",
+      "message": "Printer configuration supported"
+     },
+     {
+      "id": "hooks",
+      "state": "ok",
+      "message": "Print hooks found/confirmed"
+     },
+     {
+      "id": "park",
+      "state": "ok",
+      "message": "Park point saved"
+     },
+     {
+      "id": "test",
+      "state": "manual",
+      "message": "Verify recording on a small supervised test print"
+     }
+    ]
+   },
+   "demo": {
+    "phase": "off",
+    "home_xy_available": true,
+    "home_modes": [
+     "keep",
+     "xy"
+    ],
+    "park_source": "saved_profile",
+    "homed_axes": "xyz",
+    "heaters_off": false,
+    "can_start": false
+   },
+   "analysis": {
+    "schema": 2,
+    "applicable": true,
+    "last_checkpoint": {
+     "id": "5b76434216a4",
+     "saved_at": 1798171603.8729866,
+     "offset": 863
+    },
+    "assumed_position": [
+     120.0,
+     120.0,
+     0.2
+    ],
+    "position_source": {
+     "x": "recorded",
+     "y": "recorded",
+     "z": "recorded"
+    },
+    "candidate_resume_offset": null
+   },
+   "startup_timing": {
+    "replaced_recovery": false,
+    "writer_drain_ms": 0.004,
+    "file_hash_ms": 1.193,
+    "journal_slot_1_ms": 3.448,
+    "journal_slot_2_ms": 2.807,
+    "fence_clear_ms": 0.031,
+    "total_ms": 8.136
+   },
+   "selected_index": 0,
+   "checkpoints": [
+    {
+     "id": "5b76434216a4",
+     "index": 0,
+     "saved_at": 1798171603.8729866,
+     "offset": 863,
+     "machine_position": [
+      120.0,
+      120.0,
+      0.2
+     ],
+     "gcode_position": [
+      120.0,
+      120.0,
+      0.2
+     ],
+     "layer_z": 0.2,
+     "z_above_layer": 0.0,
+     "extruder_target": 210.0,
+     "bed_target": 60.0,
+     "selectable": true
+    }
+   ],
+   "assumed_position": [
+    120.0,
+    120.0,
+    0.2
+   ],
+   "plan": null,
+   "recording_warning": null,
+   "recording_warning_codes": [],
+   "storage_error": null,
+   "journal_fallback": false,
+   "uncertainties": [
+    "axes_assumed_unchanged",
+    "queued_motion",
+    "z_hop",
+    "sample_gap"
+   ],
+   "capabilities": {
+    "z_homing": false,
+    "z_hop": true,
+    "checkpoint_selection": true,
+    "arbitrary_line_selection": false,
+    "automatic_resume": true
+   }
+  }
+ },
+ {
+  "label": "idle #4",
+  "command_before": "PHOENIX_END",
+  "status": {
+   "api_version": 1,
+   "version": "0.5.0",
+   "phase": "idle",
+   "revision": 6,
+   "busy": false,
+   "recovery_available": false,
+   "recovery": null,
+   "config_review_needed": false,
+   "home_xy": "g28",
+   "job_id": null,
+   "filename": null,
+   "file_size": null,
+   "reason": "",
+   "error": null,
+   "profile_ready": true,
+   "checks": {
+    "bed_attached": false,
+    "path_clear": false,
+    "axes_unmoved": false,
+    "plate_unmoved": false,
+    "nozzle_free": false,
+    "uncertainty_accepted": false
+   },
+   "setup": {
+    "complete": true,
+    "profile_ready": true,
+    "profile_error": null,
+    "park": [
+     10.0,
+     10.0
+    ],
+    "clearance": 5.0,
+    "hooks": {
+     "start": [],
+     "end": []
+    },
+    "slicer_confirmed": true,
+    "homed_axes": "xyz",
+    "can_edit": false,
+    "can_use_current": false,
+    "can_jog": false,
+    "current_position": [
+     120.0,
+     120.0,
+     1.2
+    ],
+    "steps": [
+     {
+      "id": "module",
+      "state": "ok",
+      "message": "Phoenix module loaded"
+     },
+     {
+      "id": "printer",
+      "state": "ok",
+      "message": "Printer configuration supported"
+     },
+     {
+      "id": "hooks",
+      "state": "ok",
+      "message": "Print hooks found/confirmed"
+     },
+     {
+      "id": "park",
+      "state": "ok",
+      "message": "Park point saved"
+     },
+     {
+      "id": "test",
+      "state": "manual",
+      "message": "Verify recording on a small supervised test print"
+     }
+    ]
+   },
+   "demo": {
+    "phase": "off",
+    "home_xy_available": true,
+    "home_modes": [
+     "keep",
+     "xy"
+    ],
+    "park_source": "saved_profile",
+    "homed_axes": "xyz",
+    "heaters_off": false,
+    "can_start": false
+   },
+   "analysis": {
+    "schema": 2,
+    "applicable": false,
+    "last_checkpoint": null,
+    "assumed_position": null,
+    "position_source": null,
+    "candidate_resume_offset": null
+   },
+   "startup_timing": {
+    "replaced_recovery": false,
+    "writer_drain_ms": 0.004,
+    "file_hash_ms": 1.193,
+    "journal_slot_1_ms": 3.448,
+    "journal_slot_2_ms": 2.807,
+    "fence_clear_ms": 0.031,
+    "total_ms": 8.136
+   },
+   "selected_index": 0,
+   "checkpoints": [],
+   "assumed_position": null,
+   "plan": null,
+   "recording_warning": null,
+   "recording_warning_codes": [],
+   "storage_error": null,
+   "journal_fallback": false,
+   "uncertainties": [
+    "axes_assumed_unchanged",
+    "queued_motion",
+    "z_hop",
+    "sample_gap"
+   ],
+   "capabilities": {
+    "z_homing": false,
+    "z_hop": true,
+    "checkpoint_selection": true,
+    "arbitrary_line_selection": false,
+    "automatic_resume": true
+   }
+  }
+ },
+ {
+  "label": "starting #3",
+  "command_before": "(Klipper start)",
+  "status": {
+   "api_version": 1,
+   "version": "0.5.0",
+   "phase": "starting",
+   "busy": true,
+   "recovery_available": false,
+   "recovery": null,
+   "error": null
+  }
+ },
+ {
+  "label": "idle #5",
+  "command_before": "(Klipper start)",
+  "status": {
+   "api_version": 1,
+   "version": "0.5.0",
+   "phase": "idle",
+   "revision": 1,
+   "busy": false,
+   "recovery_available": false,
+   "recovery": null,
+   "config_review_needed": false,
+   "home_xy": "g28",
+   "job_id": null,
+   "filename": null,
+   "file_size": null,
+   "reason": "",
+   "error": null,
+   "profile_ready": true,
+   "checks": {
+    "bed_attached": false,
+    "path_clear": false,
+    "axes_unmoved": false,
+    "plate_unmoved": false,
+    "nozzle_free": false,
+    "uncertainty_accepted": false
+   },
+   "setup": {
+    "complete": true,
+    "profile_ready": true,
+    "profile_error": null,
+    "park": [
+     10.0,
+     10.0
+    ],
+    "clearance": 5.0,
+    "hooks": {
+     "start": [],
+     "end": []
+    },
+    "slicer_confirmed": true,
+    "homed_axes": "",
+    "can_edit": true,
+    "can_use_current": false,
+    "can_jog": false,
+    "current_position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "steps": [
+     {
+      "id": "module",
+      "state": "ok",
+      "message": "Phoenix module loaded"
+     },
+     {
+      "id": "printer",
+      "state": "ok",
+      "message": "Printer configuration supported"
+     },
+     {
+      "id": "hooks",
+      "state": "ok",
+      "message": "Print hooks found/confirmed"
+     },
+     {
+      "id": "park",
+      "state": "ok",
+      "message": "Park point saved"
+     },
+     {
+      "id": "test",
+      "state": "manual",
+      "message": "Verify recording on a small supervised test print"
+     }
+    ]
+   },
+   "demo": {
+    "phase": "off",
+    "home_xy_available": true,
+    "home_modes": [
+     "keep",
+     "xy"
+    ],
+    "park_source": "saved_profile",
+    "homed_axes": "",
+    "heaters_off": true,
+    "can_start": false
+   },
+   "analysis": {
+    "schema": 2,
+    "applicable": false,
+    "last_checkpoint": null,
+    "assumed_position": null,
+    "position_source": null,
+    "candidate_resume_offset": null
+   },
+   "startup_timing": null,
+   "selected_index": 0,
+   "checkpoints": [],
+   "assumed_position": null,
+   "plan": null,
+   "recording_warning": null,
+   "recording_warning_codes": [],
+   "storage_error": null,
+   "journal_fallback": false,
+   "uncertainties": [
+    "axes_assumed_unchanged",
+    "queued_motion",
+    "z_hop",
+    "sample_gap"
+   ],
+   "capabilities": {
+    "z_homing": false,
+    "z_hop": true,
+    "checkpoint_selection": true,
+    "arbitrary_line_selection": false,
+    "automatic_resume": true
+   }
+  }
+ }
 ]

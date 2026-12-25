@@ -300,6 +300,14 @@ const BLOCKERS = {
     text: t('The homing routine of this printer tried to home Z above the print. Phoenix stopped it.'),
     hint: DELETE_ONLY(),
   }),
+  position_lost: () => ({
+    text: t(
+      'Klipper stopped while an older Phoenix was moving the head. The X and Y position is lost, and X and Y cannot be homed.',
+    ),
+    hint: t(
+      'If homing X and Y is switched off, switch it on: set home_xy: True under [phoenix] in the config and restart Klipper, or run PHOENIX_HOME_XY MODE=G28 CONFIRM=1 in the console. Otherwise delete the record.',
+    ),
+  }),
   print_running: () => ({
     text: t('Another print is running. This one can be recovered only while nothing else prints.'),
   }),
@@ -310,21 +318,19 @@ export function blockerText({ code, text } = {}) {
 }
 export const otherPrintRuns = (s) => s?.recovery?.blocker?.code === 'print_running';
 
-// Auto pilot is off for every warning about the position; the warning itself is shown in full above it
+// why Auto pilot is off, by the module's code; a warning about the position itself is shown in full above it
 const NO_AUTOPILOT = {
+  checking: () => t('Phoenix is still checking the saved print.'),
   xy_not_homed: () => t('Not available: X and Y are not homed. Use Guided.'),
   xy_uncertain: () => t('Not available: the position is not certain. Use Guided.'),
   lift_interrupted: () => t('Not available: the height is not certain. Use Guided.'),
   z_unheld: () => t('Not available: the height is not certain. Use Guided.'),
 };
-// The reason comes as text only: the blocker, "still checking", or the text of one of the position warnings
 export function autopilotReason(recovery) {
-  const { autopilot_available, autopilot_reason: reason, blocker, warnings } = recovery || {};
+  const { autopilot_available, autopilot_reason: reason, autopilot_reason_code: code, blocker } = recovery || {};
   if (autopilot_available) return '';
   if (blocker) return blockerText(blocker).text;
-  if (/still checking/.test(reason)) return t('Phoenix is still checking the saved print.');
-  const warning = (warnings || []).find((w) => w.position && w.text === reason);
-  return NO_AUTOPILOT[warning?.code]?.() || reason || t('Not available for this print.');
+  return NO_AUTOPILOT[code]?.() || reason || t('Not available for this print.');
 }
 
 // why the last step ended early; the module's other errors are shown as they come. `button`: what to press next
@@ -341,27 +347,32 @@ export function errorText(error, button = '', heaterName = (name) => name) {
       button,
     });
   if (/^The motors were switched off/.test(error)) return t('The motors were switched off. Start the recovery again.');
+  if (/^The homing routine tried to lower the nozzle/.test(error))
+    return t(
+      'The homing routine of this printer tried to lower the nozzle. Phoenix stopped it. Start the recovery again.',
+    );
+  if (/^Klipper has shut down/.test(error)) return t('Klipper has shut down. Restart it, then recover the print.');
   return error;
 }
 
-// `recording_warning` is one text: a problem with saving, or the sentences of everything that is not recorded
-const RECORDING_NOTES = [
-  [/Recording has not started yet/, () => t('Recording has not started yet. Phoenix keeps trying.')],
-  [/Checkpoints cannot be saved/, () => t('Recovery points cannot be saved. Phoenix keeps trying.')],
-  [/The last checkpoint was skipped/, () => t('The last recovery point was skipped. Phoenix keeps trying.')],
-  [/skew correction/, () => WARNINGS.skew().text],
-  [/thermal Z adjustment/, () => WARNINGS.thermal_z().text],
-  [/bed tilt correction/, () => WARNINGS.bed_tilt().text],
-  [/BED_MESH_OFFSET/, () => WARNINGS.mesh_offset().text],
-  [/GCODE_AXIS/, () => WARNINGS.extra_axis().text],
-  [/fan or an extra heater could not be read/, () => WARNINGS.accessory_unreadable().text],
-];
+// what is wrong with the recording, or what of this print is not recorded: one line per code
+const RECORDING_NOTES = {
+  not_started: () => t('Recording has not started yet. Phoenix keeps trying.'),
+  storage_failed: () => t('Recovery points cannot be saved. Phoenix keeps trying.'),
+  sample_skipped: () => t('The last recovery point was skipped. Phoenix keeps trying.'),
+  skew: () => WARNINGS.skew().text,
+  thermal_z: () => WARNINGS.thermal_z().text,
+  bed_tilt: () => WARNINGS.bed_tilt().text,
+  mesh_offset: () => WARNINGS.mesh_offset().text,
+  extra_axis: () => WARNINGS.extra_axis().text,
+  accessory_unreadable: () => WARNINGS.accessory_unreadable().text,
+};
 export function recordingNotes(s) {
-  const warning = s?.recording_warning;
+  const { recording_warning: warning, recording_warning_codes: codes } = s || {};
   if (!warning) return [];
-  // the reason after "cannot be saved:" is free text and must not match the lines below it
-  const known = RECORDING_NOTES.filter(([pattern]) => pattern.test(warning)).map(([, text]) => text());
-  return !known.length ? [warning] : /Phoenix keeps trying\.$/.test(warning) ? known.slice(0, 1) : known;
+  // the module's text covers all of its codes, so one unknown code shows it instead of the lines
+  const known = codes?.length && codes.every((code) => Object.hasOwn(RECORDING_NOTES, code));
+  return known ? codes.map((code) => RECORDING_NOTES[code]()) : [warning];
 }
 
 // ---- which screen the recovery window shows ----

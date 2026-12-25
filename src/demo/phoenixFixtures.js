@@ -155,6 +155,7 @@ const v5 = {
   version: '0.5.0',
   config_review_needed: false,
   recording_warning: null,
+  recording_warning_codes: [],
   capabilities: { ...base.capabilities, automatic_resume: true },
 };
 const analysis = (applicable) => ({
@@ -188,6 +189,7 @@ const recover = (o = {}, status = {}) => ({
     blocker: null,
     autopilot_available: true,
     autopilot_reason: null,
+    autopilot_reason_code: null,
     temps: {
       nozzle: { current: 26, target: 0, saved: 240 },
       bed: { current: 24, target: 0, saved: 80 },
@@ -197,6 +199,7 @@ const recover = (o = {}, status = {}) => ({
     heated: false,
     primed: false,
     countdown: null,
+    autopilot_countdown: 10,
     can: { recover: !o.blocker, lift: false, heat: false, prime: false, resume: false, cancel: false },
     ...o,
   },
@@ -204,7 +207,7 @@ const recover = (o = {}, status = {}) => ({
 });
 const warned = (code, text, position = false) => ({
   warnings: [{ code, text, position }],
-  ...(position && { autopilot_available: false, autopilot_reason: text }),
+  ...(position && { autopilot_available: false, autopilot_reason: text, autopilot_reason_code: code }),
 });
 PHOENIX_FIXTURES.recover = recover();
 PHOENIX_FIXTURES['recover-config'] = recover(
@@ -258,6 +261,7 @@ PHOENIX_FIXTURES['recover-blocked'] = recover({
   blocker: { code: 'file_changed', text: 'bracket_v3.gcode is not the file that was being printed.' },
   autopilot_available: false,
   autopilot_reason: 'bracket_v3.gcode is not the file that was being printed.',
+  autopilot_reason_code: 'blocked',
 });
 // an ordinary print and an idle printer with Phoenix 0.5: `recovery` is there, but null
 PHOENIX_FIXTURES['recording-warning'] = {
@@ -269,6 +273,7 @@ PHOENIX_FIXTURES['recording-warning'] = {
   analysis: { ...analysis(true), candidate_resume_offset: null },
   recording_warning:
     'This print uses skew correction, which cannot be restored on this Klipper. A fan or an extra heater could not be read. Its setting is not restored.',
+  recording_warning_codes: ['skew', 'accessory_unreadable'],
 };
 PHOENIX_FIXTURES['idle-v5'] = {
   ...v5,

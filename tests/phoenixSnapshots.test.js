@@ -116,6 +116,16 @@ describe.each([...snapshots, ...demo])('Phoenix status, $name', ({ status }) => 
   });
 });
 
+it('says how to go on when an older Phoenix lost the position', async () => {
+  const { status } = snapshots.find((s) => s.status.recovery?.blocker?.code === 'position_lost');
+  const { text, hint, final } = phoenix.blockerText(status.recovery.blocker);
+  expect(final).toBe(false);
+  expect(tr).toHaveProperty([hint]);
+  const html = await render(PhoenixWizard, status);
+  for (const part of ['This print cannot be recovered right now', text, hint, 'Delete recovery record'])
+    expect(html).toContain(part);
+});
+
 // the numbers in a sentence are filled in after the lookup
 const NUMBERS = /up to [\d.?]+ mm|only [\d.?]+ mm/g;
 const keyOf = (text) => text.replace(NUMBERS, (part) => part.replace(/[\d.?]+/, '{n}'));
