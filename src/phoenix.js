@@ -162,13 +162,41 @@ export function recoverySteps(recovery) {
 // names and numbers inside the module's text are kept as `detail` (or put into the sentence). A code this page does
 // not know shows the module's text as it comes.
 const part = (text, pattern) => String(text ?? '').match(pattern)?.[1] || '';
+// the reasons of phoenix_homing.py, as whole sentences
+const HOMING_RISKS = [
+  [/also homes Z/, () => t('The homing macro also homes Z, and X and Y have no endstop switches.')],
+  [/sets the Z position/, () => t('The homing macro sets the Z position, and X and Y have no endstop switches.')],
+  [/moves Z down/, () => t('The homing macro moves Z down, and X and Y have no endstop switches.')],
+  [/cannot be read/, () => t('The homing macro cannot be read, and X and Y have no endstop switches.')],
+  [
+    /homing macro runs (\S+)/,
+    (name) => t('The homing macro runs {name}, and X and Y have no endstop switches.', { name }),
+  ],
+  [/home_xy: False/, () => t('Homing is switched off in the Phoenix configuration (home_xy: False).')],
+  [/PHOENIX_HOME_XY/, () => t('Homing was switched off with PHOENIX_HOME_XY.')],
+];
+function noHomingReason(text) {
+  for (const [pattern, sentence] of HOMING_RISKS) {
+    const found = String(text).match(pattern);
+    if (found) return sentence(found[1]);
+  }
+  return part(text, /not homed(?:, | \()(.+?)\)?\. The saved/);
+}
+export const noParkText = (homes) =>
+  homes
+    ? t('No park point is saved. After homing the head stays where homing leaves it; clean the nozzle there.')
+    : t('No park point is saved. The head stays above the part; clean the nozzle there.');
 const WARNINGS = {
   config_changed: (s) =>
     /old Phoenix version/.test(s)
-      ? { text: t('This record is from an older Phoenix. It cannot show whether the printer settings changed.') }
+      ? {
+          text: t('This record is from an older Phoenix. It cannot show whether the printer settings changed.'),
+          advice: t('You can continue if you did not change the motion settings of the printer since.'),
+        }
       : {
           text: t('The printer settings changed since this print. It continues with the new ones.'),
           detail: part(s, /: (.+)\.$/),
+          advice: t('You can continue if the axes still move the way they did.'),
         },
   mesh_not_exact: () => ({
     text: t('The bed mesh of this print could not be restored exactly. The closest one is used.'),
@@ -183,8 +211,8 @@ const WARNINGS = {
     detail: part(s, /printed: (.+)\.$/),
   }),
   xy_not_homed: (s) => ({
-    text: t('X and Y are not homed on this printer. The saved position is used, so do not move the head.'),
-    detail: part(s, /not homed(?:, | \()(.+?)\)?\. The saved/),
+    text: t('X and Y are not homed on this printer. The saved position is used, so do not move the head by hand.'),
+    detail: noHomingReason(s),
   }),
   xy_uncertain: () => ({
     text: t('Klipper restarted while the head was moving sideways. The print may continue in the wrong place.'),
@@ -196,12 +224,10 @@ const WARNINGS = {
   }),
   z_unheld: () => ({
     text: t(
-      'The motors were off while the nozzle was above the print. If the gantry or the bed sank, the print continues at the wrong height.',
+      'The motors were off while the nozzle was above the print. Check that the nozzle is still above the part before you continue. If the bed or the gantry sank, delete the record.',
     ),
   }),
-  no_park_point: () => ({
-    text: t('No park point is saved. The head stays where it is after the lift; heat and clean the nozzle there.'),
-  }),
+  no_park_point: (s, homes) => ({ text: noParkText(homes) }),
   clearance_reduced: (s) => ({
     text: t('The print is close to the top of the Z travel. The nozzle passes only {n} mm above it.', {
       n: part(s, /only ([\d.]+) mm/) || '?',
@@ -222,21 +248,21 @@ const WARNINGS = {
   extra_axis: () => ({ text: t('The position of the extra axis is not restored in a recovery.') }),
   accessory_unreadable: () => ({ text: t('A fan or heater could not be read and is not restored in a recovery.') }),
 };
-export function warningText({ code, text } = {}) {
+export function warningText({ code, text } = {}, homes = true) {
   // a setting that failed while the print was being put back; the same sentence under several codes
   const setting = part(text, /^The setting of (.+) could not be restored/);
-  if (setting) return { text: t('A setting of this print could not be restored.'), detail: setting };
-  const known = Object.hasOwn(WARNINGS, code) ? WARNINGS[code](text) : { text: text || code };
-  return { detail: '', ...known };
+  if (setting) return { text: t('A setting of this print could not be restored.'), detail: setting, advice: '' };
+  const known = Object.hasOwn(WARNINGS, code) ? WARNINGS[code](text, homes) : { text: text || code };
+  return { detail: '', advice: '', ...known };
 }
 
-const DISCARD_ONLY = () => t('It can only be discarded.');
-const AFTER_RESTART = () => t('Fix the cause and restart Klipper, or discard the recovery.');
-const SAME_FILE = () => t('Put the same file back and this goes on by itself, or discard the recovery.');
+const DELETE_ONLY = () => t('This record can only be deleted.');
+const AFTER_RESTART = () => t('Fix the cause and restart Klipper, or delete the record.');
+const SAME_FILE = () => t('Put the original file back and you can recover it here.');
 const BLOCKERS = {
   no_checkpoint: () => ({
     text: t('The print stopped before Phoenix saved a recovery point.'),
-    hint: DISCARD_ONLY(),
+    hint: DELETE_ONLY(),
   }),
   file_missing: (s) => ({
     text: t('The G-code file is no longer on the printer.'),
@@ -248,7 +274,7 @@ const BLOCKERS = {
     detail: part(s, /^(.+) is not the file/),
     hint: SAME_FILE(),
   }),
-  record_invalid: (s) => ({ text: t('The saved record cannot be used.'), detail: s, hint: DISCARD_ONLY() }),
+  record_invalid: (s) => ({ text: t('The saved record cannot be used.'), detail: s, hint: DELETE_ONLY() }),
   unsupported_printer: (s) => ({
     text: t('Phoenix cannot recover prints on this printer.'),
     detail: s,
@@ -268,11 +294,11 @@ const BLOCKERS = {
   z_changed: (s) => ({
     text: t('Homing X and Y changed the Z position, so the height of the print is lost.'),
     detail: s,
-    hint: DISCARD_ONLY(),
+    hint: DELETE_ONLY(),
   }),
   z_homing: () => ({
     text: t('The homing routine of this printer tried to home Z above the print. Phoenix stopped it.'),
-    hint: DISCARD_ONLY(),
+    hint: DELETE_ONLY(),
   }),
   print_running: () => ({
     text: t('Another print is running. This one can be recovered only while nothing else prints.'),
@@ -280,10 +306,17 @@ const BLOCKERS = {
 };
 export function blockerText({ code, text } = {}) {
   const known = Object.hasOwn(BLOCKERS, code) ? BLOCKERS[code](text) : { text: text || code, hint: AFTER_RESTART() };
-  return { detail: '', hint: '', ...known };
+  return { detail: '', hint: '', final: known.hint === DELETE_ONLY(), ...known };
 }
 export const otherPrintRuns = (s) => s?.recovery?.blocker?.code === 'print_running';
 
+// Auto pilot is off for every warning about the position; the warning itself is shown in full above it
+const NO_AUTOPILOT = {
+  xy_not_homed: () => t('Not available: X and Y are not homed. Use Guided.'),
+  xy_uncertain: () => t('Not available: the position is not certain. Use Guided.'),
+  lift_interrupted: () => t('Not available: the height is not certain. Use Guided.'),
+  z_unheld: () => t('Not available: the height is not certain. Use Guided.'),
+};
 // The reason comes as text only: the blocker, "still checking", or the text of one of the position warnings
 export function autopilotReason(recovery) {
   const { autopilot_available, autopilot_reason: reason, blocker, warnings } = recovery || {};
@@ -291,14 +324,22 @@ export function autopilotReason(recovery) {
   if (blocker) return blockerText(blocker).text;
   if (/still checking/.test(reason)) return t('Phoenix is still checking the saved print.');
   const warning = (warnings || []).find((w) => w.position && w.text === reason);
-  return warning ? warningText(warning).text : reason || t('Not available for this print.');
+  return NO_AUTOPILOT[warning?.code]?.() || reason || t('Not available for this print.');
 }
 
-// why the last step ended early; the module's other errors are shown as they come
-export function errorText(error) {
+// why the last step ended early; the module's other errors are shown as they come. `button`: what to press next
+export function errorText(error, button = '', heaterName = (name) => name) {
   if (!error) return '';
   const heater = part(error, /^The target of (.+) was lowered/);
-  if (heater) return t('The target of {name} was lowered, so the recovery stopped waiting.', { name: heater });
+  if (heater === 'heater_bed')
+    return t('The bed heater was turned down, so heating stopped. Press {button} to go on.', { button });
+  if (heater === 'extruder')
+    return t('The nozzle heater was turned down, so heating stopped. Press {button} to go on.', { button });
+  if (heater)
+    return t('{name} was turned down, so heating stopped. Press {button} to go on.', {
+      name: heaterName(heater),
+      button,
+    });
   if (/^The motors were switched off/.test(error)) return t('The motors were switched off. Start the recovery again.');
   return error;
 }
@@ -347,7 +388,7 @@ export function recoveryWarnings(s) {
   const later = SHOWN_LATER[recoveryScreen(s)];
   return (s?.recovery?.warnings || [])
     .filter((w) => !later || w.position || later.includes(w.code))
-    .map((w) => ({ ...w, ...warningText(w) }));
+    .map((w) => ({ ...w, ...warningText(w, homesXY(s)) }));
 }
 // not while the head moves, and not during another print: the module refuses both
 const MOVING = ['lifting', 'homing', 'parking', 'returning'];
@@ -358,6 +399,23 @@ export function canDiscard(s, printing) {
     ['blocked', 'attention', 'offer'].includes(screen) || (screen === 'steps' && !MOVING.includes(s.recovery.stage))
   );
 }
+// The head can already be up before the lift: parked for a pause, or left there by a recovery that was interrupted.
+// A Z-hop is far below a millimetre above the last point.
+export function startsLifted(s) {
+  const z = s?.plan?.assumed?.[2] ?? s?.assumed_position?.[2];
+  const print = s?.checkpoints?.[0]?.machine_position?.[2];
+  return z - print > 1;
+}
+// something goes on without a click, so closing the window changes nothing
+export const isWorking = (s) =>
+  recoveryScreen(s) === 'steps' &&
+  (!!s.busy || s.recovery.mode === 'auto' || ['warming', 'heating', 'countdown', ...MOVING].includes(s.recovery.stage));
+export const isMoving = (s) => MOVING.includes(s?.recovery?.stage);
+// the heaters that TURN_OFF_HEATERS switches off, by their object names
+export const heatersOn = (objects) =>
+  Object.keys(objects || {}).filter(
+    (name) => /^(extruder\d*|heater_bed|heater_generic .+)$/.test(name) && objects[name]?.target > 0,
+  );
 // Heating goes bed and chamber, then the bed soak, then the nozzle, so that it does not drip meanwhile
 export function heatingPart({ nozzle, bed, extras = [] } = {}) {
   if (!nozzle?.saved || nozzle.target >= nozzle.saved - 0.5) return 'nozzle';

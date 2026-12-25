@@ -4,13 +4,20 @@
 // movement in a loop, so it is clear what the button will do. It is a drawing, not the measured position, and says so.
 import { t } from '../i18n';
 defineProps({
+  lifted: Boolean, // the nozzle is already above the part before the lift
+  heating: Boolean, // the nozzle itself is heating up now
+  pushing: { type: Number, default: 0 }, // filament: above 0 it comes out, below 0 it is pulled back
   stage: { type: String, required: true },
   homes: { type: Boolean, required: true }, // false: the printer does not home X and Y, the head goes straight to park
   parks: { type: Boolean, default: true }, // false: no park point, the head stays where the lift or the homing ended
 });
 </script>
 <template>
-  <figure class="pg" :data-stage="stage" :class="{ homes, stay: !parks }">
+  <figure
+    class="pg"
+    :data-stage="stage"
+    :class="{ homes, stay: !parks, lifted, heating, push: pushing > 0, pull: pushing < 0 }"
+  >
     <svg viewBox="0 0 320 200" role="img" :aria-label="t('Illustration only, not the actual printer position')">
       <path class="frame" d="M84 132V14H284V132" />
       <path class="bed" d="M36 176H236L284 132H84Z" />
@@ -28,7 +35,13 @@ defineProps({
         </g>
       </g>
     </svg>
-    <figcaption>{{ t('Illustration only, not the actual printer position') }}</figcaption>
+    <figcaption>
+      {{
+        stage === 'ready'
+          ? t('Preview: this is what the button will do')
+          : t('Illustration only, not the actual printer position')
+      }}
+    </figcaption>
   </figure>
 </template>
 <style scoped>
@@ -41,15 +54,22 @@ defineProps({
   flex-direction: column;
   gap: 8px;
   /* where the head stands, as offsets from the resume point on the part */
-  --up: -26px;
+  --start-x: 0px;
+  --start-y: 0px, 0px;
+  --up: 0px, -26px;
   --home-x: 84px;
   --home-y: 18px, -42px;
   --park-x: -94px;
   --park-y: -14px, -14px;
 }
+.pg.lifted {
+  --start-x: -94px;
+  --start-y: -14px, -14px;
+  --up: -14px, -34px;
+}
 .pg.stay {
-  --park-x: 0px;
-  --park-y: 0px, -26px;
+  --park-x: var(--start-x);
+  --park-y: var(--up);
 }
 .pg.stay.homes {
   --park-x: var(--home-x);
@@ -118,8 +138,15 @@ figcaption {
   transition: transform 1.6s ease-in-out;
 }
 
+/* where it stands before the lift, and sideways while it goes up */
+:is([data-stage='offer'], [data-stage='checks'], [data-stage='warming'], [data-stage='lifting']) .x {
+  transform: translateX(var(--start-x));
+}
+:is([data-stage='offer'], [data-stage='checks'], [data-stage='warming']) .yz {
+  transform: translate(var(--start-y));
+}
 [data-stage='lifting'] .yz {
-  transform: translate(0, var(--up));
+  transform: translate(var(--up));
 }
 /* X first, then Y */
 [data-stage='homing'] .x {
@@ -147,23 +174,27 @@ figcaption {
   }
   45%,
   60% {
-    transform: translate(0, var(--up));
+    transform: translate(0, -26px);
   }
 }
 
-:is([data-stage='warming'], [data-stage='heating'], [data-stage='heated']) .glow,
-:is([data-stage='primed'], [data-stage='countdown'], [data-stage='returning']) .glow {
-  opacity: 0.35;
-}
-:is([data-stage='warming'], [data-stage='heating'], [data-stage='heated']) .tip,
-:is([data-stage='primed'], [data-stage='countdown'], [data-stage='returning']) .tip {
+/* warm from the release temperature on; it glows while it heats up and when it is at print temperature */
+:is([data-stage='warming'], [data-stage='lifting'], [data-stage='homing'], [data-stage='parking']) .tip,
+:is([data-stage='parked'], [data-stage='heating'], [data-stage='heated'], [data-stage='primed']) .tip,
+:is([data-stage='countdown'], [data-stage='returning']) .tip {
   fill: var(--heat);
 }
-:is([data-stage='heating'], [data-stage='heated'], [data-stage='primed']) .bed,
+:is([data-stage='heated'], [data-stage='primed'], [data-stage='countdown'], [data-stage='returning']) .glow,
+.heating .glow {
+  opacity: 0.35;
+}
+/* the bed is switched on together with the lift */
+:is([data-stage='warming'], [data-stage='lifting'], [data-stage='homing'], [data-stage='parking']) .bed,
+:is([data-stage='parked'], [data-stage='heating'], [data-stage='heated'], [data-stage='primed']) .bed,
 :is([data-stage='countdown'], [data-stage='returning']) .bed {
   stroke: var(--heat);
 }
-:is([data-stage='warming'], [data-stage='heating']) .glow {
+.heating .glow {
   animation: pulse 1.8s ease-in-out infinite alternate;
 }
 @keyframes pulse {
@@ -171,9 +202,16 @@ figcaption {
     opacity: 0.12;
   }
 }
-[data-stage='primed'] .filament {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1.2s ease-in;
+.push .filament {
+  animation: push 1.2s ease-in infinite;
+}
+.pull .filament {
+  animation: push 1.2s ease-out infinite reverse;
+}
+@keyframes push {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* before the click: the whole movement, over and over */
@@ -192,7 +230,7 @@ figcaption {
 @keyframes show-x {
   0%,
   30% {
-    transform: none;
+    transform: translateX(var(--start-x));
   }
   60%,
   92% {
@@ -202,11 +240,11 @@ figcaption {
 @keyframes show-yz {
   0%,
   8% {
-    transform: none;
+    transform: translate(var(--start-y));
   }
   26%,
   30% {
-    transform: translate(0, var(--up));
+    transform: translate(var(--up));
   }
   60%,
   92% {
@@ -216,7 +254,7 @@ figcaption {
 @keyframes show-x-home {
   0%,
   22% {
-    transform: none;
+    transform: translateX(var(--start-x));
   }
   38%,
   58% {
@@ -230,11 +268,11 @@ figcaption {
 @keyframes show-yz-home {
   0%,
   6% {
-    transform: none;
+    transform: translate(var(--start-y));
   }
   18%,
   38% {
-    transform: translate(0, var(--up));
+    transform: translate(var(--up));
   }
   54%,
   58% {
@@ -243,6 +281,16 @@ figcaption {
   78%,
   94% {
     transform: translate(var(--park-y));
+  }
+}
+/* on a phone the steps and buttons need the height */
+@media (max-width: 760px) {
+  svg {
+    height: 88px;
+  }
+  .pg {
+    padding: 8px;
+    gap: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

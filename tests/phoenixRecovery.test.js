@@ -35,6 +35,9 @@ const {
   heatingPart,
   canDiscard,
   phoenixView,
+  heatersOn,
+  startsLifted,
+  isWorking,
 } = await import('../src/phoenix.js');
 const { PHOENIX_FIXTURES } = await import('../src/demo/phoenixFixtures.js');
 const { phoenixSim } = await import('../src/demo/phoenixSim.js');
@@ -122,6 +125,7 @@ describe('Phoenix warnings, blockers and errors', () => {
     expect(w('config_changed', 'This record is from an old Phoenix version and cannot show whether …')).toEqual({
       text: 'This record is from an older Phoenix. It cannot show whether the printer settings changed.',
       detail: '',
+      advice: 'You can continue if you did not change the motion settings of the printer since.',
     });
     expect(w('accessory_missing', 'No longer on this printer, so not restored: heater_generic x, fan.').detail).toBe(
       'heater_generic x, fan',
@@ -143,17 +147,24 @@ describe('Phoenix warnings, blockers and errors', () => {
     );
     const rest = 'The saved position is used, so do not move the head.';
     for (const [why, detail] of [
-      [' (home_xy: False)', 'home_xy: False'],
-      [', as chosen with PHOENIX_HOME_XY', 'as chosen with PHOENIX_HOME_XY'],
-      [
-        ', because your homing macro runs M84 and X/Y are sensorless',
-        'because your homing macro runs M84 and X/Y are sensorless',
-      ],
+      [' (home_xy: False)', 'Homing is switched off in the Phoenix configuration (home_xy: False).'],
+      [', as chosen with PHOENIX_HOME_XY', 'Homing was switched off with PHOENIX_HOME_XY.'],
+      ...[
+        ['also homes Z', 'also homes Z'],
+        ['sets the Z position', 'sets the Z position'],
+        ['moves Z down', 'moves Z down'],
+        ['cannot be read', 'cannot be read'],
+        ['runs PROBE_ACCURACY', 'runs PROBE_ACCURACY'],
+      ].map(([risk, says]) => [
+        `, because your homing macro ${risk} and X/Y are sensorless`,
+        `The homing macro ${says}, and X and Y have no endstop switches.`,
+      ]),
+      [', for a new reason', 'for a new reason'],
     ])
       expect(w('xy_not_homed', `X and Y are not homed${why}. ${rest}`).detail).toBe(detail);
   });
   it('shows the text of a code it does not know', () => {
-    expect(w('new_code', 'Something new.')).toEqual({ text: 'Something new.', detail: '' });
+    expect(w('new_code', 'Something new.')).toEqual({ text: 'Something new.', detail: '', advice: '' });
     expect(w('constructor', 'x').text).toBe('x');
     expect(blockerText({ code: 'new_code', text: 'Stop.' }).text).toBe('Stop.');
   });
@@ -174,13 +185,18 @@ describe('Phoenix warnings, blockers and errors', () => {
     const position = { code: 'z_unheld', text: 'The motors were off.', position: true };
     const other = { code: 'xy_not_homed', text: 'X and Y are not homed (home_xy: False). The …', position: true };
     expect(autopilotReason({ autopilot_available: true })).toBe('');
-    expect(autopilotReason({ warnings: [position, other], autopilot_reason: other.text })).toMatch(/^X and Y are not/);
+    expect(autopilotReason({ warnings: [position, other], autopilot_reason: other.text })).toMatch(
+      /X and Y are not homed. Use Guided/,
+    );
     expect(autopilotReason({ autopilot_reason: 'Phoenix is still checking the saved print.' })).toContain('checking');
     expect(autopilotReason({ blocker: { code: 'print_running', text: 'x' }, autopilot_reason: 'x' })).toMatch(
       /^Another/,
     );
     expect(autopilotReason({ autopilot_reason: 'New reason.' })).toBe('New reason.');
-    expect(errorText('The target of heater_bed was lowered, so Phoenix stopped waiting.')).toContain('heater_bed');
+    const lowered = (name) =>
+      errorText(`The target of ${name} was lowered, so Phoenix stopped waiting.`, 'Heat', () => 'Chamber');
+    expect(lowered('heater_bed')).toBe('The bed heater was turned down, so heating stopped. Press Heat to go on.');
+    expect(lowered('heater_generic chamber')).toMatch(/^Chamber was turned down/);
     expect(errorText('Anything else')).toBe('Anything else');
   });
   it('homes X and Y unless the status or a warning says otherwise', () => {
@@ -205,6 +221,26 @@ describe('Phoenix warnings, blockers and errors', () => {
 });
 
 describe('Phoenix without a recovery', () => {
+  it('finds the heaters that are still on, but not a fan', () => {
+    const on = { target: 60 };
+    expect(
+      heatersOn({ extruder: { target: 0 }, heater_bed: on, 'heater_generic c': on, 'temperature_fan mcu': on }),
+    ).toEqual(['heater_bed', 'heater_generic c']);
+    expect(heatersOn({})).toEqual([]);
+  });
+  it('knows a head that is already up, and when the printer goes on by itself', () => {
+    const at = (z, more) => ({ assumed_position: [0, 0, z], checkpoints: [{ machine_position: [0, 0, 20] }], ...more });
+    // a Z-hop is not a lift; once the lift has begun its plan says where it started
+    expect([at(20.6), at(25), at(25, { plan: { assumed: [0, 0, 20] } }), {}].map(startsLifted)).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
+    const works = (stage, mode = 'guided') => isWorking({ phase: 'x', recovery: { stage, mode } });
+    expect(['ready', 'parked', 'heated', 'offer', 'resumed'].some((s) => works(s))).toBe(false);
+    expect(['warming', 'homing', 'heating'].every((s) => works(s)) && works('heated', 'auto')).toBe(true);
+  });
   it('has a screen for every phase, also when `recovery` is null', () => {
     const at = (phase) => recoveryScreen({ api_version: 1, phase, recovery: null });
     expect(['idle', 'starting', 'recording', 'blocked', 'detected', undefined].map(at)).toEqual([
@@ -319,6 +355,15 @@ describe('Phoenix recovery on the demo printer', () => {
     await vi.advanceTimersByTimeAsync(30000);
     expect(stopped.r()).toMatchObject({ mode: 'guided', stage: 'heated', countdown: null });
     expect(stopped.st.extruder.target).toBe(240);
+  });
+  it('stops Auto pilot in the middle of a movement once that has ended', async () => {
+    const p = printer('recover');
+    p.send(recoverCommand(p.st.phoenix, 'auto', true));
+    while (p.r().stage !== 'homing') await vi.advanceTimersByTimeAsync(500);
+    p.send(stageCommand(p.st.phoenix, 'cancel'));
+    expect(p.r()).toMatchObject({ mode: 'auto', stage: 'homing' });
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(p.r()).toMatchObject({ mode: 'guided', stage: 'parked' });
   });
   it('stays discarded while the heaters are still climbing', async () => {
     const { st, send } = printer('recover');

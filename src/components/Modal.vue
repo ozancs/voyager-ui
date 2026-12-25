@@ -10,6 +10,8 @@ const props = defineProps({
   width: { type: String, default: '520px' },
   z: { type: Number, default: 0 },
   locked: Boolean,
+  // pinned: the top edge stays where it is while the content changes, instead of the dialog being centred again
+  pinned: Boolean,
 });
 const emit = defineEmits(['close']);
 // Esc closes the topmost dialog only (a confirm on top of another dialog must not close both)
@@ -69,7 +71,7 @@ const { down: dragDown, style: dragStyle } = useDragBox(dialog);
 </script>
 <template>
   <Teleport to="body">
-    <div class="ov" :style="z ? { zIndex: z } : null" @mousedown.self="!locked && emit('close')">
+    <div class="ov" :class="{ pinned }" :style="z ? { zIndex: z } : null" @mousedown.self="!locked && emit('close')">
       <div
         class="md card"
         :style="{ width, ...dragStyle() }"
@@ -106,6 +108,9 @@ const { down: dragDown, style: dragStyle } = useDragBox(dialog);
   /* the top bar stays above dialogs (E-STOP): a tall dialog starts under it, so its close button is never covered */
   padding-top: max(16px, calc(var(--tb-bottom, 0px) + 8px));
 }
+.ov.pinned {
+  align-items: flex-start;
+}
 .md {
   max-width: 100%;
   max-height: min(calc(90vh / var(--zoom, 1)), calc(100vh / var(--zoom, 1) - var(--tb-bottom, 0px) - 24px));
@@ -113,6 +118,20 @@ const { down: dragDown, style: dragStyle } = useDragBox(dialog);
   max-height: min(calc(90dvh / var(--zoom, 1)), calc(100dvh / var(--zoom, 1) - var(--tb-bottom, 0px) - 24px));
   overflow: auto;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 760px) {
+  .ov.pinned .ibtn.sm {
+    width: 44px;
+    height: 44px;
+  }
+  /* the footer stays in reach while a long dialog scrolls under it */
+  .ov.pinned .ft {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--s1);
+    box-shadow: 0 16px 0 var(--s1);
+  }
 }
 /* a long file name as the title breaks instead of widening the dialog past the screen */
 .md > .card-h h2 {

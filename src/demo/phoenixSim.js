@@ -271,6 +271,8 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdo
       return 'ok';
     }
     if (!STEPS[name]) return undefined;
+    // a movement holds the printer's command queue, so Cancel is answered only when it has ended
+    if (name === 'CANCEL' && MOVING.includes(r()?.stage)) return wait(100).then(() => recoveryCommand(name, S));
     if (p().busy) refuse('Phoenix is still working. Wait for the current step to finish.');
     if (!r() || r().stage === 'resumed') refuse('There is no interrupted print to recover.');
     return STEPS[name](S) ?? 'ok';
@@ -351,7 +353,7 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15, countdo
       resumeWhenHeated = true;
       startHeating();
     },
-    // a movement that has started is finished first; a wait ends at once. The heaters stay on.
+    // a wait ends at once; the heaters stay on
     CANCEL() {
       if (!r().can.cancel) refuse('There is nothing to cancel.');
       resumeWhenHeated = false;

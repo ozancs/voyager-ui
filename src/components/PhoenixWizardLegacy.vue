@@ -545,14 +545,12 @@ const PHASE_TEXT = {
     <template #foot>
       <template v-if="phoenixKnown && discardable">
         <div v-if="askDiscard" class="row dz">
-          <span class="sm">{{
-            t('Forget this recovery? The printer does not move and the heaters stay as they are.')
-          }}</span>
+          <span class="sm">{{ t('Delete this recovery record? You will not be able to continue this print.') }}</span>
           <button class="btn" @click="askDiscard = false">{{ t('Keep it') }}</button>
-          <button class="btn dgf" :disabled="!canAct" @click="discard">{{ t('Discard') }}</button>
+          <button class="btn dgf" :disabled="!canAct" @click="discard">{{ t('Delete record') }}</button>
         </div>
         <button v-else class="btn clear dgt" :disabled="!canAct" @click="askDiscard = true">
-          <Icon name="trash" :size="15" />{{ t('Discard recovery') }}
+          <Icon name="trash" :size="15" />{{ t('Delete recovery record') }}
         </button>
       </template>
       <span class="grow"></span>

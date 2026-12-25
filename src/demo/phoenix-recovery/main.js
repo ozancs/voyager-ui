@@ -8,7 +8,7 @@ import '@fontsource/onest/600.css';
 import '@fontsource/onest/700.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
-import { createApp } from 'vue';
+import { createApp, watch } from 'vue';
 import '../../style.css';
 import '../../panel.css';
 import { api } from '../../api/moonraker';
@@ -32,6 +32,19 @@ state.status = {
   print_stats: { state: 'error' },
   configfile: { settings: { extruder: { max_temp: 300 } } },
 };
+// kept over Restart, as the language is
+const THEME = 'phoenix-demo-theme';
+try {
+  state.settings.theme = localStorage.getItem(THEME) || state.settings.theme;
+} catch {}
+watch(
+  () => state.settings.theme,
+  (theme) => {
+    try {
+      localStorage.setItem(THEME, theme);
+    } catch {}
+  },
+);
 state.phoenixOpen = true;
 
 const pushStatus = (o) => {
@@ -42,6 +55,8 @@ api.gcode = async (script) => {
   // the wizard for older modules heats the nozzle with the normal heater command
   const heat = script.match(/^SET_HEATER_TEMPERATURE HEATER=extruder TARGET=(\d+)$/);
   if (heat) pushStatus({ extruder: { target: +heat[1] } });
+  else if (script === 'TURN_OFF_HEATERS')
+    pushStatus({ extruder: { target: 0 }, heater_bed: { target: 0 }, 'heater_generic chamber': { target: 0 } });
   else await phoenix(script);
 };
 

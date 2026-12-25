@@ -7,6 +7,7 @@ import { ref, computed, watch } from 'vue';
 import Modal from './Modal.vue';
 import Icon from './Icon.vue';
 import PhoenixNotes from './PhoenixNotes.vue';
+import PhoenixHeaters from './PhoenixHeaters.vue';
 import PhoenixGuide from './PhoenixGuide.vue';
 import PhoenixWizardLegacy from './PhoenixWizardLegacy.vue';
 import { state, gcode, isPrinting, fmtDate, fmtClock, prettyName } from '../store';
@@ -29,6 +30,11 @@ import {
   autopilotReason,
   errorText,
   canDiscard,
+  startsLifted,
+  isWorking,
+  isMoving,
+  heatersOn,
+  noParkText,
   otherPrintRuns,
   DISCARD,
 } from '../phoenix';
@@ -59,6 +65,28 @@ const run = (action) => send(stageCommand(p.value, action));
 // Cancel and Discard have to work while another command is still being answered, so they do not wait for `sending`
 const sendNow = (command) => gcode(command, { force: true }).catch(() => {}); // an error is shown by gcode()
 const canCancel = computed(() => online.value && canRecovery(p.value, 'cancel'));
+// Auto pilot was stopped here while the head was moving: the printer answers when that movement has ended
+const stopped = ref(false);
+function cancel() {
+  stopped.value = auto.value && isMoving(p.value);
+  sendNow(stageCommand(p.value, 'cancel'));
+}
+const working = computed(() => isWorking(p.value));
+// The printer reports only that it is busy; which way the filament goes is known when it was asked for here
+const asked = ref(0);
+async function push(length) {
+  const command = primeCommand(p.value, length);
+  asked.value = length;
+  await send(command);
+  asked.value = 0;
+}
+const pushing = computed(() => !!asked.value || (p.value.busy && ['heated', 'primed'].includes(stage.value)));
+const pushText = () =>
+  asked.value > 0
+    ? t('The printer is pushing out {n} mm of filament…', { n: asked.value })
+    : asked.value < 0
+      ? t('Pulling back {n} mm…', { n: -asked.value })
+      : t('The printer is moving filament…');
 
 // ---- what is on screen ----
 const autoAsked = ref(false); // Auto pilot was picked and waits for its one confirmation
@@ -82,6 +110,7 @@ const start = (mode) => send(recoverCommand(p.value, mode, autoAsked.value));
 // ---- the steps ----
 const homes = computed(() => homesXY(p.value));
 const parks = computed(() => p.value.profile_ready !== false); // without a park point the head stays where the lift ends
+const lifted = computed(() => startsLifted(p.value)); // the nozzle is not on the part
 const steps = computed(() => recoverySteps(r.value));
 // a step shows its button while the printer accepts it or rests right before it, otherwise what is happening
 const asks = (action, before) => !auto.value && (canRecovery(p.value, action) || stage.value === before);
@@ -101,51 +130,90 @@ const ticked = (id) => !!r.value.checklist?.find((c) => c.id === id)?.checked;
 
 // the parts of the lift, listed as the printer reports them: one it skips (a nozzle that is already warm, a printer
 // that does not home) never appears
+const release = computed(() => Math.round(r.value.release_temp || 0));
 const LIFT_TEXT = {
-  warming: () => t('Warming the nozzle to {n} °C so it comes off the part', { n: Math.round(r.value.release_temp) }),
-  lifting: () => t('Lifting the nozzle off the part'),
+  warming: () =>
+    lifted.value
+      ? t('Warming the nozzle to {n} °C', { n: release.value })
+      : t('Warming the nozzle to {n} °C so it comes off the part', { n: release.value }),
+  lifting: () => (lifted.value ? t('Lifting the nozzle') : t('Lifting the nozzle off the part')),
   homing: () => t('Homing X and Y'),
   parking: () => (parks.value ? t('Moving to the park point') : t('Staying here, no park point is saved')),
 };
-const liftPlan = () => {
+// what the lift button will do, one sentence per line
+const liftPlan = computed(() => {
+  const { nozzle, bed } = r.value.temps || {};
+  const lines = [];
+  if (nozzle && nozzle.current < release.value - 2)
+    lines.push(
+      lifted.value
+        ? t('First the nozzle warms to {n} °C.', { n: release.value })
+        : t('First the nozzle warms to {n} °C so that it comes off the part.', { n: release.value }),
+    );
   if (homes.value)
-    return parks.value
-      ? t('The nozzle goes up, X and Y are homed, then the head parks. Z is not homed.')
-      : t('The nozzle goes up, then X and Y are homed. Z is not homed.');
-  return parks.value
-    ? t('The nozzle goes up, then the head parks. Nothing is homed.')
-    : t('The nozzle goes up and stays there. Nothing is homed.');
-};
-const lifted = ref([]);
+    lines.push(
+      parks.value
+        ? t('The nozzle goes up, X and Y are homed, then the head parks. Z is not homed.')
+        : t('The nozzle goes up, then X and Y are homed. Z is not homed.'),
+    );
+  else
+    lines.push(
+      parks.value
+        ? t('The nozzle goes up, then the head parks. Nothing is homed.')
+        : t('The nozzle goes up and stays there. Nothing is homed.'),
+    );
+  if (!parks.value) lines.push(noParkText(homes.value));
+  if (bed?.saved > 0) lines.push(t('The bed starts heating too.'));
+  return lines;
+});
+const liftParts = ref([]);
 watch(
   stage,
   (now) => {
-    if (now === 'ready') lifted.value = [];
-    else if (LIFT_TEXT[now] && !lifted.value.includes(now)) lifted.value.push(now);
+    if (!isMoving(p.value)) stopped.value = false;
+    if (now === 'ready') liftParts.value = [];
+    else if (LIFT_TEXT[now] && !liftParts.value.includes(now)) liftParts.value.push(now);
   },
   { immediate: true },
 );
 
-// how far a heater has come, counted from room temperature: a cold bed is an empty bar
-const ROOM = 20;
-const heated = (h) => Math.min(1, Math.max(0, (h.current - ROOM) / Math.max(1, h.saved - ROOM)));
+// The wizard's own sentences say bed, chamber and nozzle, so the rows do too; a name the user gave stays
+const heaterName = (name) => {
+  const shown = prettyName(name);
+  if (shown === t('Heater Bed')) return t('Bed');
+  return shown === 'Chamber' ? t('Chamber') : shown;
+};
+// "|row" only marks the key: some languages call the part differently elsewhere in the app
+const nozzleName = () => t('Nozzle|row').split('|')[0];
 const heaters = computed(() => {
   const { nozzle, bed, extras = [] } = r.value.temps || {};
   return [
-    { name: prettyName('heater_bed'), ...bed },
-    ...extras.map((x) => ({ ...x, name: prettyName(x.name) })),
-    { name: t('Hotend'), ...nozzle }, // it heats last
+    { name: heaterName('heater_bed'), ...bed },
+    ...extras.map((x) => ({ ...x, name: heaterName(x.name) })),
+    { name: nozzleName(), ...nozzle }, // it heats last
   ]
     .filter((h) => h.saved > 0)
-    .map((h) => ({ ...h, warm: h.current >= h.saved - 2, share: heated(h) }));
+    .map((h) => ({ ...h, goal: h.saved }));
 });
+const heatHint = () => {
+  const { bed } = r.value.temps || {};
+  return bed?.saved > 0 && bed.target >= bed.saved - 0.5
+    ? t('The bed is already heating. Press {button} to bring everything to print temperature.', { button: t('Heat') })
+    : t('The bed and chamber heat first, the nozzle last.');
+};
 const HEATING_TEXT = {
   bed: () => t('The nozzle waits for the others, so that it does not drip meanwhile.'),
   soak: () => t('The bed is warm. It soaks for a moment before the nozzle heats.'),
   nozzle: () => t('The nozzle is heating.'),
 };
-const degrees = (v) => Math.round(v ?? 0) + '°';
-const heatSummary = computed(() => heaters.value.map((h) => degrees(h.saved)).join(' · '));
+const heatSummary = computed(() => heaters.value.map((h) => Math.round(h.goal) + '°').join(' · '));
+const error = computed(() => errorText(p.value.error, stage.value === 'ready' ? TITLE.lift() : t('Heat'), heaterName));
+// Auto pilot's countdown; the module reports it only while it runs
+const countdown = computed(() => r.value.autopilot_countdown || 10);
+// where the drawing glows: a nozzle that only waits for the other heaters does not
+const nozzleHeats = computed(
+  () => stage.value === 'warming' || (stage.value === 'heating' && heatingPart(r.value.temps) === 'nozzle'),
+);
 
 // ---- discard ----
 const askDiscard = ref(false);
@@ -154,11 +222,13 @@ function discard() {
   askDiscard.value = false;
   sendNow(DISCARD);
 }
+// the recovery is gone, but it may have left heaters on; never offered while something prints
+const stillHot = computed(() => screen.value === 'none' && !isPrinting.value && heatersOn(state.status).length > 0);
 </script>
 
 <template>
   <PhoenixWizardLegacy v-if="!hasRecovery" />
-  <Modal v-else :title="t('Print recovery')" width="880px" @close="close">
+  <Modal v-else :title="t('Print recovery')" width="880px" pinned @close="close">
     <div v-if="!online" class="note wn">
       <b>{{ t('Not connected to the printer') }}</b>
       <span>{{ t('The buttons come back when the printer is connected again. Nothing is repeated.') }}</span>
@@ -176,7 +246,13 @@ function discard() {
     </div>
 
     <div v-if="screen === 'blocked'" class="note" :class="otherPrintRuns(p) ? 'wn' : 'dg'">
-      <b>{{ otherPrintRuns(p) ? t('The interrupted print waits') : t('This print cannot be continued') }}</b>
+      <b>{{
+        otherPrintRuns(p)
+          ? t('The interrupted print waits')
+          : blocker.final
+            ? t('This print cannot be continued')
+            : t('This print cannot be recovered right now')
+      }}</b>
       <span>{{ blocker.text }}</span>
       <span v-if="blocker.detail" class="mu esc">{{ blocker.detail }}</span>
       <span v-if="blocker.hint" class="mu">{{ blocker.hint }}</span>
@@ -188,7 +264,7 @@ function discard() {
     <template v-else-if="screen === 'running'">
       <div class="note ok">
         <b>{{ t('The print is running again') }}</b>
-        <span>{{ t('Watch the first layers closely.') }}</span>
+        <span>{{ t('Watch the next few layers.') }}</span>
       </div>
       <PhoenixNotes :warnings="warnings" />
     </template>
@@ -201,8 +277,14 @@ function discard() {
             : t('No interrupted print')
       }}</b>
     </div>
+    <div v-if="stillHot" class="note wn hot">
+      <b class="grow">{{ t('The heaters are still on') }}</b>
+      <button class="btn lg" :disabled="!online || sending" @click="send('TURN_OFF_HEATERS')">
+        <Icon name="flake" :size="16" />{{ t('Turn heaters off') }}
+      </button>
+    </div>
 
-    <div v-else class="body">
+    <div v-if="['offer', 'confirm', 'steps'].includes(screen)" class="body" :class="{ warned: r.warnings?.length }">
       <div class="main">
         <div v-if="screen === 'offer'" class="head">
           <h3>{{ t('An interrupted print was found. Recover it?') }}</h3>
@@ -213,7 +295,7 @@ function discard() {
           </span>
         </div>
         <div v-if="p.error" class="note dg">
-          <span class="esc">{{ errorText(p.error) }}</span>
+          <span class="esc">{{ error }}</span>
         </div>
         <PhoenixNotes :warnings="warnings" />
 
@@ -223,7 +305,11 @@ function discard() {
             <button class="choice" :disabled="!may('recover')" @click="start('guided')">
               <Icon name="list" :size="24" />
               <b>{{ t('Guided') }}</b>
-              <span class="mu">{{ t('You press one button per step: lift and home, heat, prime, print.') }}</span>
+              <span class="mu">{{
+                homes
+                  ? t('You press one button per step: lift and home, heat, prime, print.')
+                  : t('You press one button per step: lift, heat, prime, print.')
+              }}</span>
             </button>
             <button class="choice" :disabled="!may('recover') || !r.autopilot_available" @click="autoAsked = true">
               <Icon name="play" :size="24" />
@@ -242,6 +328,7 @@ function discard() {
           >
             <Icon :name="morePoints ? 'up' : 'down'" :size="15" />{{ t('Other resume points') }}
           </button>
+          <span v-if="morePoints" class="mu">{{ t('Pick an earlier moment if the last lines failed.') }}</span>
           <div v-if="morePoints" class="points" role="radiogroup" :aria-label="t('Resume point')">
             <button
               v-for="c in points"
@@ -268,7 +355,10 @@ function discard() {
           <ul class="facts">
             <li v-for="id in RECOVERY_CHECKS" :key="id">{{ CHECK_TEXT[id]() }}</li>
           </ul>
-          <div class="row">
+          <span class="mu">{{
+            t('Stay nearby: you get {n} s to pick off ooze before it prints.', { n: countdown })
+          }}</span>
+          <div class="row stack">
             <button class="btn lg" @click="autoAsked = false">{{ t('Back') }}</button>
             <button class="btn lg acc go" :disabled="!may('recover') || !r.autopilot_available" @click="start('auto')">
               {{ t('Both are true, start Auto pilot') }}
@@ -288,11 +378,11 @@ function discard() {
                 <div class="line">
                   <b>{{ TITLE[s.id]() }}</b>
                   <span v-if="s.id === 'heat' && s.state === 'done'" class="mono mu">{{ heatSummary }}</span>
-                  <span v-if="s.id === 'prime' && s.state === 'done' && stage === 'primed'" class="again">
-                    <button class="btn sm" :disabled="!may('prime')" @click="send(primeCommand(p, 10))">
+                  <span v-if="s.id === 'prime' && s.state === 'done' && stage === 'primed' && !pushing" class="again">
+                    <button class="btn sm" :disabled="!may('prime')" @click="push(10)">
                       {{ t('Prime {n} mm', { n: 10 }) }}
                     </button>
-                    <button class="btn sm" :disabled="!may('prime')" @click="send(primeCommand(p, -2))">
+                    <button class="btn sm" :disabled="!may('prime')" @click="push(-2)">
                       {{ t('Retract {n} mm', { n: 2 }) }}
                     </button>
                   </span>
@@ -309,11 +399,12 @@ function discard() {
                       />
                       <span>{{ CHECK_TEXT[id]() }}</span>
                     </label>
+                    <span class="mu">{{ t('Tick both to continue.') }}</span>
                   </template>
 
                   <template v-else-if="s.id === 'lift'">
                     <template v-if="asks('lift', 'ready')">
-                      <span class="mu">{{ liftPlan() }}</span>
+                      <span v-for="line in liftPlan" :key="line" class="mu line-text">{{ line }}</span>
                       <div class="row">
                         <button class="btn lg acc go" :disabled="!may('lift')" @click="run('lift')">
                           <Icon name="up" :size="18" :stroke="2.4" />{{ TITLE.lift() }}
@@ -321,26 +412,22 @@ function discard() {
                       </div>
                     </template>
                     <ul v-else class="parts" role="status">
-                      <li v-for="part in lifted" :key="part" :class="{ on: part === stage }">
+                      <li v-for="part in liftParts" :key="part" :class="{ on: part === stage }">
                         <Icon v-if="part === stage" name="refresh" :size="16" class="spin" />
                         <Icon v-else name="check" :size="16" :stroke="3" />
                         {{ LIFT_TEXT[part]() }}
                       </li>
                     </ul>
+                    <PhoenixHeaters
+                      v-if="stage === 'warming'"
+                      :rows="[{ name: nozzleName(), current: r.temps?.nozzle?.current, goal: release }]"
+                    />
                   </template>
 
                   <template v-else-if="s.id === 'heat'">
-                    <ul class="heaters">
-                      <li v-for="h in heaters" :key="h.name" :class="{ warm: h.warm }">
-                        <span class="nm">{{ h.name }}</span>
-                        <span class="meter"><span :style="{ width: h.share * 100 + '%' }"></span></span>
-                        <span class="mono">{{ degrees(h.current) }} / {{ degrees(h.saved) }}</span>
-                      </li>
-                    </ul>
+                    <PhoenixHeaters :rows="heaters" />
                     <span class="mu" role="status">{{
-                      stage === 'heating'
-                        ? HEATING_TEXT[heatingPart(r.temps)]()
-                        : t('The bed and chamber heat first, the nozzle last.')
+                      stage === 'heating' ? HEATING_TEXT[heatingPart(r.temps)]() : heatHint()
                     }}</span>
                     <div v-if="asks('heat', 'parked')" class="row">
                       <button class="btn lg acc go" :disabled="!may('heat')" @click="run('heat')">
@@ -351,8 +438,11 @@ function discard() {
 
                   <template v-else-if="s.id === 'prime'">
                     <span class="mu">{{ t('Pushes out a little filament so the nozzle is full.') }}</span>
-                    <div class="row">
-                      <button class="btn lg acc go" :disabled="!may('prime')" @click="send(primeCommand(p, 10))">
+                    <span v-if="pushing" class="busy slot" role="status">
+                      <Icon name="refresh" :size="16" class="spin" />{{ pushText() }}
+                    </span>
+                    <div v-else class="row">
+                      <button class="btn lg acc go" :disabled="!may('prime')" @click="push(10)">
                         <Icon name="drop" :size="18" />{{ t('Prime {n} mm', { n: 10 }) }}
                       </button>
                     </div>
@@ -366,7 +456,11 @@ function discard() {
                         <span class="mu">{{ t('Printing starts in {n} s.', { n: Math.ceil(r.countdown) }) }}</span>
                       </div>
                     </div>
-                    <span v-else class="mu" role="status">{{ t('Waiting for the temperature to settle…') }}</span>
+                    <span v-else class="mu" role="status">{{
+                      t('Get your tweezers. The {n} s countdown starts when the temperature is steady.', {
+                        n: countdown,
+                      })
+                    }}</span>
                   </template>
 
                   <template v-else-if="s.id === 'print'">
@@ -374,7 +468,10 @@ function discard() {
                       <Icon name="refresh" :size="16" class="spin" />{{ t('Going back to the part…') }}
                     </span>
                     <template v-else>
-                      <span class="mu">{{ t('Wipe the nozzle, but do not move the head.') }}</span>
+                      <span v-if="pushing" class="busy" role="status">
+                        <Icon name="refresh" :size="16" class="spin" />{{ pushText() }}
+                      </span>
+                      <span v-else class="mu">{{ t('Wipe the nozzle, but do not move the head.') }}</span>
                       <div class="row">
                         <button class="btn lg acc go" :disabled="!may('resume')" @click="run('resume')">
                           <Icon name="play" :size="18" />{{ t('Nozzle is clean, start printing') }}
@@ -386,14 +483,17 @@ function discard() {
               </div>
             </li>
           </ol>
-          <div v-if="canCancel" class="row">
-            <button class="btn lg" @click="sendNow(stageCommand(p, 'cancel'))">
-              {{ auto ? t('Stop Auto pilot') : t('Cancel') }}
+          <div v-if="canCancel && !stopped" class="row">
+            <button class="btn lg" @click="cancel">
+              {{ auto ? t('Stop Auto pilot') : t('Stop waiting') }}
             </button>
             <span class="mu sm">{{
               auto ? t('You then continue step by step. The heaters stay on.') : t('The heaters stay on.')
             }}</span>
           </div>
+          <span v-else-if="isMoving(p)" class="mu">{{
+            stopped ? t('The head finishes this move first.') : t('This movement finishes on its own.')
+          }}</span>
           <button
             v-if="!auto && may('recover') && r.autopilot_available"
             class="btn clear more"
@@ -403,23 +503,30 @@ function discard() {
           </button>
         </template>
       </div>
-      <PhoenixGuide class="guide" :stage="stage" :homes="homes" :parks="parks" />
+      <PhoenixGuide
+        class="guide"
+        :stage="stage"
+        :homes="homes"
+        :parks="parks"
+        :lifted="lifted"
+        :heating="nozzleHeats"
+        :pushing="pushing ? asked || 1 : 0"
+      />
     </div>
 
     <template #foot>
       <template v-if="discardable">
         <template v-if="askDiscard">
-          <span class="sm">{{
-            t('Forget this recovery? The printer does not move and the heaters stay as they are.')
-          }}</span>
+          <span class="sm">{{ t('Delete this recovery record? You will not be able to continue this print.') }}</span>
           <button class="btn" @click="askDiscard = false">{{ t('Keep it') }}</button>
-          <button class="btn dgf" :disabled="!online" @click="discard">{{ t('Discard') }}</button>
+          <button class="btn dgf" :disabled="!online" @click="discard">{{ t('Delete record') }}</button>
         </template>
-        <button v-else class="btn clear dg" :disabled="!online" @click="askDiscard = true">
-          <Icon name="trash" :size="15" />{{ t('Discard recovery') }}
+        <button v-else class="btn clear dg del" :disabled="!online" @click="askDiscard = true">
+          <Icon name="trash" :size="15" />{{ t('Delete recovery record') }}
         </button>
       </template>
       <span class="grow"></span>
+      <span v-if="working && !askDiscard" class="mu sm">{{ t('Closing this window does not stop the printer.') }}</span>
       <button class="btn lg" @click="close">{{ t('Close') }}</button>
     </template>
   </Modal>
@@ -432,7 +539,11 @@ function discard() {
   gap: 24px;
   align-items: start;
   flex-shrink: 0;
-  min-height: 380px; /* the dialog keeps its size and place while the steps open and close */
+  /* the tallest step (heaters, their button and an error) fits, so the dialog keeps its size while the steps change */
+  min-height: 492px;
+}
+.body.warned {
+  min-height: 580px; /* a warning can stay on screen through all the steps */
 }
 .main {
   display: flex;
@@ -497,16 +608,16 @@ h3 {
   border-color: var(--ac);
   background: var(--s3);
 }
-/* the reason why Auto pilot is off has to stay readable, so only the rest of the button fades */
+/* switched off, but it has to stay readable: the reason stands in it */
 .choice:disabled {
   opacity: 1;
 }
 .choice:disabled > :is(b, svg) {
-  opacity: 0.45;
+  color: var(--mu);
 }
 .more {
   align-self: flex-start;
-  margin-left: -12px;
+  margin-left: -13px; /* the text, not the invisible edge of the button, stands on the line of the steps */
 }
 .points {
   display: flex;
@@ -540,6 +651,22 @@ h3 {
   background: var(--s2);
   font-size: 15px;
   line-height: 1.8;
+}
+.del {
+  margin-left: -13px;
+}
+.note.hot {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.line-text + .line-text {
+  margin-top: -8px;
+}
+/* stands in for the button it replaces */
+.slot {
+  min-height: 52px;
 }
 /* the one thing to press */
 .go {
@@ -638,8 +765,7 @@ h3 {
   background: var(--s2);
   cursor: pointer;
 }
-.parts,
-.heaters {
+.parts {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -654,39 +780,6 @@ h3 {
   gap: 10px;
 }
 .parts li:not(.on) {
-  color: var(--ok);
-}
-.heaters li {
-  display: grid;
-  grid-template-columns: minmax(0, 110px) minmax(0, 1fr) 96px;
-  align-items: center;
-  gap: 12px;
-}
-.heaters .nm {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.heaters .mono {
-  text-align: right;
-}
-.heaters .meter {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--s3);
-  overflow: hidden;
-}
-.heaters .meter > span {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--heat);
-  transition: width 0.5s linear;
-}
-.heaters .warm .meter > span {
-  background: var(--ok);
-}
-.heaters .warm .mono {
   color: var(--ok);
 }
 .count {
@@ -711,11 +804,25 @@ h3 {
   font-size: 15px;
 }
 @media (max-width: 760px) {
+  /* a finger needs 44 px */
+  .btn,
+  .btn.sm,
+  .btn.lg {
+    min-height: 44px;
+  }
+  .stack {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .stack .go {
+    flex: none;
+  }
   .body,
   .choices {
     grid-template-columns: minmax(0, 1fr);
   }
-  .body {
+  .body,
+  .body.warned {
     min-height: 0;
   }
   .guide {

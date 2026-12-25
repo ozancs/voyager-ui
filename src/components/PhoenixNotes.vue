@@ -6,6 +6,7 @@ defineProps({ warnings: { type: Array, required: true } });
   <div v-for="w in warnings" :key="w.code" class="note">
     <span>{{ w.text }}</span>
     <span v-if="w.detail" class="mu">{{ w.detail }}</span>
+    <span v-if="w.advice">{{ w.advice }}</span>
   </div>
 </template>
 <style scoped>

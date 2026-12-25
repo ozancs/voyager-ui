@@ -1,5 +1,6 @@
 <script setup>
 // The page around the wizard in the standalone recovery demo: which printer to play, language, theme and Restart.
+import { onMounted, ref } from 'vue';
 import Icon from '../../components/Icon.vue';
 import PhoenixWizard from '../../components/PhoenixWizard.vue';
 import { state } from '../../store';
@@ -17,6 +18,13 @@ const SCENARIOS = {
   'recover-blocked': 'Blocked',
   detected: 'Older Phoenix',
 };
+// the dialog starts under the bar, however many rows it takes, as it does under the top bar of the real page
+const bar = ref(null);
+onMounted(() =>
+  new ResizeObserver(() =>
+    document.documentElement.style.setProperty('--tb-bottom', bar.value.offsetHeight + 'px'),
+  ).observe(bar.value),
+);
 // things that happen at the printer during a recovery
 const bedOff = () => (state.status.heater_bed.target = 0);
 const otherPrint = () => {
@@ -29,7 +37,7 @@ function play(name) {
 }
 </script>
 <template>
-  <header class="demo-bar">
+  <header ref="bar" class="demo-bar">
     <b>Phoenix recovery demo</b>
     <div class="seg">
       <button v-for="(label, name) in SCENARIOS" :key="name" :class="{ on: name === scenario }" @click="play(name)">
@@ -65,10 +73,6 @@ function play(name) {
   <PhoenixWizard v-if="state.phoenixOpen" />
 </template>
 <style>
-/* the dialog starts under the bar, as it does under the top bar of the real page */
-:root {
-  --tb-bottom: 104px;
-}
 /* the wizard opens with the page, where the browser would draw a focus ring around the whole dialog */
 .md:focus {
   outline: none;
@@ -90,6 +94,17 @@ function play(name) {
 }
 small {
   color: var(--mu);
+}
+@media (max-width: 760px) {
+  /* one row that scrolls sideways: the dialog needs the height */
+  .demo-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .demo-bar > * {
+    flex: none;
+  }
 }
 main {
   height: 100vh;
