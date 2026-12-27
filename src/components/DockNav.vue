@@ -7,7 +7,7 @@ import Icon from './Icon.vue';
 import { state } from '../store';
 import { route, go } from '../router';
 import { t } from '../i18n';
-import { NAV2, navItems, healthBadge } from '../nav';
+import { setupItems, navItems, healthBadge } from '../nav';
 
 const icon = (it) => (it[0] === 'dashboard' ? 'home2' : it[1]);
 function open(k) {
@@ -16,8 +16,8 @@ function open(k) {
 </script>
 <template>
   <nav class="dock" :aria-label="t('Main')">
-    <template v-for="(group, gi) in [navItems, NAV2]" :key="gi">
-      <span v-if="gi" class="sep" aria-hidden="true"></span>
+    <template v-for="(group, gi) in [navItems, setupItems]" :key="gi">
+      <span v-if="gi && group.length" class="sep" aria-hidden="true"></span>
       <button
         v-for="it in group"
         :key="it[0]"

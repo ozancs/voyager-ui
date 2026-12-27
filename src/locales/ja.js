@@ -2519,6 +2519,8 @@ export default {
   "Expand menu": "メニューを展開",
   "Collapse menu": "メニューを折りたたむ",
   "Menu style": "メニューのスタイル",
+  "Pages in the menu": "メニューのページ",
+  "For this printer, on every screen. A hidden page still opens from the search. The Dashboard and Interface settings always stay.": "このプリンターの全画面に適用されます。非表示のページも検索から開けます。ダッシュボードとインターフェース設定は常に表示されます。",
   "Floating": "フローティング",
   "Attached": "アタッチ",
   "Frame": "フレーム",

@@ -2495,6 +2495,8 @@
   "Expand menu",
   "Collapse menu",
   "Menu style",
+  "Pages in the menu",
+  "For this printer, on every screen. A hidden page still opens from the search. The Dashboard and Interface settings always stay.",
   "Floating",
   "Attached",
   "Frame",

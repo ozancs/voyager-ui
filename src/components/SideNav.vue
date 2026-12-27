@@ -7,7 +7,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import Icon from './Icon.vue';
 import PrinterBrand from './PrinterBrand.vue';
 import { state, useApiEvent, activeTasks } from '../store';
-import { NAV2, navItems, healthBadge, phonePages, isSetupPage } from '../nav';
+import { setupItems, navItems, healthBadge, phonePages, isSetupPage } from '../nav';
 import { route, go } from '../router';
 import { api } from '../api/moonraker';
 import { t } from '../i18n';
@@ -32,7 +32,7 @@ onMounted(() => window.addEventListener('resize', onW));
 onBeforeUnmount(() => window.removeEventListener('resize', onW));
 const rest = computed(() => phonePages.value.slice(4));
 const pageList = computed(() => (narrowW.value ? rest.value.filter(([k]) => !isSetupPage(k)) : navItems.value));
-const setupList = computed(() => (narrowW.value ? rest.value.filter(([k]) => isSetupPage(k)) : NAV2));
+const setupList = computed(() => (narrowW.value ? rest.value.filter(([k]) => isSetupPage(k)) : setupItems.value));
 // a short window: everything in the menu gets smaller together until it fits, instead of a scrollbar (down to
 // 60 %; below that it scrolls after all). Not for the menu that slides over the page.
 const navEl = ref(null);
@@ -63,7 +63,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => navRo?.disconnect());
 watch(
-  () => [props.rail, props.side, props.mode, navItems.value.length],
+  () => [props.rail, props.side, props.mode, pageList.value.length, setupList.value.length],
   () => nextTick(fitNav),
 );
 const tick = ref(Date.now());

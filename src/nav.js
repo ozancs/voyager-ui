@@ -44,8 +44,22 @@ const PLUGIN_PAGE = {
   phasecorrection: () => hasPhaseCorrection.value,
 };
 const pageThere = (k) => !PLUGIN_PAGE[k] || PLUGIN_PAGE[k]();
-// after Voyager's pages: the links of the printer's Mainsail theme (RatOS: Configurator, VAOC, Realtime Analysis)
-export const navItems = computed(() => [...NAV.filter(([k]) => route.name === k || pageThere(k)), ...themeNav.value]);
+// the pages left out of every menu (Settings > Appearance > Menu, settings.menuHidden). They still open from the
+// search and from links, and are in the menu while they are open. The dashboard always stays.
+const inMenu = (k) => k === 'dashboard' || !(state.settings.menuHidden || []).includes(k);
+// every page this printer has, for that setting: [route, icon, label]. After Voyager's own come the links of the
+// printer's Mainsail theme (RatOS: Configurator, VAOC, Realtime Analysis)
+export const menuPages = computed(() => [...NAV.filter(([k]) => pageThere(k)), ...themeNav.value, ...NAV2]);
+export const navItems = computed(() => [
+  ...NAV.filter(([k]) => route.name === k || (pageThere(k) && inMenu(k))),
+  ...themeNav.value.filter(([k]) => route.name === k || inMenu(k)),
+]);
+export const setupItems = computed(() => NAV2.filter(([k]) => route.name === k || inMenu(k)));
+export const isInMenu = inMenu;
+export function toggleInMenu(k) {
+  const l = state.settings.menuHidden || [];
+  state.settings.menuHidden = l.includes(k) ? l.filter((x) => x !== k) : [...l, k];
+}
 // the number of health issues on the Health page's entry, coloured by the worst of them
 export const healthBadge = computed(() => {
   const l = healthIssues.value;
@@ -59,7 +73,7 @@ export const healthBadge = computed(() => {
 // Phone: the bottom bar shows the first four pages of this list, More holds the rest in the same order. The order
 // is set in Customize > Phone (settings.bottomNavOrder); until then the bar is Dashboard, Camera, Console, Files.
 export const PHONE_BAR = ['dashboard', 'webcam', 'console', 'files'];
-const phonePageList = computed(() => [...NAV.filter(([k]) => pageThere(k)), ...themeNav.value, ...NAV2]);
+const phonePageList = computed(() => menuPages.value.filter(([k]) => inMenu(k)));
 export const phonePages = computed(() => {
   const all = phonePageList.value;
   return orderKeys(

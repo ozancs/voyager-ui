@@ -2537,6 +2537,8 @@ export default {
   "Expand menu": "Menüyü genişlet",
   "Collapse menu": "Menüyü daralt",
   "Menu style": "Menü stili",
+  "Pages in the menu": "Menüdeki sayfalar",
+  "For this printer, on every screen. A hidden page still opens from the search. The Dashboard and Interface settings always stay.": "Bu yazıcı için, her ekranda. Gizlenen sayfa aramadan yine açılır. Pano ve arayüz ayarları her zaman kalır.",
   "Floating": "Yüzen",
   "Attached": "Yapışık",
   "Frame": "Çerçeve",

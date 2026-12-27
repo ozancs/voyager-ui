@@ -2519,6 +2519,8 @@ export default {
   "Expand menu": "메뉴 펼치기",
   "Collapse menu": "메뉴 접기",
   "Menu style": "메뉴 스타일",
+  "Pages in the menu": "메뉴의 페이지",
+  "For this printer, on every screen. A hidden page still opens from the search. The Dashboard and Interface settings always stay.": "이 프린터의 모든 화면에 적용됩니다. 숨긴 페이지도 검색에서 열 수 있습니다. 대시보드와 인터페이스 설정은 항상 표시됩니다.",
   "Floating": "플로팅",
   "Attached": "붙임",
   "Frame": "프레임",
