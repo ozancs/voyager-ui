@@ -24,7 +24,7 @@ export const NAV = [
   ['health', 'heart', 'Health'],
   ['phasecorrection', 'l:activity', 'Phase correction'],
   ['wobblescope', 'wave', 'Wobblescope'],
-  ['hhconsole', 'l:rabbit', 'Happy Hare'],
+  ['hhconsole', 'l:rabbit', 'HH Console'],
 ];
 // the setup group, apart from the pages
 export const NAV2 = [
