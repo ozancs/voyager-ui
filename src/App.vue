@@ -77,6 +77,7 @@ const LOADERS = {
   filaload: ['Filaload', () => import('./views/FilaloadPage.vue')],
   phasecorrection: ['Phase correction', () => import('./views/PhaseCorrectionPage.vue')],
   wobblescope: ['Wobblescope', () => import('./views/WobblescopePage.vue')],
+  hhconsole: ['Happy Hare Console', () => import('./views/HhConsolePage.vue')],
   fleet: ['All printers', () => import('./views/Fleet.vue')],
   files: ['G-code Files', () => import('./views/Files.vue')],
   viewer: ['G-code Viewer', () => import('./views/Viewer.vue')],
