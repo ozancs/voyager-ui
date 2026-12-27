@@ -57,6 +57,8 @@ import { sync, detect, importFrom, push } from '../sync';
 import { go } from '../router';
 import { iconUrl, readIcon, LOGOS, probeMainsailLogos } from '../printerIcon';
 import { t, LANGS } from '../i18n';
+import { sortSensors } from '../sensorStyle';
+import { HOTEND, DEFAULT_TOP_TEMPS, topTempChoices, toggleTopTemp } from '../topTemps';
 import { PARTS, partsIn, restoreParts, backupFileName } from '../settingsParts';
 import { compactStoredHistories } from '../deviceLayout';
 import { previousDeviceLayouts, applyDeviceLayouts } from '../deviceLayoutStorage';
@@ -64,6 +66,10 @@ import { PROGRESS_METHODS, TIME_METHODS } from '../printMetrics';
 import { backupAll, isAllPrinters, matchPrinters, writePrinter, rpc, layoutChoices } from '../backupAll';
 import { currentHost } from '../printers';
 
+const topTempList = computed(() =>
+  topTempChoices(sortSensors(tempSensors.value, state.settings.sensorOrder), state.objects),
+);
+const topTempOn = (n) => (state.settings.topTemps || DEFAULT_TOP_TEMPS).includes(n);
 const TABS = [
   ['general', 'gear', 'General'],
   ['dashboard', 'layout', 'Dashboard'],
@@ -1743,6 +1749,28 @@ const consoleSample = (() => {
                   @update:model-value="(v) => (state.settings.topSpark = v)"
                 />
               </div>
+              <div v-if="topTempList.length" class="rw">
+                <div class="k">
+                  <b>{{ t('Temperatures in the top bar') }}</b
+                  ><span>{{
+                    t('On this screen, on every page. Those that do not fit are left out; phones show none.')
+                  }}</span>
+                </div>
+                <div class="tts" role="group" :aria-label="t('Temperatures in the top bar')">
+                  <button
+                    v-for="n in topTempList"
+                    :key="n"
+                    class="btn"
+                    :class="{ on: topTempOn(n) }"
+                    :aria-pressed="topTempOn(n)"
+                    @click="state.settings.topTemps = toggleTopTemp(state.settings.topTemps, n)"
+                  >
+                    <Icon :name="topTempOn(n) ? 'check' : 'plus'" :size="13" :stroke="2.6" />{{
+                      n === HOTEND ? t('Hotend in use') : prettyName(n)
+                    }}
+                  </button>
+                </div>
+              </div>
               <div class="rw">
                 <div class="k">
                   <b>{{ t('Save Config button') }}</b
@@ -2531,6 +2559,21 @@ input[type='checkbox']:disabled {
   padding: 8px 22px 22px;
   display: flex;
   flex-direction: column;
+}
+.tts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tts .btn {
+  height: 32px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  color: var(--mu);
+}
+.tts .btn.on {
+  color: var(--tx);
+  background: color-mix(in srgb, var(--ac) var(--ac-sel), var(--s3));
 }
 .rw {
   display: flex;

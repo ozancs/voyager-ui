@@ -17,6 +17,9 @@ import LockButton from './LockButton.vue';
 import JobMenu from './JobMenu.vue';
 import TopTabs from './TopTabs.vue';
 import HeaterTarget from './HeaterTarget.vue';
+import SensorIcon from './SensorIcon.vue';
+import { sortSensors } from '../sensorStyle';
+import { topTempsShown } from '../topTemps';
 const pAsk = computed(() => powerAsk.value);
 const closeAsk = () => (powerAsk.value = null);
 import {
@@ -35,6 +38,7 @@ import {
   prettyName,
   restartKlipper,
   activeExtruder,
+  tempSensors,
   layerInfo,
   fmtClock,
   isPhone,
@@ -190,7 +194,20 @@ const POWER = [
     run: () => api.call('machine.shutdown'),
   },
 ];
-const topHeaters = computed(() => [activeExtruder.value, 'heater_bed'].filter((h) => state.objects.includes(h)));
+// the temperatures picked in Settings > Appearance > Top bar: the hotend and bed, then the others with their name
+const topShown = computed(() =>
+  topTempsShown(
+    state.settings.topTemps,
+    sortSensors(tempSensors.value, state.settings.sensorOrder),
+    state.objects,
+    activeExtruder.value,
+  ),
+);
+const topHeaters = computed(() => topShown.value.main);
+const topExtra = computed(() => topShown.value.extra);
+// under the printer name (top tabs) there is room for three
+const topShort = computed(() => [...topHeaters.value, ...topExtra.value].slice(0, 3));
+const isHeater = (h) => (S('heaters').available_heaters || []).includes(h);
 // Other services Moonraker may restart (KlipperScreen, crowsnest, Obico...): read once when a power menu opens.
 // Klipper and Moonraker have their own entries above.
 const services = ref([]);
@@ -293,15 +310,13 @@ onBeforeUnmount(() => tbObs?.disconnect());
         <div class="col" style="gap: 0; min-width: 0">
           <b ref="nameEl" class="pn" :class="{ marq: over > 0 }" :style="{ '--ov': over + 'px' }"
             ><span>{{ printerName }}</span></b
-          ><span
-            v-if="!tabs || state.klippy !== 'ready' || !topHeaters.length"
-            class="mono mu"
-            style="font-size: 11px"
-            >{{ hostName }}</span
+          ><span v-if="!tabs || state.klippy !== 'ready' || !topShort.length" class="mono mu" style="font-size: 11px">{{
+            hostName
+          }}</span
           ><!-- top tabs: the hotend and bed under the name, where the address is otherwise (it shows on hover) -->
           <span v-else class="mono bt" :title="hostName"
-            ><span v-for="h in topHeaters" :key="h" :class="{ hot: S(h).target > 0 }"
-              ><Icon :name="h.startsWith('extruder') ? 'nozzle' : 'bed'" :size="12" />{{
+            ><span v-for="h in topShort" :key="h" :class="{ hot: S(h).target > 0 }" :title="prettyName(h)"
+              ><SensorIcon :name="h" :size="12" />{{
                 S(h).temperature != null ? S(h).temperature.toFixed(0) + '°' : '--'
               }}<small v-if="S(h).target > 0">/{{ S(h).target.toFixed(0) }}</small></span
             ></span
@@ -485,10 +500,28 @@ onBeforeUnmount(() => tbObs?.disconnect());
         ><small v-if="S(h).target > 0">/{{ S(h).target.toFixed(0) }}</small
         ><small v-if="S(h).target > 0 && heatEta(h)?.secs" class="eta">{{ fmtEta(heatEta(h).secs) }}</small>
       </button>
-      <Popover v-if="heatOpen" :anchor="heatOpen.el" :width="300" @close="heatOpen = null">
-        <HeaterTarget :obj="heatOpen.h" @done="heatOpen = null" />
-      </Popover>
     </div>
+    <!-- the other picked ones: those that do not fit wrap out of sight -->
+    <div v-if="!tabs && state.klippy === 'ready' && topExtra.length" class="tx hide-s">
+      <component
+        :is="isHeater(h) ? 'button' : 'span'"
+        v-for="h in topExtra"
+        :key="h"
+        class="th mono"
+        :class="{ hot: S(h).target > 0, on: heatOpen?.h === h, ro: !isHeater(h) }"
+        :aria-label="isHeater(h) ? t('{name} target', { name: prettyName(h) }) : null"
+        :aria-expanded="isHeater(h) ? heatOpen?.h === h : null"
+        :data-tip="prettyName(h)"
+        @click="isHeater(h) && (heatOpen = heatOpen?.h === h ? null : { h, el: $event.currentTarget })"
+      >
+        <SensorIcon :name="h" :size="15" /><span class="tn">{{ prettyName(h) }}</span
+        ><b>{{ S(h).temperature != null ? S(h).temperature.toFixed(0) + '°' : '--' }}</b
+        ><small v-if="S(h).target > 0">/{{ S(h).target.toFixed(0) }}</small>
+      </component>
+    </div>
+    <Popover v-if="heatOpen" :anchor="heatOpen.el" :width="300" @close="heatOpen = null">
+      <HeaterTarget :obj="heatOpen.h" @done="heatOpen = null" />
+    </Popover>
     <button
       class="btn lg srch hide-s"
       :aria-label="t('Search (Ctrl+K)')"
@@ -847,12 +880,56 @@ onBeforeUnmount(() => tbObs?.disconnect());
   gap: 4px;
   flex-shrink: 0;
 }
+/* one line high: a temperature that does not fit goes to the next line, which is cut off */
+.tx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  height: 34px;
+  /* gives way before anything else in the bar does */
+  flex: 0 1000 auto;
+  min-width: 0;
+  max-width: 30%;
+  overflow: hidden;
+}
+/* starts the first line, so that even the first temperature can go to the next one instead of being cut in half */
+.tx::before {
+  content: '';
+  width: 1px;
+  height: 34px;
+  margin-right: -4px;
+}
+/* the state, file and Reprint keep their room next to them */
+.tb:has(> .tx) > .pill {
+  flex: 1 50 225px;
+}
+.tb:has(> .tx) > .pill .hide-m {
+  display: none;
+}
+.th.ro {
+  cursor: default;
+}
+.th.ro:hover {
+  background: none;
+}
+.tn {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+/* smaller screens: the icon and the value, the name is in the tooltip */
+:root.ew-lt-1750 .tn {
+  display: none;
+}
 /* with the print pill up here the bar is full below wide screens: the temperatures give way to the pill */
-:root.ew-lt-1750 .tb.pilled .tmp {
+:root.ew-lt-1750 .tb.pilled .tmp,
+:root.ew-lt-1750 .tb.pilled .tx {
   display: none;
 }
 /* and below 1300 px they would push E-STOP off the edge even without it */
-:root.ew-lt-1300 .tmp {
+:root.ew-lt-1300 .tmp,
+:root.ew-lt-1300 .tx {
   display: none;
 }
 .th {
