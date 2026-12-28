@@ -3,6 +3,7 @@
 ## 0.38.104
 
 - Filaload has its new logo in the menu.
+- Filaload's own switches no longer show as separate tiles; its page and card show them.
 
 ## 0.38.103
 

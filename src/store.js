@@ -973,7 +973,10 @@ export const graphSensors = computed(() => sensorRows(graphHidden()));
 const FAN_TYPES = ['fan', 'fan_generic', 'heater_fan', 'controller_fan', 'temperature_fan'];
 export const devices = computed(() => {
   const out = [];
+  // Filaload's inlet, rear and outlet switches: its own software uses them and its page and card show them
+  const filaload = state.objects.includes('filaload');
   for (const o of state.objects) {
+    if (filaload && /^filament_switch_sensor filaload_/i.test(o)) continue;
     const type = o.split(' ')[0];
     if (FAN_TYPES.includes(type)) {
       if (type === 'temperature_fan') out.push({ id: o, kind: 'fan', controllable: false, auto: true });
