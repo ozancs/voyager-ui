@@ -7,6 +7,7 @@ import { healthIssues } from './features';
 import { orderKeys } from './calc';
 import { hasWobblescope } from './wobblescope';
 import { hasPhaseCorrection } from './phaseCorrection';
+import { hasHhConsole } from './hhConsole';
 
 export const NAV = [
   ['dashboard', 'dash', 'Dashboard'],
@@ -23,6 +24,7 @@ export const NAV = [
   ['health', 'heart', 'Health'],
   ['phasecorrection', 'l:activity', 'Phase correction'],
   ['wobblescope', 'wave', 'Wobblescope'],
+  ['hhconsole', 'l:rabbit', 'HH Console'],
 ];
 // the setup group, apart from the pages
 export const NAV2 = [
@@ -41,6 +43,8 @@ const PLUGIN_PAGE = {
   wobblescope: () => hasWobblescope.value,
   // the Phase correction page only when the printer has the plugin ([phase_correction] in its config)
   phasecorrection: () => hasPhaseCorrection.value,
+  // Happy Hare Console only when Moonraker's update manager has it (hhConsole.js)
+  hhconsole: () => hasHhConsole.value,
 };
 const pageThere = (k) => !PLUGIN_PAGE[k] || PLUGIN_PAGE[k]();
 export const navItems = computed(() => NAV.filter(([k]) => route.name === k || pageThere(k)));
