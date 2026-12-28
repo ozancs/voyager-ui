@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.104
+
+- Filaload has its new logo in the menu.
+
 ## 0.38.103
 
 - Settings > Appearance > Menu > Pages in the menu: show or hide each page of the menu. A hidden page still opens from the search, which now also lists the plugin pages. Thanks to DubMonstaa.
