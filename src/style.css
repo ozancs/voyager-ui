@@ -1019,3 +1019,35 @@ html.tablet kbd {
 .phone-preview ::-webkit-scrollbar {
   display: none;
 }
+
+/* the menu's pages in Customize (navDrag.js), the same look in every menu style */
+.ned {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  transition: translate 0.18s ease;
+}
+.ned:not(.nfix) {
+  outline: 1px dashed var(--mu2);
+  outline-offset: -2px;
+}
+.ned.nfix {
+  cursor: pointer;
+}
+.ned.nhid > :not(.ney, .tip) {
+  opacity: 0.4;
+}
+.ned.ndrag {
+  z-index: 30;
+  cursor: grabbing;
+  outline: 2px solid var(--ac);
+  background: var(--s2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  transition: none;
+}
+.ned.nset {
+  transition: none;
+}
+.ned:focus-visible {
+  outline: 2px solid var(--ac);
+}

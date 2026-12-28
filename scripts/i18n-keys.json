@@ -3062,5 +3062,9 @@
   "Temperatures in the top bar",
   "On this screen, on every page. Those that do not fit are left out; phones show none.",
   "Hotend in use",
-  "Full window"
+  "Full window",
+  "Hide page",
+  "Show page",
+  "To change the order, open Customize and drag the pages in the menu.",
+  "Default order"
 ]

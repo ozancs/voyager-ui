@@ -1730,11 +1730,14 @@ const consoleSample = (() => {
               <div class="rw">
                 <div class="k">
                   <b>{{ t('Pages in the menu') }}</b
-                  ><span>{{
-                    t(
-                      'For this printer, on every screen. A hidden page still opens from the search. The Dashboard and Interface settings always stay.',
-                    )
-                  }}</span>
+                  ><span
+                    >{{
+                      t(
+                        'For this printer, on every screen. A hidden page still opens from the search. The Dashboard and Interface settings always stay.',
+                      )
+                    }}
+                    {{ t('To change the order, open Customize and drag the pages in the menu.') }}</span
+                  >
                 </div>
                 <div class="tts" role="group" :aria-label="t('Pages in the menu')">
                   <button
@@ -1746,6 +1749,13 @@ const consoleSample = (() => {
                     @click="toggleInMenu(k)"
                   >
                     <Icon :name="isInMenu(k) ? 'check' : 'plus'" :size="13" :stroke="2.6" />{{ t(l) }}
+                  </button>
+                  <button
+                    v-if="state.settings.navOrder?.length"
+                    class="btn clear"
+                    @click="state.settings.navOrder = []"
+                  >
+                    <Icon name="refresh" :size="13" />{{ t('Default order') }}
                   </button>
                 </div>
               </div>

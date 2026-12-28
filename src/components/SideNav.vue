@@ -7,7 +7,9 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import Icon from './Icon.vue';
 import PrinterBrand from './PrinterBrand.vue';
 import { state, useApiEvent, activeTasks } from '../store';
-import { setupItems, navItems, healthBadge, phonePages, isSetupPage } from '../nav';
+import NavEye from './NavEye.vue';
+import { setupItems, navItems, healthBadge, phonePages, isSetupPage, isInMenu, menuEditing } from '../nav';
+import { useNavDrag } from '../navDrag';
 import { route, go } from '../router';
 import { api } from '../api/moonraker';
 import { t } from '../i18n';
@@ -24,6 +26,8 @@ function nav(n, a) {
   emit('close');
 }
 const hBadge = healthBadge;
+const pagesDrag = useNavDrag('pages');
+const setupDrag = useNavDrag('setup');
 // phone (the width the bottom bar shows at): the four pages in the bar are left out here, the rest come in the
 // order set in Customize > Phone, the setup pages still in their own group
 const narrowW = ref(window.innerWidth <= 720);
@@ -63,7 +67,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => navRo?.disconnect());
 watch(
-  () => [props.rail, props.side, props.mode, pageList.value.length, setupList.value.length],
+  () => [props.rail, props.side, props.mode, pageList.value.length, setupList.value.length, menuEditing.value],
   () => nextTick(fitNav),
 );
 const tick = ref(Date.now());
@@ -95,22 +99,39 @@ const slowTasks = computed(() => (state.booted ? activeTasks.value.filter((t) =>
         <Icon :name="mode === 'pinned' ? 'chevl2' : 'sidebar'" :size="16" :stroke="2.4" />
       </button>
     </div>
-    <button v-for="[k, i, l] in pageList" :key="k" class="it" :class="{ on: route.name === k }" @click="nav(k)">
+    <component
+      :is="pagesDrag.tag.value"
+      v-for="[k, i, l] in pageList"
+      :key="k"
+      v-bind="pagesDrag.bind(k)"
+      class="it"
+      :class="{ on: route.name === k, nhid: menuEditing && !isInMenu(k) }"
+      @click="nav(k)"
+    >
       <Icon :name="i" /><span>{{ t(l) }}</span
       ><span
-        v-if="k === 'health' && hBadge"
+        v-if="k === 'health' && hBadge && !menuEditing"
         class="nb"
         :style="{ background: hBadge.c, color: hBadge.c === 'var(--s3)' ? 'var(--tx)' : null }"
         >{{ hBadge.n }}</span
-      >
-    </button>
+      ><NavEye :k="k" :corner="side && rail" />
+    </component>
     <!-- the setup group sits at the bottom, apart from the pages above (push: takes the free space above it) -->
     <div v-if="!side" class="sep push"></div>
     <div v-else-if="!rail" class="sl push">{{ t('Setup') }}</div>
     <div v-else class="sep push"></div>
-    <button v-for="[k, i, l] in setupList" :key="k" class="it" :class="{ on: route.name === k }" @click="nav(k)">
-      <Icon :name="i" /><span>{{ t(l) }}</span>
-    </button>
+    <component
+      :is="setupDrag.tag.value"
+      v-for="[k, i, l] in setupList"
+      :key="k"
+      v-bind="setupDrag.bind(k)"
+      class="it"
+      :class="{ on: route.name === k, nhid: menuEditing && !isInMenu(k) }"
+      @click="nav(k)"
+    >
+      <Icon :name="i" /><span>{{ t(l) }}</span
+      ><NavEye :k="k" :corner="side && rail" />
+    </component>
     <button
       class="it cz"
       :class="{ on: state.editDash }"

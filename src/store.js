@@ -130,6 +130,7 @@ export const DEFAULT_SETTINGS = () => ({
   scale100: true, // 0.24.1: the default went from auto to 100 %, older saved settings are moved once
   navMode: 'pinned', // pinned | hidden | auto
   menuHidden: [], // pages left out of the menu (nav.js)
+  navOrder: [], // the menu's pages in the order set in Customize (nav.js); empty = Voyager's own order
   autoLayout: false,
   layoutPrint: null,
   layoutWidths: null,

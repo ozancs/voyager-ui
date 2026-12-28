@@ -1,11 +1,11 @@
 // The pages of the main menu (History is not one: its statistics head the G-code Files page, which links to it), shared by the side menu (SideNav) and the top tabs (TopTabs):
 // [route, icon, label, short label for the tabs]
 import { computed } from 'vue';
-import { state } from './store';
+import { state, isPhone } from './store';
 import { route } from './router';
 import { themeNav } from './themeLinks';
 import { healthIssues } from './features';
-import { orderKeys } from './calc';
+import { orderKeys, mergeOrder } from './calc';
 import { hasWobblescope } from './wobblescope';
 import { hasPhaseCorrection } from './phaseCorrection';
 import { hasHhConsole } from './hhConsole';
@@ -51,14 +51,40 @@ const pageThere = (k) => !PLUGIN_PAGE[k] || PLUGIN_PAGE[k]();
 // the pages left out of every menu (Settings > Appearance > Menu, settings.menuHidden). They still open from the
 // search and from links, and are in the menu while they are open. The dashboard always stays.
 const inMenu = (k) => k === 'dashboard' || !(state.settings.menuHidden || []).includes(k);
+// the order set by dragging in Customize (navDrag.js, settings.navOrder); the dashboard is always first
+function inOrder(list) {
+  const keys = orderKeys(
+    list.map((x) => x[0]),
+    state.settings.navOrder,
+  );
+  return ['dashboard', ...keys.filter((k) => k !== 'dashboard')]
+    .map((k) => list.find((x) => x[0] === k))
+    .filter(Boolean);
+}
+// the pages in `keys` in their new order. The others keep their places, also those not there at the moment (a plugin's
+// page while Klipper is off).
+export function setNavOrder(keys) {
+  const all = menuPages.value.map((x) => x[0]).filter((k) => k !== 'dashboard');
+  const full = [...new Set([...(state.settings.navOrder || []), ...all])];
+  state.settings.navOrder = mergeOrder(full, keys, (k) => !keys.includes(k));
+}
 // every page this printer has, for that setting: [route, icon, label]. After Voyager's own come the links of the
 // printer's Mainsail theme (RatOS: Configurator, VAOC, Realtime Analysis)
-export const menuPages = computed(() => [...NAV.filter(([k]) => pageThere(k)), ...themeNav.value, ...NAV2]);
-export const navItems = computed(() => [
-  ...NAV.filter(([k]) => route.name === k || (pageThere(k) && inMenu(k))),
-  ...themeNav.value.filter(([k]) => route.name === k || inMenu(k)),
+export const menuPages = computed(() => [
+  ...inOrder([...NAV.filter(([k]) => pageThere(k)), ...themeNav.value]),
+  ...inOrder(NAV2),
 ]);
-export const setupItems = computed(() => NAV2.filter(([k]) => route.name === k || inMenu(k)));
+// Customize also shows the hidden pages (dimmed), to bring them back. The phone's menu has its own order and list in
+// Customize > Phone.
+export const menuEditing = computed(() => !!state.editDash && !isPhone.value);
+const shown = (k) => route.name === k || menuEditing.value || inMenu(k);
+export const navItems = computed(() =>
+  inOrder([
+    ...NAV.filter(([k]) => route.name === k || (pageThere(k) && shown(k))),
+    ...themeNav.value.filter(([k]) => shown(k)),
+  ]),
+);
+export const setupItems = computed(() => inOrder(NAV2.filter(([k]) => shown(k))));
 export const isInMenu = inMenu;
 export function toggleInMenu(k) {
   const l = state.settings.menuHidden || [];

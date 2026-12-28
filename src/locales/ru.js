@@ -3072,4 +3072,8 @@ export default {
  "If homing X and Y is switched off, switch it on: set home_xy: True under [phoenix] in the config and restart Klipper, or run PHOENIX_HOME_XY MODE=G28 CONFIRM=1 in the console. Otherwise delete the record.": "Если поиск нуля X и Y отключён, включите его: укажите home_xy: True в разделе [phoenix] конфигурации и перезапустите Klipper или выполните PHOENIX_HOME_XY MODE=G28 CONFIRM=1 в консоли. Иначе удалите запись.",
  "The homing routine of this printer tried to lower the nozzle. Phoenix stopped it. Start the recovery again.": "Процедура поиска нуля этого принтера пыталась опустить сопло. Phoenix её остановил. Начните восстановление заново.",
  "Klipper has shut down. Restart it, then recover the print.": "Klipper аварийно остановился. Перезапустите его, затем восстановите печать.",
+ "Hide page": "Скрыть страницу",
+ "Show page": "Показать страницу",
+ "Default order": "Порядок по умолчанию",
+ "To change the order, open Customize and drag the pages in the menu.": "Чтобы изменить порядок, откройте «Настроить» и перетащите страницы в меню.",
 }

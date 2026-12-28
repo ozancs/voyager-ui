@@ -4,6 +4,7 @@
 
 - Filaload has its new logo in the menu.
 - Filaload's own switches no longer show as separate tiles; its page and card show them.
+- Put the menu in your own order: in Customize, drag its pages to a new place, the others make room. The Dashboard stays first. The eye on a page hides it or brings it back.
 
 ## 0.38.103
 

@@ -10,9 +10,14 @@ import Popover from './Popover.vue';
 import { state } from '../store';
 import { route, go } from '../router';
 import { t } from '../i18n';
-import { NAV2, setupItems, navItems, healthBadge } from '../nav';
+import NavEye from './NavEye.vue';
+import { NAV2, setupItems as setupAll, navItems, healthBadge, isInMenu, menuEditing } from '../nav';
+import { useNavDrag } from '../navDrag';
 
 const items = navItems;
+// (the list under More has no room for the eye, so it leaves the hidden ones out in Customize too)
+const setupItems = computed(() => setupAll.value.filter(([k]) => k === route.name || isInMenu(k)));
+const tabDrag = useNavDrag('pages', () => 'x');
 const label = (it) => t(it[3] || it[2]);
 const icon = (it) => (it[0] === 'dashboard' ? 'home2' : it[1]);
 const moreOn = computed(() => NAV2.some(([k]) => k === route.name));
@@ -111,11 +116,13 @@ watch(
         :class="{ anim: folder.anim }"
         :style="{ left: folder.left + 'px', width: folder.width + 'px' }"
       ></i>
-      <button
+      <component
+        :is="tabDrag.tag.value"
         v-for="it in items"
         :key="it[0]"
+        v-bind="tabDrag.bind(it[0])"
         class="tab"
-        :class="{ on: route.name === it[0] }"
+        :class="{ on: route.name === it[0], nhid: menuEditing && !isInMenu(it[0]) }"
         :aria-current="route.name === it[0] ? 'page' : null"
         :aria-label="label(it)"
         @click="open(it[0])"
@@ -123,12 +130,12 @@ watch(
         <Icon :name="icon(it)" :size="20" /><span class="lb">{{ label(it) }}</span
         ><span class="tip" aria-hidden="true">{{ label(it) }}</span
         ><span
-          v-if="it[0] === 'health' && healthBadge"
+          v-if="it[0] === 'health' && healthBadge && !menuEditing"
           class="nb"
           :style="{ background: healthBadge.c, color: healthBadge.c === 'var(--s3)' ? 'var(--tx)' : null }"
           >{{ healthBadge.n }}</span
-        >
-      </button>
+        ><NavEye :k="it[0]" corner />
+      </component>
       <button
         v-if="setupItems.length"
         ref="moreBtn"

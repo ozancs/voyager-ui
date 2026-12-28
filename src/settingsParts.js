@@ -56,6 +56,7 @@ export const PARTS = [
       'scale100',
       'navMode',
       'menuHidden',
+      'navOrder',
       'printBar',
       'lang',
       'heightmap',

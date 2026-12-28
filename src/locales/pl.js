@@ -3072,4 +3072,8 @@ export default {
  "If homing X and Y is switched off, switch it on: set home_xy: True under [phoenix] in the config and restart Klipper, or run PHOENIX_HOME_XY MODE=G28 CONFIRM=1 in the console. Otherwise delete the record.": "Jeśli bazowanie X i Y jest wyłączone, włącz je: ustaw home_xy: True w sekcji [phoenix] w konfiguracji i zrestartuj Klippera albo uruchom PHOENIX_HOME_XY MODE=G28 CONFIRM=1 w konsoli. W przeciwnym razie usuń zapis.",
  "The homing routine of this printer tried to lower the nozzle. Phoenix stopped it. Start the recovery again.": "Procedura bazowania tej drukarki próbowała opuścić dyszę. Phoenix ją zatrzymał. Rozpocznij wznawianie od nowa.",
  "Klipper has shut down. Restart it, then recover the print.": "Klipper się wyłączył. Zrestartuj go, a potem wznów wydruk.",
+ "Hide page": "Ukryj stronę",
+ "Show page": "Pokaż stronę",
+ "Default order": "Domyślna kolejność",
+ "To change the order, open Customize and drag the pages in the menu.": "Aby zmienić kolejność, otwórz „Dostosuj” i przeciągnij strony w menu.",
 }

@@ -950,6 +950,10 @@ onBeforeUnmount(rzEnd);
 
 // ---- customize session with undo / backups ----
 let entry = null;
+// the menu is edited in Customize too, but belongs to every screen of the printer, not to this browser's layout
+let entryNav = null;
+const navSnapshot = () =>
+  JSON.parse(JSON.stringify({ navOrder: state.settings.navOrder || [], menuHidden: state.settings.menuHidden || [] }));
 const addOpen = ref(false);
 // a drop-down menu is as tall as the room left under it in the window (it scrolls inside when longer), and a wide
 // one (Add card) moves sideways to stay inside the window
@@ -965,6 +969,7 @@ const restoreOpen = ref(false);
 const askReset = ref(false);
 function startEdit() {
   entry = layoutSnapshot();
+  entryNav = navSnapshot();
   editMode.value = mode.value;
   phoneEdit.value = false;
   state.editDash = true;
@@ -989,6 +994,7 @@ function done() {
 }
 function cancel() {
   if (entry) restoreLayout(entry);
+  if (entryNav) Object.assign(state.settings, entryNav);
   entry = null;
   state.editDash = false;
   reload();
@@ -996,6 +1002,7 @@ function cancel() {
 function undoSession() {
   if (entry) {
     restoreLayout(entry);
+    Object.assign(state.settings, JSON.parse(JSON.stringify(entryNav)));
     reload();
   }
 }

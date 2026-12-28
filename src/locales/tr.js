@@ -3090,4 +3090,8 @@ export default {
  "If homing X and Y is switched off, switch it on: set home_xy: True under [phoenix] in the config and restart Klipper, or run PHOENIX_HOME_XY MODE=G28 CONFIRM=1 in the console. Otherwise delete the record.": "X ve Y home kapalıysa aç: ayar dosyasında [phoenix] altına home_xy: True yazıp Klipper'ı yeniden başlat ya da konsolda PHOENIX_HOME_XY MODE=G28 CONFIRM=1 çalıştır. Olmazsa kaydı sil.",
  "The homing routine of this printer tried to lower the nozzle. Phoenix stopped it. Start the recovery again.": "Bu yazıcının home makrosu nozzle'ı aşağı indirmeye kalktı. Phoenix durdurdu. Kurtarmayı yeniden başlat.",
  "Klipper has shut down. Restart it, then recover the print.": "Klipper kapandı. Yeniden başlat, sonra baskıyı kurtar.",
+ "Hide page": "Sayfayı gizle",
+ "Show page": "Sayfayı göster",
+ "Default order": "Varsayılan sıra",
+ "To change the order, open Customize and drag the pages in the menu.": "Sırayı değiştirmek için “Düzenle” modunu aç ve menüdeki sayfaları sürükle.",
 }

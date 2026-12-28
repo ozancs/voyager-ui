@@ -3072,4 +3072,8 @@ export default {
  "If homing X and Y is switched off, switch it on: set home_xy: True under [phoenix] in the config and restart Klipper, or run PHOENIX_HOME_XY MODE=G28 CONFIRM=1 in the console. Otherwise delete the record.": "X와 Y 홈 이동이 꺼져 있다면 켜세요. 설정의 [phoenix] 아래에 home_xy: True를 넣고 Klipper를 재시작하거나, 콘솔에서 PHOENIX_HOME_XY MODE=G28 CONFIRM=1을 실행하세요. 그렇지 않으면 기록을 삭제하세요.",
  "The homing routine of this printer tried to lower the nozzle. Phoenix stopped it. Start the recovery again.": "이 프린터의 홈 이동 루틴이 노즐을 내리려 했습니다. Phoenix가 중지했습니다. 복구를 다시 시작하세요.",
  "Klipper has shut down. Restart it, then recover the print.": "Klipper가 종료되었습니다. 재시작한 다음 출력을 복구하세요.",
+ "Hide page": "페이지 숨기기",
+ "Show page": "페이지 표시",
+ "Default order": "기본 순서",
+ "To change the order, open Customize and drag the pages in the menu.": "순서를 바꾸려면 '사용자 지정'를 열고 메뉴의 페이지를 드래그하세요.",
 }

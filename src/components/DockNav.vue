@@ -7,7 +7,11 @@ import Icon from './Icon.vue';
 import { state } from '../store';
 import { route, go } from '../router';
 import { t } from '../i18n';
-import { setupItems, navItems, healthBadge } from '../nav';
+import NavEye from './NavEye.vue';
+import { setupItems, navItems, healthBadge, isInMenu, menuEditing } from '../nav';
+import { useNavDrag } from '../navDrag';
+
+const drags = [useNavDrag('pages', () => 'x'), useNavDrag('setup', () => 'x')];
 
 const icon = (it) => (it[0] === 'dashboard' ? 'home2' : it[1]);
 function open(k) {
@@ -18,23 +22,25 @@ function open(k) {
   <nav class="dock" :aria-label="t('Main')">
     <template v-for="(group, gi) in [navItems, setupItems]" :key="gi">
       <span v-if="gi && group.length" class="sep" aria-hidden="true"></span>
-      <button
+      <component
+        :is="drags[gi].tag.value"
         v-for="it in group"
         :key="it[0]"
+        v-bind="drags[gi].bind(it[0])"
         class="di"
-        :class="{ on: route.name === it[0] }"
+        :class="{ on: route.name === it[0], nhid: menuEditing && !isInMenu(it[0]) }"
         :aria-current="route.name === it[0] ? 'page' : null"
         :aria-label="t(it[2])"
         @click="open(it[0])"
       >
         <Icon :name="icon(it)" :size="22" /><span class="tip" aria-hidden="true">{{ t(it[2]) }}</span
         ><span
-          v-if="it[0] === 'health' && healthBadge"
+          v-if="it[0] === 'health' && healthBadge && !menuEditing"
           class="nb"
           :style="{ background: healthBadge.c, color: healthBadge.c === 'var(--s3)' ? 'var(--tx)' : null }"
           >{{ healthBadge.n }}</span
-        >
-      </button>
+        ><NavEye :k="it[0]" corner />
+      </component>
     </template>
     <span class="sep" aria-hidden="true"></span>
     <button
