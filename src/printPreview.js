@@ -19,6 +19,7 @@ export const PREVIEW = {
   filamentUsed: 12420, // mm
   filamentTotal: 29500,
   printDuration: 3780, // s
+  totalDuration: 4260, // s, with the heating before it
   slicer: 9000,
   left: 5220,
   objects: 2,

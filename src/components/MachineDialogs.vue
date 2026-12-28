@@ -154,15 +154,18 @@ const tiltRows = computed(() =>
             </td>
             <td class="mono">{{ r.z?.toFixed?.(4) ?? r.z }}</td>
             <td class="mono">
-              <b v-if="!r.is_base" :style="{ color: r.adjust === '00:00' ? 'var(--ok)' : 'var(--heat)' }"
-                >{{ r.sign }} {{ r.adjust }}</b
-              >
+              <b v-if="!r.is_base" class="turn" :class="{ ok: r.adjust === '00:00' }">
+                <span v-if="r.adjust !== '00:00'" class="dir" role="img" :aria-label="r.sign" :title="r.sign">
+                  <Icon :name="r.sign === 'CCW' ? 'l:rotate-ccw' : 'l:rotate-cw'" :size="17" :stroke="2.4" />
+                </span>
+                {{ r.adjust }}
+              </b>
             </td>
           </tr>
         </tbody>
       </table>
       <p class="mu" style="margin: 0; font-size: 12px">
-        {{ t('CW = clockwise, CCW = counter-clockwise, hh:mm = turns : minutes on a clock face.') }}
+        {{ t('01:15 means one full turn and a quarter. ↻ clockwise, ↺ counter-clockwise.') }}
       </p>
       <div class="ft">
         <button
@@ -200,6 +203,18 @@ const tiltRows = computed(() =>
 .tx {
   margin: 0;
   line-height: 1.5;
+}
+.turn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--heat);
+}
+.turn.ok {
+  color: var(--ok);
+}
+.dir {
+  display: inline-flex;
 }
 .bg {
   display: flex;

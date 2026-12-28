@@ -65,7 +65,12 @@ const band = computed(() => fill.value && o.value.head);
 const zoom = ref(false); // the thumbnail shown large
 const ps = computed(() =>
   pv.value
-    ? { filename: P.filename, print_duration: P.printDuration, filament_used: P.filamentUsed }
+    ? {
+        filename: P.filename,
+        print_duration: P.printDuration,
+        total_duration: P.totalDuration,
+        filament_used: P.filamentUsed,
+      }
     : S('print_stats'),
 );
 const active = computed(() => ['printing', 'paused'].includes(printState.value));
@@ -182,6 +187,19 @@ const why = computed(() => {
           })
         : t('Slicer {time}', { time: fmtTime(w.slicerLeft * (w.sf || 1)) }),
     );
+  const wu = w.warm;
+  if (wu) {
+    const time = fmtTime(wu.warm);
+    if (wu.basis === 'file') out.push(t('+ warm-up {time}, as this file before', { time }));
+    else if (wu.basis === 'between')
+      out.push(t('+ warm-up {time}, between prints at {a}° and {b}° chamber', { time, a: wu.lo, b: wu.hi }));
+    else if (wu.chamber)
+      out.push(
+        t('+ warm-up {time}, as prints at {c}° chamber', { time, c: wu.basis === 'below' ? wu.lo : wu.chamber }),
+      );
+    else out.push(t('+ warm-up {time}, as prints without chamber heating', { time }));
+    if (wu.from != null) out.push(t('chamber already at {n}° at the start', { n: wu.from }));
+  }
   if (w.sf && Math.abs(w.sf - 1) > 0.01) out.push(t('speed {n}%', { n: Math.round(w.sf * 100) }));
   if (w.fileLeft != null) out.push(t('measured pace {time}', { time: fmtTime(w.fileLeft) }));
   if (w.slicerLeft != null && w.fileLeft != null) out.push(t('{n}% weight on pace', { n: Math.round(w.w * 100) }));
@@ -296,6 +314,12 @@ async function reprint() {
             <div v-if="has('time')" :style="{ minWidth: '7ch', order: pos('time') }">
               <span class="lbl">{{ t('Print time') }}</span
               ><b class="mono">{{ fmtTime(ps.print_duration) }}</b>
+            </div>
+            <div v-if="has('total')" :style="{ minWidth: '7ch', order: pos('total') }">
+              <span class="lbl" :data-tip="t('Since the print started, with heating and pauses')">{{
+                t('Total time')
+              }}</span
+              ><b class="mono">{{ fmtTime(ps.total_duration) }}</b>
             </div>
             <div v-if="has('slicer')" :style="{ minWidth: '7ch', order: pos('slicer') }">
               <span class="lbl">{{ t('Slicer') }}</span

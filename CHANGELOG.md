@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.102
+
+- Screws tilt result: the turn direction is an arrow icon instead of CW and CCW.
+- Camera page: a Full window button next to Fullscreen. The camera, picture in picture or all cameras fill the browser window at any size; Close or Esc goes back.
+
 ## 0.38.101
 
 - Settings > Appearance > Top bar > Temperatures in the top bar: pick which heaters and sensors show there on every page, such as the chamber. The hotend and bed stay the default.
