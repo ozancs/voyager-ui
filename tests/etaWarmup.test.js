@@ -55,6 +55,14 @@ describe('smart ETA: the warm-up before the first extrusion', () => {
     expect(warmLeft(300, { print_duration: 0, total_duration: 100 }, 'paused')).toBeNull();
     expect(warmLeft(null, { print_duration: 0, total_duration: 100 }, 'printing')).toBeNull();
   });
+  it('does not take a long pause of an earlier print of the file for its warm-up', () => {
+    const meta = { first_layer_bed_temp: 60 };
+    const paused = learnWarm([job(3000, 0, 60, 'a.gcode'), job(240, 0, 60), job(250, 0, 60), job(245, 0, 60)]);
+    expect(warmFor(paused, 'a.gcode', meta)).toMatchObject({ warm: 245, basis: 'chamber' });
+    // somewhat longer is the file's own
+    const own = learnWarm([job(400, 0, 60, 'a.gcode'), job(240, 0, 60), job(250, 0, 60)]);
+    expect(warmFor(own, 'a.gcode', meta)).toMatchObject({ warm: 400, basis: 'file' });
+  });
   it('shrinks the chamber share by the head start of a chamber already warm', () => {
     const h = learnWarm([job(300, 0), job(320, 0), job(1500, 60), job(1700, 60)]);
     const meta = { chamber_temp: 60, first_layer_bed_temp: 100 };

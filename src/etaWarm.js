@@ -36,8 +36,15 @@ export function warmFor(samples, file, meta) {
     bed = +meta?.first_layer_bed_temp || 0;
   const same = s.filter((x) => Math.abs(x.chamber - c) <= 2);
   const byFile = same.filter((x) => x.file === file);
-  if (byFile.length) return { warm: median(byFile.slice(0, 3).map((x) => x.warm)), basis: 'file', chamber: c };
   const sameBed = same.filter((x) => Math.abs(x.bed - bed) <= 5);
+  if (byFile.length) {
+    const warm = median(byFile.slice(0, 3).map((x) => x.warm));
+    // total minus print time holds pauses too: a file that was paused for long looks like a very long warm-up. When
+    // other prints heated the same way in less than half the time, they are the better guess.
+    const others = sameBed.filter((x) => x.file !== file).map((x) => x.warm);
+    if (others.length < 2 || warm <= 2 * median(others)) return { warm, basis: 'file', chamber: c };
+    return { warm: median(others), basis: 'chamber', chamber: c, n: others.length };
+  }
   if (sameBed.length >= 2)
     return { warm: median(sameBed.map((x) => x.warm)), basis: 'chamber', chamber: c, n: sameBed.length };
   if (same.length >= 2) return { warm: median(same.map((x) => x.warm)), basis: 'chamber', chamber: c, n: same.length };

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.38.103
+
+- Settings > Appearance > Menu > Pages in the menu: show or hide each page of the menu. A hidden page still opens from the search, which now also lists the plugin pages. Thanks to DubMonstaa.
+- Smart ETA counts the warm-up: while the start macro runs, the finish time no longer moves on every second. It learns the usual warm-up from this printer's past prints; click the ETA to see what was added. Thanks to DubMonstaa.
+- Print Status card: optional Total time, with heating and pauses. Thanks to DubMonstaa.
+- HH Console page: Happy Hare Console inside Voyager, on printers that have it. Thanks to DubMonstaa.
+- The menu links of a Mainsail theme show in Voyager too, such as RatOS's Configurator, VAOC and Realtime Analysis. Thanks to DubMonstaa.
+
 ## 0.38.102
 
 - Screws tilt result: the turn direction is an arrow icon instead of CW and CCW.

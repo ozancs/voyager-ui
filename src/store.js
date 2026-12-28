@@ -870,7 +870,7 @@ export const printTimes = computed(() => {
           state.etaLearn.warm,
           ps.filename,
           state.currentMeta,
-          warmStart.value?.file === ps.filename ? warmStart.value.temp : null,
+          warmStart.value && warmStart.value.file === ps.filename ? warmStart.value.temp : null,
         )
       : null;
   const warmLeft = warmLeftOf(warm?.warm, ps, printState.value);

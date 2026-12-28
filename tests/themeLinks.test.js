@@ -25,6 +25,8 @@ describe('Mainsail theme links', () => {
       parseNavi([...RATOS.slice(3), { title: 'x' }, { href: '/a' }, { title: 'js', href: 'javascript:alert(1)' }]),
     ).toEqual([]);
     expect(parseNavi(null)).toEqual([]);
+    const own = ['PA Sensei', 'Lightspeed', 'Filaload', 'Happy Hare Console'];
+    expect(parseNavi(own.map((title) => ({ title, href: '/x' })))).toEqual([]);
   });
   it('keeps keys unique and new-tab links as such', () => {
     const l = parseNavi([

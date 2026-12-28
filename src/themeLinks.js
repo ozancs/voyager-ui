@@ -1,7 +1,7 @@
 // The side menu links of a Mainsail theme (config/.theme/navi.json), shown as pages of Voyager's menu, like
 // Mainsail shows them in its own. RatOS adds its Configurator, VAOC (toolhead offset camera) and Realtime Analysis
 // this way. Each opens inside Voyager in a frame, the menu staying beside it; one with target "_blank" opens in a
-// new tab as in Mainsail. Links to pages Voyager has itself (Wobblescope, phase correction) are left out.
+// new tab as in Mainsail. Links to pages Voyager has itself (Wobblescope, PA Sensei...) are left out.
 import { ref, computed, watch } from 'vue';
 import { state } from './store';
 import { api } from './api/moonraker';
@@ -13,7 +13,7 @@ const ICON = [
   [/\/configure\/analysis/, 'pulse'],
 ];
 // pages Voyager has itself: their theme links would show twice
-const OWN = /phase[-_ ]?correction|wobblescope/i;
+const OWN = /phase[-_ ]?correction|wobblescope|pa[-_ ]?sensei|lightspeed|filaload|(happy[-_ ]?hare|hh)[-_ ]?console/i;
 export const PREFIX = 'link-';
 
 const raw = ref([]);
