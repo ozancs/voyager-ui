@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import { state } from './store';
 import { route } from './router';
+import { themeNav } from './themeLinks';
 import { healthIssues } from './features';
 import { orderKeys } from './calc';
 import { hasWobblescope } from './wobblescope';
@@ -47,7 +48,8 @@ const PLUGIN_PAGE = {
   hhconsole: () => hasHhConsole.value,
 };
 const pageThere = (k) => !PLUGIN_PAGE[k] || PLUGIN_PAGE[k]();
-export const navItems = computed(() => NAV.filter(([k]) => route.name === k || pageThere(k)));
+// after Voyager's pages: the links of the printer's Mainsail theme (RatOS: Configurator, VAOC, Realtime Analysis)
+export const navItems = computed(() => [...NAV.filter(([k]) => route.name === k || pageThere(k)), ...themeNav.value]);
 // the number of health issues on the Health page's entry, coloured by the worst of them
 export const healthBadge = computed(() => {
   const l = healthIssues.value;
@@ -61,7 +63,7 @@ export const healthBadge = computed(() => {
 // Phone: the bottom bar shows the first four pages of this list, More holds the rest in the same order. The order
 // is set in Customize > Phone (settings.bottomNavOrder); until then the bar is Dashboard, Camera, Console, Files.
 export const PHONE_BAR = ['dashboard', 'webcam', 'console', 'files'];
-const phonePageList = computed(() => [...NAV, ...NAV2].filter(([k]) => pageThere(k)));
+const phonePageList = computed(() => [...NAV.filter(([k]) => pageThere(k)), ...themeNav.value, ...NAV2]);
 export const phonePages = computed(() => {
   const all = phonePageList.value;
   return orderKeys(
