@@ -7,6 +7,7 @@ export const PRINT_STATS = [
   ['flow', 'Flow'],
   ['filament', 'Filament'],
   ['time', 'Print time'],
+  ['total', 'Total time'],
   ['slicer', 'Slicer'],
   ['left', 'Left'],
   ['eta', 'ETA'],

@@ -1,3 +1,5 @@
+import { warmFor, headStart, warmLeft as warmLeftOf } from './etaWarm';
+import { findChamber } from './fleet';
 import { savedPrintMethods, fileRemaining, slicerRemaining, createLayerTracker, layers } from './printMetrics';
 // The app state and the connection to Moonraker.
 //  - state: everything the UI shows (printer objects, settings, console, files cache...), reactive
@@ -605,8 +607,9 @@ export const state = reactive({
   reportOpen: false, // Report a problem (ReportDialog.vue)
   dashEditReq: 0, // bumped by the top bar to start customizing the dashboard
   saveAsk: false, // Save Config asks first, showing what changes (SaveConfigDialog.vue)
-  etaLearn: { k: null, n: 0, byFile: {} }, // how much real prints differ from the slicer estimate (median of past
-  // prints), and the real time of files printed before
+  etaLearn: { k: null, n: 0, byFile: {}, warm: [] }, // how much real prints differ from the slicer estimate (median
+  // of past prints), the real time of files printed before, and past prints' time before the first extrusion
+  // (heating, homing, probing: the start macro) with the temperatures they heated to (etaWarm.js)
 });
 
 // local copies so the dashboard can be drawn before moonraker answers
@@ -856,6 +859,20 @@ export const printTimes = computed(() => {
     w = Math.min(1, Math.max(0, (p - 0.03) / 0.5));
     left = slicerLeft * (1 - w) + fileLeft * w;
   }
+  // before the first extrusion (print time still 0) the start macro runs: what is left of the warm-up past prints
+  // that heated the same way took comes on top. Running longer, it adds nothing and the finish moves on as before.
+  const warm =
+    dur === 0
+      ? headStart(
+          warmFor(state.etaLearn.warm, ps.filename, state.currentMeta),
+          state.etaLearn.warm,
+          ps.filename,
+          state.currentMeta,
+          warmStart.value?.file === ps.filename ? warmStart.value.temp : null,
+        )
+      : null;
+  const warmLeft = warmLeftOf(warm?.warm, ps, printState.value);
+  if (left != null && warmLeft) left += warmLeft;
   // Time left and the finish clock each use their own selected method.
   const remaining = {
     smart: left,
@@ -874,9 +891,32 @@ export const printTimes = computed(() => {
     print: dur,
     left: shown,
     eta: toEnd != null ? new Date(Date.now() + toEnd * 1000) : null,
-    why: { slicerLeft, fileLeft, k: state.etaLearn.k, n: state.etaLearn.n, w, sf, prev: same ? prev.dur : null },
+    why: {
+      slicerLeft,
+      fileLeft,
+      k: state.etaLearn.k,
+      n: state.etaLearn.n,
+      w,
+      sf,
+      prev: same ? prev.dur : null,
+      warm: warmLeft != null ? warm : null,
+    },
   };
 });
+// the chamber's temperature as a print started, for the smart ETA's warm-up (etaWarm.js headStart). Only taken in
+// the first seconds: Voyager opened halfway through the warm-up would see a chamber partly heated by this print.
+const warmStart = ref(null);
+watch(
+  () => [S('print_stats').state, S('print_stats').filename, S('print_stats').total_duration],
+  ([st, file, total]) => {
+    if (st !== 'printing' && st !== 'paused') warmStart.value = null;
+    else if (warmStart.value?.file !== file && st === 'printing' && (total || 0) < 20) {
+      const ch = findChamber(state.objects);
+      const temp = ch ? S(ch).temperature : null;
+      warmStart.value = { file, temp: temp ?? null };
+    }
+  },
+);
 const trackExtrusionLayer = createLayerTracker();
 const extrusionZ = ref(null);
 watch(
