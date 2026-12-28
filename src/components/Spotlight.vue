@@ -4,6 +4,7 @@ import { ref, computed, watch, nextTick } from 'vue';
 import { isGcodeFile } from '../gcode3mf';
 import Icon from './Icon.vue';
 import { state, S, gcode, macroList, prettyName, toast, isPrinting, restartKlipper } from '../store';
+import { menuPages } from '../nav';
 import { go } from '../router';
 import { api } from '../api/moonraker';
 import { cfgIndex, loadConfigIndex, playSound } from '../features';
@@ -57,6 +58,8 @@ const PAGES = [
   ['quick', 'sliders', 'Printer settings'],
   ['config', 'code', 'Config files'],
 ];
+// and the plugin pages this printer has (nav.js), also when they are left out of the menu
+const pages = computed(() => [...PAGES, ...menuPages.value.filter(([k]) => !PAGES.some((p) => p[0] === k))]);
 const SETTINGS = [
   ['general', 'Interface settings', 'settings ayarlar arayüz interface'],
   ['general', 'Language', 'dil türkçe english turkish'],
@@ -230,7 +233,7 @@ const results = computed(() => {
     const sc = score(hay.toLowerCase(), tokens, strict);
     if (sc >= 0) out.push({ ...item, sc: sc + bonus });
   };
-  for (const [k, i, l] of PAGES)
+  for (const [k, i, l] of pages.value)
     add({ t: t(l), icon: i, cat: t('Page'), dest: t('Page'), run: () => go(k) }, l + ' ' + t(l) + ' ' + k, 12);
   for (const a of ACTIONS.value)
     if (!a.off)

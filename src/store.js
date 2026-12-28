@@ -129,6 +129,7 @@ export const DEFAULT_SETTINGS = () => ({
   uiScale: 100, // percent, or 'auto' = looks the same as on a 1920 px wide screen
   scale100: true, // 0.24.1: the default went from auto to 100 %, older saved settings are moved once
   navMode: 'pinned', // pinned | hidden | auto
+  menuHidden: [], // pages left out of the menu (nav.js)
   autoLayout: false,
   layoutPrint: null,
   layoutWidths: null,

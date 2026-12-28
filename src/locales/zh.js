@@ -2526,6 +2526,8 @@ export default {
   "Expand menu": "展开菜单",
   "Collapse menu": "收起菜单",
   "Menu style": "菜单样式",
+  "Pages in the menu": "菜单中的页面",
+  "For this printer, on every screen. A hidden page still opens from the search. The Dashboard and Interface settings always stay.": "适用于此打印机的所有屏幕。隐藏的页面仍可从搜索打开。仪表板和界面设置始终保留。",
   "Floating": "悬浮",
   "Attached": "贴边",
   "Frame": "框架",

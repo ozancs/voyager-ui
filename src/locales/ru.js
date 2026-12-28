@@ -2526,6 +2526,8 @@ export default {
   "Expand menu": "Развернуть меню",
   "Collapse menu": "Свернуть меню",
   "Menu style": "Стиль меню",
+  "Pages in the menu": "Страницы в меню",
+  "For this printer, on every screen. A hidden page still opens from the search. The Dashboard and Interface settings always stay.": "Для этого принтера, на всех экранах. Скрытая страница по-прежнему открывается через поиск. Панель и настройки интерфейса остаются всегда.",
   "Floating": "Плавающий",
   "Attached": "Прикреплённый",
   "Frame": "Рамка",

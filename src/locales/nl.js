@@ -2526,6 +2526,8 @@ export default {
   "Expand menu": "Menu uitklappen",
   "Collapse menu": "Menu inklappen",
   "Menu style": "Menustijl",
+  "Pages in the menu": "Pagina’s in het menu",
+  "For this printer, on every screen. A hidden page still opens from the search. The Dashboard and Interface settings always stay.": "Voor deze printer, op elk scherm. Een verborgen pagina opent nog steeds via zoeken. Het dashboard en de interface-instellingen blijven altijd.",
   "Floating": "Zwevend",
   "Attached": "Vast",
   "Frame": "Kader",

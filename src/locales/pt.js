@@ -2526,6 +2526,8 @@ export default {
   "Expand menu": "Expandir menu",
   "Collapse menu": "Recolher menu",
   "Menu style": "Estilo do menu",
+  "Pages in the menu": "Páginas no menu",
+  "For this printer, on every screen. A hidden page still opens from the search. The Dashboard and Interface settings always stay.": "Para esta impressora, em todas as telas. Uma página oculta ainda abre pela busca. O painel e as configurações da interface sempre ficam.",
   "Floating": "Flutuante",
   "Attached": "Encostado",
   "Frame": "Moldura",

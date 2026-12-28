@@ -10,7 +10,7 @@ import Popover from './Popover.vue';
 import { state } from '../store';
 import { route, go } from '../router';
 import { t } from '../i18n';
-import { NAV2, navItems, healthBadge } from '../nav';
+import { NAV2, setupItems, navItems, healthBadge } from '../nav';
 
 const items = navItems;
 const label = (it) => t(it[3] || it[2]);
@@ -72,7 +72,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => ro?.disconnect());
 watch(
-  () => [items.value.length, state.settings.lang, !!healthBadge.value],
+  () => [items.value.length, setupItems.value.length, state.settings.lang, !!healthBadge.value],
   () => nextTick(refit),
 );
 watch(level, () => {
@@ -130,6 +130,7 @@ watch(
         >
       </button>
       <button
+        v-if="setupItems.length"
         ref="moreBtn"
         class="tab"
         :class="{ on: moreOn, open: moreOpen }"
@@ -159,7 +160,7 @@ watch(
 
     <Popover v-if="moreOpen" :anchor="moreBtn" :width="230" @close="moreOpen = false">
       <button
-        v-for="it in NAV2"
+        v-for="it in setupItems"
         :key="it[0]"
         class="btn clear mi"
         :class="{ cur: route.name === it[0] }"
@@ -186,7 +187,7 @@ watch(
       </button>
       <div class="sep"></div>
       <button
-        v-for="it in NAV2"
+        v-for="it in setupItems"
         :key="it[0]"
         class="btn clear mi"
         :class="{ cur: route.name === it[0] }"

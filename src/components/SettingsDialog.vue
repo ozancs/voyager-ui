@@ -58,6 +58,7 @@ import { go } from '../router';
 import { iconUrl, readIcon, LOGOS, probeMainsailLogos } from '../printerIcon';
 import { t, LANGS } from '../i18n';
 import { sortSensors } from '../sensorStyle';
+import { menuPages, isInMenu, toggleInMenu } from '../nav';
 import { HOTEND, DEFAULT_TOP_TEMPS, topTempChoices, toggleTopTemp } from '../topTemps';
 import { PARTS, partsIn, restoreParts, backupFileName } from '../settingsParts';
 import { compactStoredHistories } from '../deviceLayout';
@@ -1723,6 +1724,28 @@ const consoleSample = (() => {
                     @click="state.settings.navMode = k"
                   >
                     {{ t(l) }}
+                  </button>
+                </div>
+              </div>
+              <div class="rw">
+                <div class="k">
+                  <b>{{ t('Pages in the menu') }}</b
+                  ><span>{{
+                    t(
+                      'For this printer, on every screen. A hidden page still opens from the search. The Dashboard and Interface settings always stay.',
+                    )
+                  }}</span>
+                </div>
+                <div class="tts" role="group" :aria-label="t('Pages in the menu')">
+                  <button
+                    v-for="[k, , l] in menuPages.filter(([k]) => k !== 'dashboard')"
+                    :key="k"
+                    class="btn"
+                    :class="{ on: isInMenu(k) }"
+                    :aria-pressed="isInMenu(k)"
+                    @click="toggleInMenu(k)"
+                  >
+                    <Icon :name="isInMenu(k) ? 'check' : 'plus'" :size="13" :stroke="2.6" />{{ t(l) }}
                   </button>
                 </div>
               </div>
