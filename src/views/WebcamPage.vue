@@ -106,6 +106,7 @@ const wrap = ref(null);
 // camera fills the screen inside the page instead (fixed over everything, with its own Close button): a phone held
 // sideways then shows it as big as the screen allows, and a tall camera fills a phone held upright.
 const canFull = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+// Computers have it as a button of its own (Full window): the camera fills the browser window, whatever its size.
 const pageFull = ref(false);
 function full() {
   const el = wrap.value;
@@ -159,7 +160,9 @@ function snapshot(c) {
           <button class="btn" @click="leave"><Icon name="x" :size="16" :stroke="2.4" />{{ t('Close') }}</button>
         </div>
         <div v-if="pip && !isFull && !pageFull" class="acts">
-          <button class="btn" @click="full"><Icon name="ext" :size="16" :stroke="2.4" />{{ t('Fullscreen') }}</button>
+          <button v-if="canFull" class="btn" @click="pageFull = true">
+            <Icon name="l:maximize" :size="16" :stroke="2.4" />{{ t('Full window') }}</button
+          ><button class="btn" @click="full"><Icon name="ext" :size="16" :stroke="2.4" />{{ t('Fullscreen') }}</button>
         </div>
         <div v-else-if="!panel && !pageFull" class="acts">
           <button
@@ -182,6 +185,8 @@ function snapshot(c) {
             <Icon name="info" :size="16" :stroke="2.4" />{{ t('Print info') }}</button
           ><button v-if="!all" class="btn" :disabled="!cam" @click="snapshot(cam)">
             <Icon name="snap" :size="16" :stroke="2.4" />{{ t('Snapshot') }}</button
+          ><button v-if="canFull && !isFull" class="btn" @click="pageFull = true">
+            <Icon name="l:maximize" :size="16" :stroke="2.4" />{{ t('Full window') }}</button
           ><button v-if="!isFull" class="btn" @click="full">
             <Icon name="ext" :size="16" :stroke="2.4" />{{ t('Fullscreen') }}
           </button>
@@ -360,7 +365,7 @@ function snapshot(c) {
   </div>
 </template>
 <style scoped>
-/* full screen inside the page (iPhone): the camera card over everything, edge to edge, clear of the notch */
+/* full screen inside the page (iPhone, and Full window on a computer): the camera card over everything, edge to edge, clear of the notch */
 .pagefull {
   position: fixed;
   inset: 0;
