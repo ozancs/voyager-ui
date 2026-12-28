@@ -1,5 +1,6 @@
-// Customize: the menu's pages are dragged to a new place, in every menu style. The page follows the pointer and the
-// others slide out of its way, so the gap shows where it will land. The dashboard stays first. `group` is 'pages' or
+// Customize: the menu's pages are dragged to a new place, in every menu style. The page does not float over
+// the others: it sits in the place it would land in now and pushes them aside, step by step as the pointer moves, so
+// the menu always shows the order a drop would give. The dashboard stays first. `group` is 'pages' or
 // 'setup' (two groups, a page stays in its own), `axis` the direction the menu runs in.
 import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import { state } from './store';
@@ -31,7 +32,7 @@ export function insertPlan(slots, id, centre) {
 }
 
 export function useNavDrag(group, axis = () => 'y') {
-  const drag = ref(null); // { id, by, shift, ids } while a page is dragged, in the menu's own CSS pixels
+  const drag = ref(null); // { id, shift, ids } while a page is dragged, in the menu's own CSS pixels
   const settle = ref(false); // on drop: no slide, the new order puts every page where it was shown
   let start = null;
   let dragged = false; // the click that ends a drag must not open the page
@@ -48,7 +49,9 @@ export function useNavDrag(group, axis = () => 'y') {
         return { id: c.dataset.id, start: vert() ? b.top : b.left, size: vert() ? b.height : b.width };
       });
     // the pointer and the boxes are in screen pixels, the pages move in CSS pixels (interface scale, the short menu)
-    start = { k, at: vert() ? e.clientY : e.clientX, slots, zoom: r.width / (el.offsetWidth || r.width) || 1 };
+    // (offsetWidth is a whole number, so a narrow page gives a slightly wrong scale: only where the browser has no better)
+    const zoom = el.currentCSSZoom || r.width / (el.offsetWidth || r.width) || 1;
+    start = { k, at: vert() ? e.clientY : e.clientX, slots, zoom };
     el.setPointerCapture?.(e.pointerId);
     e.preventDefault();
   }
@@ -61,7 +64,7 @@ export function useNavDrag(group, axis = () => 'y') {
     by = Math.max(start.slots[0].start - me.start, Math.min(last.start + last.size - me.start - me.size, by));
     const { ids, shift } = insertPlan(start.slots, start.k, me.start + me.size / 2 + by);
     const css = Object.fromEntries(Object.entries(shift).map(([k, v]) => [k, v / start.zoom]));
-    drag.value = { id: start.k, by: by / start.zoom, shift: css, ids, from: start.slots.map((s) => s.id) };
+    drag.value = { id: start.k, shift: css, ids, from: start.slots.map((s) => s.id) };
   }
   function stop() {
     start = null;
@@ -106,7 +109,7 @@ export function useNavDrag(group, axis = () => 'y') {
   const bind = (k) => {
     if (!menuEditing.value) return {};
     const d = drag.value;
-    const by = d ? (d.id === k ? d.by : d.shift[k] || 0) : 0;
+    const by = d?.shift[k] || 0;
     return {
       'data-nav': group,
       'data-id': k,

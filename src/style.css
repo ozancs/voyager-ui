@@ -1025,7 +1025,8 @@ html.tablet kbd {
   touch-action: none;
   user-select: none;
   cursor: grab;
-  transition: translate 0.18s ease;
+  /* over the menu's own transitions, or the pages would jump instead of slide */
+  transition: translate 0.16s ease !important;
 }
 .ned:not(.nfix) {
   outline: 1px dashed var(--mu2);
@@ -1041,12 +1042,11 @@ html.tablet kbd {
   z-index: 30;
   cursor: grabbing;
   outline: 2px solid var(--ac);
-  background: var(--s2);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-  transition: none;
+  /* solid, so the page it passes does not show through its name */
+  background: var(--s2) !important;
 }
 .ned.nset {
-  transition: none;
+  transition: none !important;
 }
 .ned:focus-visible {
   outline: 2px solid var(--ac);
