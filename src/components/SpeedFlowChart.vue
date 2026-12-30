@@ -24,11 +24,16 @@ function sample() {
   pts.value = buf.slice();
 }
 let timer;
+// the top bar's lines (TopSpark.vue) leave the sampling to this card while it is there
 onMounted(() => {
+  buf.card = (buf.card || 0) + 1;
   sample();
   timer = setInterval(sample, 250);
 });
-onBeforeUnmount(() => clearInterval(timer));
+onBeforeUnmount(() => {
+  buf.card--;
+  clearInterval(timer);
+});
 const W = 600,
   H = 160;
 // the window shown: `span` seconds ending `ago` seconds before the newest sample

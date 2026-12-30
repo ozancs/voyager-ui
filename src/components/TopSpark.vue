@@ -1,8 +1,9 @@
 <script setup>
 // Speed and flow over the last minute, drawn over the top bar's print pill: the newest at the right, by the
 // progress, the oldest half way along the pill. Each line has its own scale (its highest in that minute). Samples
-// go into the same buffer as the Speed & Flow card (window.__speedFlow). Once a second, light on slow tablets: it
-// adds a sample only while the card is not sampling (four times a second) itself, so the two never double up.
+// go into the same buffer as the Speed & Flow card (window.__speedFlow), four times a second like Klipper sends
+// them, so the lines look the same with or without the card. While the card is there it does the sampling
+// (buf.card), so the two never double up.
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { S } from '../store';
 import { t } from '../i18n';
@@ -14,9 +15,7 @@ const buf = (window.__speedFlow ||= []);
 const pts = ref([]);
 function sample() {
   const now = Date.now() / 1000;
-  const last = buf[buf.length - 1];
-  // the card samples too while it is on screen: then its samples are the newest and nothing is added here
-  if (!last || now - last[0] >= 0.5) {
+  if (!buf.card) {
     const mr = S('motion_report');
     const d = +(S('configfile').settings?.extruder?.filament_diameter || 1.75);
     buf.push([
@@ -56,7 +55,7 @@ function measure() {
 }
 onMounted(() => {
   sample();
-  timer = setInterval(sample, 1000);
+  timer = setInterval(sample, 250);
   const pill = root.value?.parentElement;
   if (pill && typeof ResizeObserver === 'function') {
     ro = new ResizeObserver(measure);
@@ -86,7 +85,7 @@ function line(l, i) {
     })
     .join('');
 }
-// the two paths, rebuilt only when the samples change (once a second)
+// the two paths, rebuilt only when the samples change
 const speedPath = computed(() => line(data.value, 1));
 const flowPath = computed(() => line(data.value, 2));
 const now = computed(() => data.value[data.value.length - 1] || [0, 0, 0]);
