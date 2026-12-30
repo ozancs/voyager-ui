@@ -8,6 +8,8 @@ import Modal from './Modal.vue';
 import Icon from './Icon.vue';
 import PhoenixNotes from './PhoenixNotes.vue';
 import PhoenixHeaters from './PhoenixHeaters.vue';
+import PhoenixToolpath from './PhoenixToolpath.vue';
+import { resumePath } from '../phoenixPath';
 import PhoenixGuide from './PhoenixGuide.vue';
 import PhoenixWizardLegacy from './PhoenixWizardLegacy.vue';
 import { state, gcode, isPrinting, fmtDate, fmtClock, prettyName } from '../store';
@@ -101,9 +103,10 @@ const warnings = computed(() => recoveryWarnings(p.value));
 // ---- offer ----
 const points = computed(() => (p.value.checkpoints || []).filter((c) => c.selectable !== false));
 const point = computed(() => (p.value.checkpoints || [])[p.value.selected_index || 0]);
+const path = computed(() => resumePath(p.value.resume_preview, point.value));
 const morePoints = ref(false);
 // a print whose slicer reports no layers has only the height of the nozzle
-const height = computed(() => point.value?.layer_z ?? point.value?.machine_position?.[2]);
+const height = computed(() => path.value?.info.layer_z ?? point.value?.layer_z ?? point.value?.machine_position?.[2]);
 const mm = (v) => (Number.isFinite(v) ? v.toFixed(2) + ' mm' : '--');
 const start = (mode) => send(recoverCommand(p.value, mode, autoAsked.value));
 
@@ -290,7 +293,8 @@ const stillHot = computed(() => screen.value === 'none' && !isPrinting.value && 
           <h3>{{ t('An interrupted print was found. Recover it?') }}</h3>
           <b class="esc">{{ p.filename }}</b>
           <span class="mu">
-            {{ t('Height reached: {n}', { n: mm(height) }) }} · {{ t('Last record') }}:
+            {{ t('Height reached: {n}', { n: mm(height) }) }} ·
+            {{ p.selected_index ? t('Resume point') : t('Last record') }}:
             {{ fmtDate(point?.saved_at) }}
           </span>
         </div>
@@ -341,7 +345,10 @@ const stillHot = computed(() => screen.value === 'none' && !isPrinting.value && 
             >
               <i class="dot"></i>
               <span class="grow">{{ fmtClock(c.saved_at * 1000, true) }}</span>
-              <span class="mono">{{ mm(c.layer_z) }}</span>
+              <span v-if="path?.info.hop && Math.abs(c.gcode_position?.[2] - path.info.layer_z) < 0.005" class="mu">{{
+                t('On layer')
+              }}</span>
+              <span class="mono">{{ mm(c.gcode_position?.[2] ?? c.layer_z) }}</span>
             </button>
           </div>
         </template>
@@ -503,7 +510,9 @@ const stillHot = computed(() => screen.value === 'none' && !isPrinting.value && 
           </button>
         </template>
       </div>
+      <PhoenixToolpath v-if="path && screen === 'offer'" class="guide" :path="path" />
       <PhoenixGuide
+        v-else
         class="guide"
         :stage="stage"
         :homes="homes"

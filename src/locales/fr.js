@@ -3076,4 +3076,12 @@ export default {
  "Show page": "Afficher la page",
  "Default order": "Ordre par défaut",
  "To change the order, open Customize and drag the pages in the menu.": "Pour changer l'ordre, ouvrez « Personnaliser » et faites glisser les pages du menu.",
+ "G-code path": "Trajet G-code",
+ "Before": "Avant",
+ "Last move": "Dernier trajet",
+ "After": "Après",
+ "Travel": "Déplacement",
+ "Extrusion": "Extrusion",
+ "On layer": "Sur la couche",
+ "G-code path around the saved point. The actual stop may differ. Dashed lines show travel.": "Trajet G-code autour du point enregistré. L’arrêt réel peut différer. Les pointillés indiquent les trajets sans extrusion.",
 }

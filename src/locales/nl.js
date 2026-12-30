@@ -3076,4 +3076,12 @@ export default {
  "Show page": "Pagina tonen",
  "Default order": "Standaardvolgorde",
  "To change the order, open Customize and drag the pages in the menu.": "Open ‘Aanpassen’ en sleep de pagina's in het menu om de volgorde te wijzigen.",
+ "G-code path": "G-codepad",
+ "Before": "Ervoor",
+ "Last move": "Laatste stap",
+ "After": "Erna",
+ "Travel": "Verplaatsing",
+ "Extrusion": "Extrusie",
+ "On layer": "Op laag",
+ "G-code path around the saved point. The actual stop may differ. Dashed lines show travel.": "G-codepad rond het opgeslagen punt. De echte stop kan afwijken. Stippellijnen tonen bewegingen zonder extrusie.",
 }

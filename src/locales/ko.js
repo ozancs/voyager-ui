@@ -3076,4 +3076,12 @@ export default {
  "Show page": "페이지 표시",
  "Default order": "기본 순서",
  "To change the order, open Customize and drag the pages in the menu.": "순서를 바꾸려면 '사용자 지정'를 열고 메뉴의 페이지를 드래그하세요.",
+ "G-code path": "G-code 경로",
+ "Before": "이전",
+ "Last move": "마지막 이동",
+ "After": "이후",
+ "Travel": "이동",
+ "Extrusion": "압출",
+ "On layer": "레이어 위",
+ "G-code path around the saved point. The actual stop may differ. Dashed lines show travel.": "저장 지점 주변의 G-code 경로입니다. 실제 정지 위치와 다를 수 있습니다. 점선은 압출 없는 이동입니다.",
 }

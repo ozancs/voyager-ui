@@ -3066,5 +3066,13 @@
   "Hide page",
   "Show page",
   "To change the order, open Customize and drag the pages in the menu.",
-  "Default order"
+  "Default order",
+  "G-code path",
+  "Before",
+  "Last move",
+  "After",
+  "Travel",
+  "Extrusion",
+  "G-code path around the saved point. The actual stop may differ. Dashed lines show travel.",
+  "On layer"
 ]

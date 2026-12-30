@@ -3076,4 +3076,12 @@ export default {
  "Show page": "Seite einblenden",
  "Default order": "Standardreihenfolge",
  "To change the order, open Customize and drag the pages in the menu.": "Zum Ändern der Reihenfolge „Anpassen“ öffnen und die Seiten im Menü ziehen.",
+ "G-code path": "G-Code-Pfad",
+ "Before": "Davor",
+ "Last move": "Letzte Fahrt",
+ "After": "Danach",
+ "Travel": "Leerfahrt",
+ "Extrusion": "Extrusion",
+ "On layer": "Auf Schicht",
+ "G-code path around the saved point. The actual stop may differ. Dashed lines show travel.": "G-Code-Pfad am Speicherpunkt. Der tatsächliche Halt kann abweichen. Gestrichelte Linien zeigen Leerfahrten.",
 }

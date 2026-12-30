@@ -3076,4 +3076,12 @@ export default {
  "Show page": "Pokaż stronę",
  "Default order": "Domyślna kolejność",
  "To change the order, open Customize and drag the pages in the menu.": "Aby zmienić kolejność, otwórz „Dostosuj” i przeciągnij strony w menu.",
+ "G-code path": "Ścieżka G-code",
+ "Before": "Przed",
+ "Last move": "Ostatni ruch",
+ "After": "Po",
+ "Travel": "Przejazd",
+ "Extrusion": "Ekstruzja",
+ "On layer": "Na warstwie",
+ "G-code path around the saved point. The actual stop may differ. Dashed lines show travel.": "Ścieżka G-code przy zapisanym punkcie. Rzeczywisty postój może wypaść gdzie indziej. Linie przerywane oznaczają ruch bez ekstruzji.",
 }

@@ -3076,4 +3076,12 @@ export default {
  "Show page": "Показать страницу",
  "Default order": "Порядок по умолчанию",
  "To change the order, open Customize and drag the pages in the menu.": "Чтобы изменить порядок, откройте «Настроить» и перетащите страницы в меню.",
+ "G-code path": "Путь G-code",
+ "Before": "До",
+ "Last move": "Последний ход",
+ "After": "После",
+ "Travel": "Холостой ход",
+ "Extrusion": "Экструзия",
+ "On layer": "На слое",
+ "G-code path around the saved point. The actual stop may differ. Dashed lines show travel.": "Путь G-code у сохранённой точки. Фактическая остановка могла произойти в другом месте. Пунктиром показан холостой ход.",
 }

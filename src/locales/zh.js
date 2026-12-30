@@ -3076,4 +3076,12 @@ export default {
  "Show page": "显示页面",
  "Default order": "默认顺序",
  "To change the order, open Customize and drag the pages in the menu.": "要更改顺序，请打开“自定义”并拖动菜单中的页面。",
+ "G-code path": "G-code 路径",
+ "Before": "之前",
+ "Last move": "最后移动",
+ "After": "之后",
+ "Travel": "空移",
+ "Extrusion": "挤出",
+ "On layer": "层上",
+ "G-code path around the saved point. The actual stop may differ. Dashed lines show travel.": "保存点附近的 G-code 路径。实际停止位置可能不同。虚线表示空移。",
 }

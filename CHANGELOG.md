@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.105
+
+- Phoenix 0.6 shows a top view of the G-code around your resume point. Pick an earlier record to compare paths, layer height, Z-hop, speed and slicer feature.
+- The recovery demo lets you compare a raised travel move with points on the layer.
+
 ## 0.38.104
 
 - Filaload has its new logo in the menu.

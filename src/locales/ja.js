@@ -3076,4 +3076,12 @@ export default {
  "Show page": "ページを表示",
  "Default order": "既定の順序",
  "To change the order, open Customize and drag the pages in the menu.": "順序を変えるには「カスタマイズ」を開き、メニューのページをドラッグします。",
+ "G-code path": "G-code 経路",
+ "Before": "直前",
+ "Last move": "最後の移動",
+ "After": "直後",
+ "Travel": "空走",
+ "Extrusion": "押し出し",
+ "On layer": "層上",
+ "G-code path around the saved point. The actual stop may differ. Dashed lines show travel.": "保存点付近の G-code 経路です。実際の停止位置とは異なる場合があります。破線は空走です。",
 }

@@ -1,6 +1,7 @@
 // The Phoenix module's recovery, simulated: used by the fake Moonraker (mock.js) and by the standalone recovery demo.
 // phoenixSim() returns the command handler; the state lives in status.phoenix, which decides whether it answers like
 // Phoenix 0.5 (it has a `recovery` object) or like an older one. Temperatures rise much faster than on a printer.
+import { demoPreview } from './phoenixFixtures';
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const PHASE = {
   offer: 'detected',
@@ -344,7 +345,7 @@ export function phoenixSim(status, { pushStatus, emitLines, settle = 15 }) {
       if (!point.selectable) refuse('That point is on a lower layer.');
       inspected = false;
       const stage = r().stage === 'offer' ? 'offer' : 'checks';
-      set({ checklist: checkAll(false), stage }, { selected_index: index });
+      set({ checklist: checkAll(false), stage }, { selected_index: index, resume_preview: demoPreview(point) });
     },
     LIFT() {
       need('ready');

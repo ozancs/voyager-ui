@@ -3094,4 +3094,12 @@ export default {
  "Show page": "Sayfayı göster",
  "Default order": "Varsayılan sıra",
  "To change the order, open Customize and drag the pages in the menu.": "Sırayı değiştirmek için “Düzenle” modunu aç ve menüdeki sayfaları sürükle.",
+ "G-code path": "G-code yolu",
+ "Before": "Öncesi",
+ "Last move": "Son hareket",
+ "After": "Sonrası",
+ "Travel": "Boş hareket",
+ "Extrusion": "Ekstrüzyon",
+ "On layer": "Katmanda",
+ "G-code path around the saved point. The actual stop may differ. Dashed lines show travel.": "Kayıt noktasının çevresindeki G-code yolu. Gerçek durma noktası farklı olabilir. Kesikli çizgiler boş hareketleri gösterir.",
 }

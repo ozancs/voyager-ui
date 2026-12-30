@@ -168,8 +168,46 @@ const analysis = (applicable) => ({
   position_source: applicable ? { x: 'recorded', y: 'recorded', z: 'recorded' } : null,
   candidate_resume_offset: applicable ? base.checkpoints[0].offset : null,
 });
+export function demoPreview(point) {
+  const [x, y] = point.gcode_position;
+  const before = [];
+  for (let i = 0; i < 3; i++) {
+    const left = 99 + i,
+      right = 142 - i,
+      bottom = 79 + i,
+      top = 116 - i;
+    before.push(
+      [left, bottom, right, bottom, 1],
+      [right, bottom, right, top, 1],
+      [right, top, left, top, 1],
+      [left, top, left, bottom, 1],
+    );
+  }
+  const hop = point.z_above_layer || null;
+  before.push([101, 81, x, y, hop ? 0 : 1]);
+  return {
+    id: point.id,
+    offset: point.offset,
+    layer: 100,
+    total: 228,
+    layer_z: 20,
+    hop,
+    feature: 'Sparse infill',
+    speed: hop ? 180 : 65,
+    move: hop ? 'travel' : 'extrusion',
+    before,
+    after: [
+      [x, y, 136, 87, 1],
+      [136, 87, 136, 100, 1],
+      [136, 100, 124, 112, 1],
+      [124, 112, 112, 112, 1],
+      [112, 112, 134, 90, 1],
+    ],
+  };
+}
 const recover = (o = {}, status = {}) => ({
   ...v5,
+  resume_preview: demoPreview(base.checkpoints[0]),
   phase: o.blocker ? 'blocked' : 'detected',
   recovery_available: !o.blocker,
   error: o.blocker?.text ?? null,

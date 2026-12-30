@@ -3076,4 +3076,12 @@ export default {
  "Show page": "Показати сторінку",
  "Default order": "Типовий порядок",
  "To change the order, open Customize and drag the pages in the menu.": "Щоб змінити порядок, відкрийте «Налаштувати» і перетягніть сторінки в меню.",
+ "G-code path": "Шлях G-code",
+ "Before": "До",
+ "Last move": "Останній рух",
+ "After": "Після",
+ "Travel": "Холостий хід",
+ "Extrusion": "Екструзія",
+ "On layer": "На шарі",
+ "G-code path around the saved point. The actual stop may differ. Dashed lines show travel.": "Шлях G-code біля збереженої точки. Фактична зупинка могла статися в іншому місці. Пунктир показує холостий хід.",
 }
