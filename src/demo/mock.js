@@ -1547,7 +1547,14 @@ function mmuHost(vendor, units, { dryer = false } = {}) {
         sync_feedback_bias_raw: -0.98,
         sync_feedback_bias_modelled: -0.98,
         sync_feedback_flow_rate: 100,
-        encoder: { enabled: true, encoder_pos: 0, flow_rate: 100, detection_mode: 2 },
+        encoder: {
+          enabled: true,
+          encoder_pos: 0,
+          flow_rate: 100,
+          detection_mode: 2,
+          detection_length: 20,
+          headroom: 14,
+        },
         sensors: { mmu_pre_gate: true, mmu_gear: true, mmu_gate: false, extruder: false, toolhead: false },
       });
       const l = db['voyager-ui/settings'];

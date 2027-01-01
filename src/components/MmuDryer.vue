@@ -280,6 +280,9 @@ const hold = () => send({ hold: true, temp: temp.value, gates: gatesArg.value })
 .sp {
   flex: 1;
 }
+.air .btn {
+  margin-left: auto;
+}
 .hot {
   color: var(--wn);
 }
