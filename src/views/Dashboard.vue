@@ -81,6 +81,7 @@ import {
   devices,
   prettyName,
 } from '../store';
+import { envName } from '../envSensor';
 import IconPicker from '../components/IconPicker.vue';
 import LiveZCard from '../components/LiveZCard.vue';
 import FavoritesCard from '../components/FavoritesCard.vue';
@@ -225,6 +226,7 @@ const MODULES = {
     minPx: 340, // narrower than that the card has no room left; how many columns that is depends on the screen
     def: [12, 7],
     plugin: true,
+    opts: true,
     need: () => hasMmu.value,
     away: () => objectsKnown() && !hasMmu.value,
   },
@@ -1084,6 +1086,15 @@ const exo = computed(() => {
   if (!o.extruderx) o.extruderx = { flow: true, retraction: true };
   return o.extruderx;
 });
+// MMU: a humidity sensor outside it, to compare with the air inside (MmuDryer)
+const mmuo = computed(() => {
+  const o = state.settings.cardOpts || (state.settings.cardOpts = {});
+  if (!o.mmu) o.mmu = { outside: '' };
+  return o.mmu;
+});
+const humiditySensors = computed(() =>
+  state.objects.filter((o) => /^temperature_sensor /.test(o) && S(envName(state.objects, o)).humidity != null),
+);
 const pco = computed(() => {
   const o = state.settings.cardOpts || (state.settings.cardOpts = {});
   return o.printctl || (o.printctl = { stack: false });
@@ -1776,6 +1787,21 @@ function detachCard(i) {
         }}</span>
       </div>
       <Toggle v-model="pco.stack" :label="t('Stacked')" />
+    </div>
+  </Modal>
+
+  <Modal v-if="optsFor === 'mmu'" title="MMU" width="460px" @close="optsFor = null">
+    <div class="row" style="justify-content: space-between">
+      <div class="col" style="gap: 2px">
+        <b>{{ t('Humidity outside') }}</b
+        ><span class="mu" style="font-size: 12.5px">{{
+          t('A sensor outside the MMU, shown beside the humidity inside it.')
+        }}</span>
+      </div>
+      <select v-model="mmuo.outside" class="input" style="width: auto" :aria-label="t('Humidity outside')">
+        <option value="">{{ t('None') }}</option>
+        <option v-for="o in humiditySensors" :key="o" :value="o">{{ prettyName(o) }}</option>
+      </select>
     </div>
   </Modal>
 
