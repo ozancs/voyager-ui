@@ -797,6 +797,12 @@ export const isPrinting = computed(() => state.klippy === 'ready' && ['printing'
 export const mmuLocked = computed(
   () => isPrinting.value && (printState.value === 'printing' || !!S('gcode_macro TIMELAPSE_TAKE_FRAME').is_paused),
 );
+// Klipper's own clock (the eventtime of each status), for times it reports in it, like the end of a drying cycle
+let klippyClock = null;
+function setKlippyClock(et) {
+  if (Number.isFinite(et)) klippyClock = { et, at: performance.now() };
+}
+export const klippyNow = () => (klippyClock ? klippyClock.et + (performance.now() - klippyClock.at) / 1000 : null);
 // Print progress, by Settings > General > Print progress: the position in the file (Klipper's own number, the
 // fallback), the position within the G-code only (without the slicer's header and thumbnails), the filament used
 // of the file's total, or what the slicer reports with M73. A method without its numbers falls back to the file.
@@ -1868,6 +1874,7 @@ async function initKlippyOnce() {
     // subscribe to the small live fields, fetch the big ones once right after
     if (sub.configfile !== undefined) sub.configfile = ['save_config_pending', 'save_config_pending_items', 'warnings'];
     const r = await api.call('printer.objects.subscribe', { objects: sub });
+    setKlippyClock(r.eventtime);
     state.status = {};
     mergeStatus(r.status);
     if (r.status.heaters) lsSet(APP + '-heaters', r.status.heaters);
@@ -2129,7 +2136,8 @@ export function start() {
       state.conn.probe = t('The printer host is not reachable from this browser (network / Pi down).');
     }
   });
-  api.on('notify_status_update', ([diff]) => {
+  api.on('notify_status_update', ([diff, et]) => {
+    setKlippyClock(et);
     const fnBefore = state.status.print_stats?.filename;
     mergeStatus(diff);
     if (diff.print_stats?.filename !== undefined && diff.print_stats.filename !== fnBefore) loadCurrentMeta();

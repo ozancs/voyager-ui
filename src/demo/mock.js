@@ -680,7 +680,7 @@ function emitLines(lines, gap = 40) {
 }
 function pushStatus(o) {
   for (const [k, v] of Object.entries(o)) Object.assign(status[k], v);
-  wsAll({ jsonrpc: '2.0', method: 'notify_status_update', params: [o, 1] });
+  wsAll({ jsonrpc: '2.0', method: 'notify_status_update', params: [o, tk] });
 }
 // PHOENIX_DEMO in the demo: the same dialog lines and phases as the module (docs/DEMO.md), no real motion
 function phoenixDemoCmd(S) {
@@ -1456,6 +1456,107 @@ const DEMO_PRINTERS = [
 try {
   if (localStorage.getItem('voyager-ui-printers') === null) savePrinters(DEMO_PRINTERS);
 } catch {}
+// a Happy Hare MMU with these gates in each unit
+function mmuHost(vendor, units, { dryer = false } = {}) {
+  const n = units.reduce((a, b) => a + b, 0);
+  const all = (f) => Array.from({ length: n }, (_, i) => f(i));
+  const mats = ['ASA', 'ABS-GF', 'PPS-CF', '', 'PETG', 'PLA', 'TPU', 'PC'];
+  const cols = ['0a0a0a', '1c1c1e', '111111', '', '378add', 'e7f21d', '5dcaa5', 'd8d8d8'];
+  const left = [166, 120, 300, 0, 640, 912, 48, 1000];
+  const unit = (i) => (units.length > 1 ? 'unit' + i : 'mmu');
+  const extra = dryer
+    ? units.flatMap((_, i) => [
+        `temperature_sensor ${unit(i)}_Chamber`,
+        `bme280 ${unit(i)}_Chamber`,
+        `heater_generic ${unit(i)}_heater`,
+      ])
+    : [];
+  return {
+    hostname: vendor.toLowerCase(),
+    remove: /^(AFC|heater_generic chamber)/,
+    add: [...extra, ...(dryer ? ['temperature_sensor MMU_Outside', 'bme280 MMU_Outside'] : [])],
+    help: { MMU_HEATER: 'Control MMU heater(s) and filament drying cycle', MMU_UNLOCK: 'Unlock' },
+    cams: 1,
+    setup() {
+      idle(47, 24);
+      let first = 0;
+      status.mmu_machine = { num_units: units.length };
+      units.forEach((g, i) => {
+        status.mmu_machine['unit_' + i] = {
+          name: unit(i),
+          display_name: units.length > 1 ? `${vendor} ${i + 1}` : vendor,
+          num_gates: g,
+          first_gate: first,
+          selector_type: 'VirtualSelector',
+          multi_gear: true,
+          ...(dryer && {
+            environment_sensor: `temperature_sensor ${unit(i)}_Chamber`,
+            filament_heater: `heater_generic ${unit(i)}_heater`,
+            vent_servo: `mmu_servo ${unit(i)}_vent_servo`,
+          }),
+        };
+        first += g;
+        if (!dryer) return;
+        status[`temperature_sensor ${unit(i)}_Chamber`] = { temperature: 24.3 };
+        status[`bme280 ${unit(i)}_Chamber`] = { temperature: 24.3, humidity: 34.2, pressure: 1009 };
+        status[`heater_generic ${unit(i)}_heater`] = { temperature: 24.1, target: 0, power: 0 };
+      });
+      if (dryer) {
+        status['temperature_sensor MMU_Outside'] = { temperature: 22 };
+        status['bme280 MMU_Outside'] = { temperature: 22, humidity: 42, pressure: 1009 };
+        db['voyager-ui/settings'].cardOpts = {
+          ...db['voyager-ui/settings'].cardOpts,
+          mmu: { outside: 'temperature_sensor MMU_Outside' },
+        };
+      }
+      Object.assign(status.configfile.config, {
+        mmu_parameters: {
+          drying_data:
+            "{\n'pla' : (50, 300),\n'petg' : (60, 300),\n'tpu' : (55, 300),\n'abs-gf': (75, 300),\n'asa' : (65, 300),\n'pc' : (75, 600),\n'pps-cf': (90, 600)\n}",
+        },
+        ...Object.fromEntries(
+          units.map((_, i) => [
+            'mmu_unit_parameters ' + unit(i),
+            { heater_max_temp: '95.0', heater_default_dry_humidity: '15.0', heater_vent_interval: '20.0' },
+          ]),
+        ),
+      });
+      Object.assign(status.mmu, {
+        num_gates: n,
+        tool: 0,
+        gate: 0,
+        filament: 'Unloaded',
+        filament_pos: 0,
+        print_state: 'ready',
+        sync_drive: false,
+        gate_status: all((i) => (mats[i % 8] ? 1 : 0)),
+        gate_material: all((i) => mats[i % 8]),
+        gate_color: all((i) => cols[i % 8]),
+        gate_color_rgb: all((i) => [0, 2, 4].map((k) => parseInt((cols[i % 8] || '000000').slice(k, k + 2), 16) / 255)),
+        gate_filament_name: all((i) => (mats[i % 8] ? mats[i % 8] + ' Black' : '')),
+        gate_name: all(() => ''),
+        gate_temperature: all((i) => (mats[i % 8] ? 250 + 10 * (i % 8) : 0)),
+        gate_spool_id: all(() => -1),
+        gate_remaining_weight: all((i) => left[i % 8]),
+        gate_initial_weight: all(() => 1000),
+        ttg_map: all((i) => i),
+        endless_spool_groups: all((i) => i),
+        drying_state: all(() => ''),
+        drying: units.map(() => null),
+        espooler: all(() => ''),
+        sync_feedback_bias_raw: -0.98,
+        sync_feedback_bias_modelled: -0.98,
+        sync_feedback_flow_rate: 100,
+        encoder: { enabled: true, encoder_pos: 0, flow_rate: 100, detection_mode: 2 },
+        sensors: { mmu_pre_gate: true, mmu_gear: true, mmu_gate: false, extruder: false, toolhead: false },
+      });
+      const l = db['voyager-ui/settings'];
+      delete l.layout;
+      delete l.layoutPrint;
+      delete l.mmuSeen;
+    },
+  };
+}
 // a test can pick the demo printer without the printer list (__demoHost), e.g. one of the test printers below
 const DEMO_HOST = globalThis.__demoHost || currentHost();
 const drop = (re) => {
@@ -1676,6 +1777,12 @@ const PROFILE = {
       },
     },
   },
+  // MMUs of other sizes: with a dry box and every sensor on the path, and plain ones
+  'quattrobox.local': mmuHost('QuattroBox', [4], { dryer: true }),
+  'nightowl.local': mmuHost('NightOwl', [2]),
+  'tradrack.local': mmuHost('Tradrack', [8]),
+  'ercf12.local': mmuHost('ERCF', [12]),
+  'twounits.local': mmuHost('BoxTurtle', [4, 4], { dryer: true }),
   // long names everywhere: host, file, sensors, macros, cameras
   'long.local': {
     hostname: 'workshop-printer-voron-trident-300-left-bench',
@@ -1939,7 +2046,7 @@ function baseHandle(m) {
         }
         out[k] = f ? Object.fromEntries(f.filter((x) => x in status[k]).map((x) => [x, status[k][x]])) : status[k];
       }
-      return { eventtime: 1, status: out };
+      return { eventtime: tk, status: out };
     }
     case 'server.temperature_store':
       return {
@@ -2880,6 +2987,23 @@ gcodeScript = function (sc) {
     if (/RESET=1/.test(m[1])) pushStatus({ mmu: { ttg_map: x.ttg_map.map((_, i) => i) } });
     else if (mp) pushStatus({ mmu: { ttg_map: mp[1].split(',').map(Number) } });
     emitLines(['// MMU TTG map updated']);
+    return 'ok';
+  }
+  if (/^MMU_HEATER\b/.test(S) && status.mmu_machine) {
+    const arg = (k) => parseFloat(new RegExp('\\b' + k + '=([\\d.]+)').exec(S)?.[1]);
+    const i = arg('UNIT') || 0,
+      u = status.mmu_machine['unit_' + i];
+    const dry = arg('DRY') === 1,
+      temp = arg('STOP') ? 0 : arg('TEMP');
+    const drying = [...status.mmu.drying];
+    drying[i] = dry
+      ? { temp, time: arg('TIMER'), humidity_target: arg('HUMIDITY'), start_time: tk, end_time: tk + arg('TIMER') * 60 }
+      : null;
+    const own = (g) => g >= u.first_gate && g < u.first_gate + u.num_gates;
+    pushStatus({
+      [u.filament_heater]: { target: temp },
+      mmu: { drying, drying_state: status.mmu.drying_state.map((x, g) => (own(g) ? (dry ? 'active' : '') : x)) },
+    });
     return 'ok';
   }
   if ((m = S.match(/^MMU_ENDLESS_SPOOL\b.*ENABLE=(\d)/))) {

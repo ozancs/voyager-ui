@@ -12,10 +12,12 @@ import MmuPath from './MmuPath.vue';
 import MmuFeedback from './MmuFeedback.vue';
 import MmuToolMap from './MmuToolMap.vue';
 import MmuMenu from './MmuMenu.vue';
+import MmuDryer from './MmuDryer.vue';
 import Popover from './Popover.vue';
 import { state, S, gcode, toast, isPrinting, mmuLocked } from '../store';
 import { api } from '../api/moonraker';
 import { t } from '../i18n';
+import { mmuUnits } from '../mmuDryer';
 
 const kind = computed(() => (state.objects.includes('mmu') ? 'hh' : state.objects.includes('AFC') ? 'afc' : null));
 const has = (c) => Object.keys(state.commands || {}).some((k) => k.toUpperCase() === c);
@@ -160,6 +162,13 @@ function withSpool(g) {
 const list = computed(() => (kind.value === 'hh' ? gates.value : lanes.value).map(withSpool));
 // the gate the details show: the one whose menu is open, otherwise the one in use
 const detail = computed(() => list.value.find((g) => g.id === open.value) || list.value.find((g) => g.current) || null);
+// the gates by MMU unit, each in its own enclosure when it has one (MmuDryer)
+const units = computed(() => {
+  if (kind.value !== 'hh') return [{ i: 0, gates: list.value, heaters: [], sensors: [] }];
+  return mmuUnits(S('mmu_machine'), list.value.length, state.objects)
+    .map((u) => ({ ...u, gates: list.value.slice(u.first, u.first + u.n) }))
+    .filter((u) => u.gates.length);
+});
 const isLoaded = computed(() => (kind.value === 'hh' ? m.value.filament === 'Loaded' : !!current.value?.loaded));
 const loadedText = computed(() =>
   kind.value === 'hh' ? t(m.value.filament || 'Unknown') : current.value?.loaded ? t('Loaded') : t('Unloaded'),
@@ -297,43 +306,45 @@ const hasPath = computed(() => kind.value === 'hh' && m.value.filament_pos != nu
         <Icon name="warn" :size="15" />{{ m.reason_for_pause }}
       </div>
 
-      <div class="grow-gates">
-        <div class="gates">
-          <div
-            v-for="g in list"
-            :key="g.id"
-            class="gate"
-            :class="{ cur: g.current, gempty: g.status === 0, open: open === g.id }"
-          >
-            <button
-              class="gb"
-              :aria-label="
-                (kind === 'hh' ? t('Gate') : t('Lane')) +
-                ' ' +
-                g.label +
-                (g.tools.length ? ', T' + g.tools.join(', T') : '')
-              "
-              @click.stop="toggleGate(g, $event)"
+      <MmuDryer v-for="u in units" :key="u.i" :unit="u" :gates="u.gates" :many="units.length > 1">
+        <div class="grow-gates">
+          <div class="gates">
+            <div
+              v-for="g in u.gates"
+              :key="g.id"
+              class="gate"
+              :class="{ cur: g.current, gempty: g.status === 0, open: open === g.id }"
             >
-              <span class="tx">
-                <b class="gn" :class="{ mu: !g.tools.length }">{{ toolLabel(g) || '–' }}</b>
-                <span class="mat">{{ g.material || '—' }}</span>
-              </span>
-              <span
-                class="spool"
-                :style="{ background: spoolBg(g) || 'transparent' }"
-                :class="{ none: !g.color }"
-                :data-tip="g.pct != null ? Math.round(g.pct) + '% · ' + kg(g.weight) : null"
-              ></span>
-              <i
-                class="st"
-                :style="{ background: (STATUS[g.status] || STATUS[-1])[1] }"
-                :aria-label="t((STATUS[g.status] || STATUS[-1])[0])"
-              ></i>
-            </button>
+              <button
+                class="gb"
+                :aria-label="
+                  (kind === 'hh' ? t('Gate') : t('Lane')) +
+                  ' ' +
+                  g.label +
+                  (g.tools.length ? ', T' + g.tools.join(', T') : '')
+                "
+                @click.stop="toggleGate(g, $event)"
+              >
+                <span class="tx">
+                  <b class="gn" :class="{ mu: !g.tools.length }">{{ toolLabel(g) || '–' }}</b>
+                  <span class="mat">{{ g.material || '—' }}</span>
+                </span>
+                <span
+                  class="spool"
+                  :style="{ background: spoolBg(g) || 'transparent' }"
+                  :class="{ none: !g.color }"
+                  :data-tip="g.pct != null ? Math.round(g.pct) + '% · ' + kg(g.weight) : null"
+                ></span>
+                <i
+                  class="st"
+                  :style="{ background: (STATUS[g.status] || STATUS[-1])[1] }"
+                  :aria-label="t((STATUS[g.status] || STATUS[-1])[0])"
+                ></i>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </MmuDryer>
       <!-- a gate's actions: a popup next to its tile -->
       <Popover v-if="openGate" :anchor="openEl" :width="260" @close="open = null">
         <div class="gm" @click.stop>
