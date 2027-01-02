@@ -602,7 +602,7 @@ export const state = reactive({
   preprint: null, // { filename, issues, resolve } while the pre-print check asks (PreprintDialog.vue)
   locked: false, // Lock (lock.js): read-only mode for this browser
   tablet: false, // Tablet mode (tablet.js)
-  spoolPick: false, // the spool picker (SpoolPicker.vue) is open
+  spoolPick: false, // the spool picker (SpoolPicker.vue) is open: true, or the IDEX toolhead it is for ('T0', 'T1')
   calibOpen: '', // guided calibration to open on the Calibrations page (CalibPath.vue)
   pip: null, // webcam name floating over the pages (FloatingCam.vue)
   guard: null, // { script, cmd, resolve } while a risky command waits for a confirm during a print (GuardDialog.vue)

@@ -25,6 +25,7 @@ export const PARTS = [
       'devices',
       'ledfxSeen',
       'mmuSeen',
+      'idexSeen',
       'camOrder',
     ],
   },

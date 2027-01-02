@@ -27,6 +27,8 @@ import LimitsCard from '../components/LimitsCard.vue';
 import PrintCard from '../components/PrintCard.vue';
 import { PRINT_STATS, PRINT_DEFAULT, printOrder } from '../printCardParts';
 import MmuCard from '../components/MmuCard.vue';
+import IdexCard from '../components/IdexCard.vue';
+import { IDEX_PARTS, idexParts, idexShows, placeIdexCard } from '../idex';
 import PowerCard from '../components/PowerCard.vue';
 import HardwareCard from '../components/HardwareCard.vue';
 import ObjectsCard from '../components/ObjectsCard.vue';
@@ -228,6 +230,17 @@ const MODULES = {
     need: () => hasMmu.value,
     away: () => objectsKnown() && !hasMmu.value,
   },
+  idex: {
+    c: IdexCard,
+    n: 'IDEX filament',
+    min: [3, 6],
+    minPx: 340,
+    def: [6, 9],
+    scale: true,
+    opts: true,
+    need: () => hasIdex.value,
+    away: () => objectsKnown() && !hasIdex.value,
+  },
   timelapse: {
     c: TimelapseCard,
     n: 'Timelapse',
@@ -301,6 +314,7 @@ const MODULE_ICON = {
   health: 'heart',
   power: 'power',
   mmu: 'layers',
+  idex: 'spool',
   timelapse: 'video',
   phoenix: 'restart',
   phasecorr: 'l:activity',
@@ -314,6 +328,10 @@ const objectsKnown = () => state.klippy === 'ready' && state.objects.length > 0;
 const away = (i) => !!MODULES[i]?.away?.();
 // a multi material unit shows up on the dashboard by itself the first time it is found
 const hasMmu = computed(() => state.objects.includes('mmu') || state.objects.includes('AFC'));
+// two X carriages; with the filament plugin of the user's IDEX image (T0 and T1 as AFC lanes) its card takes the place
+// of the MMU card, which would show the same two spools
+const hasIdex = computed(() => state.objects.includes('dual_carriage'));
+const idexLanes = computed(() => hasIdex.value && state.objects.includes('idex_filaments'));
 // Default hue per module follows meaning, the same as the top tiles: orange = heat, purple = filament,
 // blue = air and devices, slate = motion, green = health. Everything else stays neutral.
 const TINTS = ['heat', 'cool', 'light', 'sense', 'spool', 'rose', 'teal', 'sand', 'slate', 'lime'];
@@ -616,7 +634,7 @@ provide(
 watch(
   () => hasMmu.value && state.settingsLoaded,
   (on) => {
-    if (!on || state.settings.mmuSeen) return;
+    if (!on || state.settings.mmuSeen || idexLanes.value) return;
     state.settings.mmuSeen = true;
     // at the top of both layouts (when there are two), the cards under it moved down; the saved layouts are
     // changed, not the one on screen, whose rows the grid may have packed around a folded card
@@ -626,6 +644,21 @@ watch(
       if (Array.isArray(l) && !l.some((x) => x.i === 'mmu'))
         state.settings[k] = [{ i: 'mmu', x: 0, y: 0, w: 12, h: 7 }, ...l.map((x) => ({ ...x, y: x.y + 7 }))];
     }
+    reload();
+  },
+  { immediate: true },
+);
+watch(
+  () => idexLanes.value && state.settingsLoaded,
+  (on) => {
+    if (!on || state.settings.idexSeen) return;
+    state.settings.idexSeen = true;
+    state.settings.mmuSeen = true;
+    if (!Array.isArray(state.settings.layout)) state.settings.layout = DEFAULT_LAYOUT();
+    for (const k of ['layout', 'layoutPrint'])
+      if (Array.isArray(state.settings[k])) state.settings[k] = placeIdexCard(state.settings[k]);
+    const m = state.settings.mobileOrder;
+    if (Array.isArray(m) && !m.includes('idex')) state.settings.mobileOrder = m.map((i) => (i === 'mmu' ? 'idex' : i));
     reload();
   },
   { immediate: true },
@@ -1087,6 +1120,16 @@ const exo = computed(() => {
 const pco = computed(() => {
   const o = state.settings.cardOpts || (state.settings.cardOpts = {});
   return o.printctl || (o.printctl = { stack: false });
+});
+// IDEX filament: each part of it on or off, only the parts this printer can show
+const ixo = computed(() => {
+  const o = state.settings.cardOpts || (state.settings.cardOpts = {});
+  if (!o.idex) o.idex = {};
+  return o.idex;
+});
+const ixParts = computed(() => {
+  const there = idexParts(state.objects, new Set(Object.keys(state.commands || {}).map((c) => c.toUpperCase())));
+  return IDEX_PARTS.filter(([, , , need]) => !need || there[need]);
 });
 // the Print Status card's parts (printCardParts.js): stored whole, the defaults filled in
 const prto = computed(() => {
@@ -1885,6 +1928,13 @@ function detachCard(i) {
         :label="t('Live Z or extruder by print state')"
         @update:model-value="ppo.byState = $event"
       />
+    </div>
+  </Modal>
+
+  <Modal v-if="optsFor === 'idex'" :title="t('IDEX filament')" width="440px" @close="optsFor = null">
+    <div v-for="[k, l] in ixParts" :key="k" class="row" style="justify-content: space-between">
+      <b>{{ t(l) }}</b>
+      <Toggle :model-value="idexShows(ixo, k)" :label="t(l)" @update:model-value="ixo[k] = $event" />
     </div>
   </Modal>
 
