@@ -7,7 +7,7 @@
 import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue';
 import { S } from '../store';
 import { t } from '../i18n';
-const props = defineProps({ mmu: Object, color: String });
+const props = defineProps({ mmu: Object, color: String, lead: { type: Number, default: 0 } }); // lead: px on the left where the filament comes in
 
 // filament_pos: 0 unloaded, 1 homed at gate, 2 start of bowden, 3 in bowden, 4 end of bowden, 5 homed at entry,
 // 6 homed at extruder, 7 in extruder entry, 8 at toolhead sensor, 9 in extruder, 10 loaded (at nozzle)
@@ -194,6 +194,7 @@ const status = computed(() => {
   return x.filament && x.filament !== 'Unloaded' ? t('Filament: {mm} mm', { mm }) : t('Filament: unloaded');
 });
 const fc = computed(() => props.color || 'var(--tx)');
+const IN = computed(() => (props.lead ? 0 : 0.5));
 const pc = (x) => x + '%';
 // "Hub (Gate)" shows as "Hub" with "(Gate)" under it, so it doesn't run into the encoder
 const split = (l) => {
@@ -203,15 +204,15 @@ const split = (l) => {
 </script>
 
 <template>
-  <div ref="root" class="mp" :class="{ nr: narrow }">
+  <div ref="root" class="mp" :class="{ nr: narrow, led: lead }" :style="{ paddingLeft: lead + 'px' }">
     <div class="st mono" :class="{ mv: moving }">{{ status }}</div>
-    <div class="trk">
-      <i class="tube" :style="{ left: pc(0.5), width: pc(P.NOZZLE_START - 0.5) }"></i>
+    <div class="trk" :data-mid="narrow ? 31 : 27">
+      <i class="tube" :style="{ left: pc(IN), width: pc(P.NOZZLE_START - IN) }"></i>
       <i class="noz" :style="{ left: pc(P.NOZZLE_START) }"></i>
       <i
         class="fil"
         :class="{ mv: moving }"
-        :style="{ left: pc(0.5), width: pc(Math.min(fill, P.NOZZLE_START) - 0.5), background: fc }"
+        :style="{ left: pc(IN), width: pc(Math.min(fill, P.NOZZLE_START) - IN), background: fc }"
       ></i>
       <i v-if="fill >= P.TIP" class="nozf" :style="{ left: pc(P.NOZZLE_START), borderLeftColor: fc }"></i>
       <span class="bl mu">{{ t('bowden') }}</span>
@@ -302,6 +303,11 @@ const split = (l) => {
   50% {
     opacity: 0.55;
   }
+}
+.led .tube,
+.led .fil {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
 }
 .noz,
 .nozf {
@@ -448,6 +454,12 @@ const split = (l) => {
 }
 .tmp.cold {
   color: var(--mu);
+}
+/* a phone: no room left beside the buffer's value */
+@container (max-width: 380px) {
+  .bl {
+    display: none;
+  }
 }
 /* narrow cards: every other name above the tube, so nothing is left out */
 .nr .trk {

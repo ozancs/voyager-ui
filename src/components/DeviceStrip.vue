@@ -30,6 +30,7 @@ import {
   tileHidden,
   togglePhoneTile,
 } from '../store';
+import { envName } from '../envSensor';
 import { t } from '../i18n';
 import { go } from '../router';
 import { usePhoenixView, openSetup } from '../phoenix';
@@ -71,17 +72,12 @@ const stripStyle = computed(() => ({
 }));
 // on a phone the eye hides or shows a tile on phones only (tileHidden); the computer keeps its own choice
 const isHidden = (d) => tileHidden(d);
-// humidity and pressure of sensors that report them, each switched in Settings > Dashboard. Klipper keeps them on
-// the chip's own object, not on [temperature_sensor <name>]: "bme280 <name>" (BME280/BMP280/BME680), "sht3x <name>",
-// "aht10 <name>", "htu21d <name>". The sensor object itself is checked first (other firmwares).
-const ENV_CHIPS = ['bme280', 'sht3x', 'aht10', 'htu21d'];
+// humidity and pressure of sensors that report them, each switched in Settings > Dashboard. The sensor object itself
+// is checked first (other firmwares).
 function envObj(obj) {
   const own = S(obj);
   if (typeof own.humidity === 'number' || typeof own.pressure === 'number') return own;
-  const name = String(obj).split(' ').slice(1).join(' ');
-  if (!name) return own;
-  for (const c of ENV_CHIPS) if (state.objects.includes(c + ' ' + name)) return S(c + ' ' + name);
-  return own;
+  return S(envName(state.objects, obj));
 }
 function envLine(obj) {
   const o = envObj(obj),
