@@ -1890,11 +1890,91 @@ function handle(m) {
   if (own) return typeof own === 'function' ? own(m.params || {}, () => baseHandle(m)) : own;
   return baseHandle(m);
 }
+// aldis, the firmware updater (its agent API, version 1), with two boards behind
+const aldis = {
+  new: 'v0.13.0-300-gd13618c6',
+  run: null,
+  mcus: [
+    ['mcu', 'v0.13.0-250-g122c70c8'],
+    ['toolhead', 'v0.13.0-250-g122c70c8'],
+    ['rpi', 'v0.13.0-300-gd13618c6'],
+    ['beacon', 'Beacon 2.1.0'],
+  ],
+  status() {
+    const busy = ['printing', 'paused'].includes(status.print_stats?.state);
+    return {
+      api_version: 1,
+      host: { klippy_state: 'ready', software_version: this.new, checkout_version: this.new },
+      blocker: busy ? { reason: 'printing', message: 'the printer is busy; update when it is idle' } : null,
+      mcus: this.mcus.map(([name, v]) => {
+        const old = /^v/.test(v) && v !== this.new;
+        return {
+          name,
+          transport: null,
+          running_version: v,
+          state: old ? 'update_available' : 'current',
+          message: 'running ' + v,
+          actions: old && !busy ? ['update'] : [],
+        };
+      }),
+      run: this.run,
+    };
+  },
+  update({ mcus }) {
+    if (this.run?.state === 'running')
+      throw {
+        code: 424,
+        message: 'Agent aldis RPC error',
+        data: { code: -32000, message: 'update already running', data: { reason: 'busy' } },
+      };
+    const run = (this.run = { run_id: 'demo' + Date.now(), state: 'running', messages: [], result: null });
+    const say = (mcu, phase, message, more) => ({ run_id: run.run_id, mcu, phase, message, complete: false, ...more });
+    const lines = [
+      say(null, 'stop-klipper', 'stopped Klipper'),
+      ...mcus.flatMap((n) => [
+        say(n, 'build', 'compiled firmware'),
+        say(n, 'enter-bootloader', 'entered the bootloader'),
+        say(n, 'flash', 'wrote 49152 bytes'),
+        say(n, 'verify', 'MCU restart confirmed'),
+      ]),
+      say(null, 'start-klipper', 'Klipper ready'),
+      say(null, 'done', mcus.length + ' updated', {
+        complete: true,
+        result: {
+          outcome: 'success',
+          klippy_state: 'ready',
+          klipper_left_stopped: false,
+          mcus: mcus.map((name) => ({ name, outcome: 'updated', message: '' })),
+        },
+      }),
+    ];
+    const timer = setInterval(() => {
+      const d = lines.shift();
+      run.messages.push(d);
+      if (d.complete) {
+        clearInterval(timer);
+        run.state = 'finished';
+        run.result = d.result;
+        for (const m of this.mcus) if (mcus.includes(m[0])) m[1] = this.new;
+      }
+      wsAll({
+        jsonrpc: '2.0',
+        method: 'notify_agent_event',
+        params: [{ agent: 'aldis', event: 'update_response', data: d }],
+      });
+    }, 900);
+    return { run_id: run.run_id };
+  },
+};
 function baseHandle(m) {
   const p = m.params || {};
   switch (m.method) {
     case 'server.connection.identify':
       return { connection_id: 1 };
+    case 'server.extensions.list':
+      return { agents: [{ name: 'aldis', version: '0.5.3', type: 'agent', url: '' }] };
+    case 'server.extensions.request':
+      return p.method === 'update' ? aldis.update(p.arguments) : aldis.status();
     case 'server.info':
       return {
         klippy_state: 'ready',
