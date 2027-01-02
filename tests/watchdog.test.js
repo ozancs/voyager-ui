@@ -74,6 +74,16 @@ describe('silent socket watchdog', () => {
     await expect(request).rejects.toThrow('Locked');
     expect(ws.sent).toHaveLength(0);
   });
+  it('lets a locked screen read a Moonraker agent, and nothing else', async () => {
+    const { api, ws } = await connected();
+    api.lockedMsg = () => 'Locked';
+    const ask = (method) => api.call('server.extensions.request', { agent: 'aldis', method, arguments: null });
+    await expect(ask('update')).rejects.toThrow('Locked');
+    expect(ws.sent).toHaveLength(0);
+    ask('status').catch(() => {});
+    await vi.advanceTimersByTimeAsync(0);
+    expect(ws.sent).toHaveLength(1);
+  });
   it('cleans up an unanswered request even when the socket still receives messages', async () => {
     const { api, ws } = await connected();
     const request = api.call('server.job_queue.status');

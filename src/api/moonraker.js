@@ -226,7 +226,10 @@ export class Moonraker {
       if (msg.id !== undefined && this.pending.has(msg.id)) {
         const p = this.pending.get(msg.id);
         this.pending.delete(msg.id);
-        if (msg.error) p.reject(Object.assign(new Error(msg.error.message || 'error'), { code: msg.error.code }));
+        if (msg.error)
+          p.reject(
+            Object.assign(new Error(msg.error.message || 'error'), { code: msg.error.code, data: msg.error.data }),
+          );
         else p.resolve(msg.result);
       } else if (msg.method) {
         this.emit(msg.method, msg.params);
@@ -361,25 +364,31 @@ export class Moonraker {
     return 30_000;
   }
 
+  // a Moonraker agent (aldis, the firmware updater) is only read with its status request
+  static writes(method, params) {
+    return Moonraker.WRITES.test(method) || (method === 'server.extensions.request' && params?.method !== 'status');
+  }
+
   async _call(method, params) {
+    const writes = Moonraker.writes(method, params);
     const lock = this.lockedMsg?.();
-    if (lock && Moonraker.WRITES.test(method)) throw new Error(lock);
+    if (lock && writes) throw new Error(lock);
     // anything that moves, heats or restarts the printer is sent now or not at all: queued while the socket is
     // down, a few clicks on a jog button would all run at once when it comes back
     const acts =
       /^printer\.(gcode\.script|print\.|restart|firmware_restart)|^machine\.(reboot|shutdown|device_power\.post)/;
-    if (acts.test(method) && this.ws?.readyState !== 1) throw new Error('not connected');
+    if ((acts.test(method) || (writes && method === 'server.extensions.request')) && this.ws?.readyState !== 1)
+      throw new Error('not connected');
     await this.ready();
     const currentLock = this.lockedMsg?.();
-    if (currentLock && Moonraker.WRITES.test(method)) throw new Error(currentLock);
+    if (currentLock && writes) throw new Error(currentLock);
     return new Promise((resolve, reject) => {
       if (!this.ws || this.ws.readyState !== 1) return reject(new Error('not connected'));
       const id = this.id++;
-      const write = Moonraker.WRITES.test(method);
       const timeout = Moonraker.timeoutFor(method);
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(new Error(write ? 'Request timed out. Check the printer before retrying.' : 'Request timed out.'));
+        reject(new Error(writes ? 'Request timed out. Check the printer before retrying.' : 'Request timed out.'));
       }, timeout);
       timer.unref?.();
       const fail = (error) => {

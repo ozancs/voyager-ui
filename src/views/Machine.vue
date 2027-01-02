@@ -10,6 +10,7 @@ import MacroVars from '../components/MacroVars.vue';
 import SystemLoads from '../components/SystemLoads.vue';
 import FileBrowser from '../components/FileBrowser.vue';
 import UpdateManager from '../components/UpdateManager.vue';
+import FirmwareCard from '../components/FirmwareCard.vue';
 import FoldCard from '../components/FoldCard.vue';
 import CardCollapse from '../components/CardCollapse.vue';
 import HardwareCard from '../components/HardwareCard.vue';
@@ -69,6 +70,7 @@ const viewLog = ref(null);
     <div class="col" style="gap: 16px">
       <FoldCard id="loads"><SystemLoads detailed /></FoldCard>
       <FoldCard id="updates"><UpdateManager /></FoldCard>
+      <FoldCard id="firmware"><FirmwareCard /></FoldCard>
       <FoldCard id="endstops"
         ><section class="card">
           <div class="card-h">
