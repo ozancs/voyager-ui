@@ -1637,6 +1637,69 @@ const PROFILE = {
       db['carbon-ui/settings'].favorites = [];
     },
   },
+  // two X carriages on RatOS, both toolheads' filament as AFC lanes
+  'idex.local': {
+    hostname: 'idex',
+    remove: /^(mmu|gcode_macro PROBE_MENU)/,
+    add: [
+      'dual_carriage',
+      'extruder1',
+      'idex_filaments',
+      'idex_first_layers',
+      'vaoc_auto',
+      'save_variables',
+      'AFC',
+      'AFC_lane T0',
+      'AFC_lane T1',
+      ...['RatOS', 'T0', 'T1', 'IDEX_SINGLE', 'IDEX_COPY', 'IDEX_MIRROR', 'IDEX_PARK', 'JOIN_SPOOLS'].map(
+        (m) => 'gcode_macro ' + m,
+      ),
+      ...['REMAP_TOOLHEADS', '_IDEX_JOIN_SPOOLS', '_IDEX_REMAP_TOOLHEADS'].map((m) => 'gcode_macro ' + m),
+    ],
+    helpRemove: /^MMU_/,
+    help: { CHANGE_TOOL: '', TOOL_UNLOAD: '', SET_SPOOL_ID: '', VAOC_AUTO: '', IDEX_FIRST_LAYERS: '' },
+    heaters: ['extruder', 'extruder1', 'heater_bed'],
+    cams: 1,
+    setup() {
+      idle();
+      const lane = (n, o) => ({ name: 'T' + n, load: true, prep: true, tool_loaded: true, map: 'T' + n, ...o });
+      Object.assign(status, {
+        dual_carriage: { carriage_0: 'PRIMARY', carriage_1: 'INACTIVE' },
+        idex_filaments: { mode: 'primary', active: 'T0' },
+        idex_first_layers: { enabled: true, phase: 'idle' },
+        vaoc_auto: { learned: true, busy: false },
+        save_variables: { variables: { idex_xoffset: -0.029, idex_yoffset: 0.1625, idex_zoffset: 0.045 } },
+        extruder1: { temperature: 24, target: 0, power: 0, can_extrude: false },
+        AFC: { current_load: 'T0', current_lane: 'T0', current_state: 'Idle' },
+        'AFC_lane T0': lane(0, {
+          spool_id: 12,
+          color: '#E72F1D',
+          material: 'PLA',
+          filament_name: 'PLA SnapSpeed Red',
+          weight: 389.9,
+          initial_weight: 500,
+        }),
+        'AFC_lane T1': lane(1, {
+          spool_id: 14,
+          color: '#56B7E6',
+          material: 'PLA',
+          filament_name: 'PLA Matte Blue',
+          weight: 999.2,
+          initial_weight: 1000,
+        }),
+        'gcode_macro RatOS': { printable_x_max: 300 },
+        'gcode_macro T0': { parking_position: -58.6, active: true },
+        'gcode_macro T1': { parking_position: 359.99, active: false },
+        'gcode_macro _IDEX_JOIN_SPOOLS': { enabled: false },
+        'gcode_macro _IDEX_REMAP_TOOLHEADS': { enabled: false },
+      });
+      status.toolhead.homed_axes = 'xyz';
+      (status.motion_report ||= {}).live_position = [150, 150, 20, 0];
+      const l = db['voyager-ui/settings'];
+      delete l.layout;
+      delete l.layoutPrint;
+    },
+  },
   // Klipper shut down (an MCU lost): Moonraker is up, Klipper answers with its shutdown state
   'shutdown.local': {
     hostname: 'shutdown',
@@ -2872,6 +2935,37 @@ gcodeScript = function (sc) {
   if ((m = S.match(/SET_PIN PIN=(\w+) VALUE=([\d.]+)/))) {
     const k = Object.keys(status).find((x) => x.toLowerCase() === 'output_pin ' + m[1].toLowerCase());
     if (k) pushStatus({ [k]: { value: +m[2] } });
+    return 'ok';
+  }
+  if ((m = S.match(/^IDEX_(SINGLE|COPY|MIRROR)$/)) && status.dual_carriage) {
+    pushStatus({
+      dual_carriage: { carriage_1: m[1] === 'SINGLE' ? 'INACTIVE' : m[1] },
+      motion_report: { live_position: [{ SINGLE: 150, COPY: 60, MIRROR: 80 }[m[1]], 150, 20, 0] },
+    });
+    return 'ok';
+  }
+  if ((m = S.match(/^(JOIN_SPOOLS|REMAP_TOOLHEADS) \w+=(.*)/)) && status.dual_carriage) {
+    pushStatus({ ['gcode_macro _IDEX_' + m[1]]: { enabled: !!m[2].trim() } });
+    return 'ok';
+  }
+  if (/^VAOC_AUTO$/.test(S) && status.vaoc_auto) {
+    const view = (step, x, y, more) => ({
+      step,
+      size: [1920, 1080],
+      circles: x ? [46, 120, 210].map((r) => ({ x, y, r })) : [],
+      result: '',
+      failed: false,
+      ...more,
+    });
+    const at = (ms, busy, v) => setTimeout(() => pushStatus({ vaoc_auto: { busy, view: v } }), ms);
+    at(0, true, view('Moving T0 over the camera'));
+    at(2000, true, view('Measuring T0', 963, 538));
+    at(4000, true, view('Measuring T1', 978, 527));
+    at(6000, false, view('', 0, 0, { result: 'T1 offset saved' }));
+    return 'ok';
+  }
+  if ((m = S.match(/^IDEX_FIRST_LAYERS ENABLE=(\d)/)) && status.idex_first_layers) {
+    pushStatus({ idex_first_layers: { enabled: m[1] === '1' } });
     return 'ok';
   }
   if ((m = S.match(/^MMU_TTG_MAP\b(.*)/))) {

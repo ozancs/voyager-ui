@@ -1,6 +1,6 @@
 <script setup>
 // On/off switch bound with v-model.
-defineProps({ modelValue: Boolean, label: String });
+defineProps({ modelValue: Boolean, label: String, disabled: Boolean });
 const emit = defineEmits(['update:modelValue']);
 </script>
 <template>
@@ -10,6 +10,7 @@ const emit = defineEmits(['update:modelValue']);
     :class="{ on: modelValue }"
     :aria-pressed="modelValue"
     :aria-label="label"
+    :disabled="disabled"
     @click.stop="emit('update:modelValue', !modelValue)"
   >
     <span></span>
